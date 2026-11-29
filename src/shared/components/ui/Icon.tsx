@@ -139,6 +139,13 @@ const ICONS = {
         strokeWidth: 2,
         paths: ['M12 19V5M6 11L12 5L18 11'],
     },
+    // 바깥 링크 (19 금융사에서 자세히 보기)
+    // TODO: 시안 아이콘 경로가 아니라 임시로 그렸다. 시안 경로로 바꾼다.
+    'arrow-up-right': {
+        viewBox: 14,
+        strokeWidth: 1.4,
+        paths: ['M4.5 9.5L9.5 4.5M5 4.5H9.5V9'],
+    },
 } as const;
 
 type IconDefinition = {
