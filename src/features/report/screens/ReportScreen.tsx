@@ -93,11 +93,14 @@ export function ReportScreen() {
         );
     }
 
+    const headerMonth = month ?? page.month;
+
     return (
         <Screen edges={['top']}>
+            {/* 응답을 기다리는 동안에도 헤더는 고른 달을 바로 보여준다. */}
             <ReportHeader
-                month={page.month}
-                canGoNext={page.month < page.latestMonth}
+                month={headerMonth}
+                canGoNext={headerMonth < page.latestMonth}
                 onChangeMonth={setMonth}
             />
             {page.report ? (

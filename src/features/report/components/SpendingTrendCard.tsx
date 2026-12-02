@@ -62,7 +62,10 @@ export function SpendingTrendCard({
     const { t } = useTranslation('report');
     const monthLabel = formatMonth(`${month}-01`);
     const previousLabel = formatMonth(`${previousMonth}-01`);
-    const { current, previous } = dailySpending;
+    const { current } = dailySpending;
+    // 지난달 선과 범례가 어긋나지 않도록 둘 다 있을 때만 지난달을 보여준다.
+    const previous = spent.previousAmount !== null ? dailySpending.previous : null;
+    const previousAmount = previous ? spent.previousAmount : null;
 
     const lastDay = Math.max(current.length, previous?.length ?? 0, 2);
     const maxValue = Math.max(...current, ...(previous ?? []), 1);
@@ -118,11 +121,11 @@ export function SpendingTrendCard({
                 />
             </View>
             <View className="mt-3 flex-row justify-between">
-                {spent.previousAmount !== null ? (
+                {previousAmount !== null ? (
                     <LegendItem
                         color={colors.primary[100]}
                         month={previousLabel}
-                        amount={spent.previousAmount}
+                        amount={previousAmount}
                         isCurrent={false}
                     />
                 ) : (
