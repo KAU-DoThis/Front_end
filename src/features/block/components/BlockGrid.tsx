@@ -1,4 +1,4 @@
-import { useRef } from 'react';
+import { useMemo, useRef } from 'react';
 import { View } from 'react-native';
 import { GestureDetector } from 'react-native-gesture-handler';
 
@@ -8,9 +8,17 @@ import {
     useDragState,
     useDropTarget,
 } from '@/shared/components/motion/DropletLayer';
-import { BlockBeaker, getWaterColor, type BeakerSize } from '@/shared/components/ui/BlockBeaker';
+import type { BeakerEasterEggKind } from '@/shared/components/ui/BeakerEasterEgg';
+import {
+    BEAKER_HEIGHT,
+    BlockBeaker,
+    getWaterColor,
+    type BeakerSize,
+} from '@/shared/components/ui/BlockBeaker';
 
+import { useBeakerEasterEgg } from '@/features/block/hooks/useBeakerEasterEgg';
 import type { HomeBlock } from '@/features/block/types/block';
+import { EASTER_EGG_CHANCE } from '@/features/block/utils/beakerEasterEgg';
 import { getBlockCaption } from '@/features/block/utils/blockCaption';
 import { layoutBlocks, type BlockLayoutItem } from '@/features/block/utils/blockLayout';
 
@@ -39,8 +47,26 @@ export function BlockGrid({
     onDropBlock,
     onDraggingChange,
 }: BlockGridProps) {
-    const columns = layoutBlocks(blocks, totalAssets);
+    const columns = useMemo(() => layoutBlocks(blocks, totalAssets), [blocks, totalAssets]);
     const lastDragEndRef = useRef(0);
+    // 비커 이스터에그: 넓은 비커(대·중)에서만 나온다. (반 폭·띠 비커는 좁아서 뺀다)
+    const easterEggCandidates = useMemo(
+        () =>
+            columns.flat().flatMap((item) =>
+                item.kind === 'single' && (item.size === 'lg' || item.size === 'md')
+                    ? [
+                          {
+                              blockId: item.block.blockId,
+                              fillRate: item.block.fillRate,
+                              status: item.block.status,
+                              beakerHeight: BEAKER_HEIGHT[item.size],
+                          },
+                      ]
+                    : [],
+            ),
+        [columns],
+    );
+    const easterEgg = useBeakerEasterEgg(easterEggCandidates, EASTER_EGG_CHANCE.home);
 
     const handlers: BlockHandlers = {
         onPress: (block) => {
@@ -62,7 +88,16 @@ export function BlockGrid({
             {columns.map((items, columnIndex) => (
                 <View key={columnIndex} className="flex-1 gap-2">
                     {items.map((item) => (
-                        <LayoutItem key={item.key} item={item} handlers={handlers} />
+                        <LayoutItem
+                            key={item.key}
+                            item={item}
+                            handlers={handlers}
+                            easterEgg={
+                                item.kind === 'single' && easterEgg?.blockId === item.block.blockId
+                                    ? easterEgg.kind
+                                    : null
+                            }
+                        />
                     ))}
                 </View>
             ))}
@@ -80,9 +115,10 @@ interface BlockHandlers {
 interface LayoutItemProps {
     item: BlockLayoutItem;
     handlers: BlockHandlers;
+    easterEgg: BeakerEasterEggKind | null;
 }
 
-function LayoutItem({ item, handlers }: LayoutItemProps) {
+function LayoutItem({ item, handlers, easterEgg }: LayoutItemProps) {
     if (item.kind === 'pair') {
         return (
             <View className="flex-row gap-2">
@@ -98,17 +134,25 @@ function LayoutItem({ item, handlers }: LayoutItemProps) {
             </View>
         );
     }
-    return <HomeBlockBeaker block={item.block} size={item.size} handlers={handlers} />;
+    return (
+        <HomeBlockBeaker
+            block={item.block}
+            size={item.size}
+            handlers={handlers}
+            easterEgg={easterEgg}
+        />
+    );
 }
 
 interface HomeBlockBeakerProps {
     block: HomeBlock;
     size: BeakerSize;
     handlers: BlockHandlers;
+    easterEgg?: BeakerEasterEggKind | null;
     className?: string;
 }
 
-function HomeBlockBeaker({ block, size, handlers, className }: HomeBlockBeakerProps) {
+function HomeBlockBeaker({ block, size, handlers, easterEgg, className }: HomeBlockBeakerProps) {
     const { sourceId, hoverId } = useDragState();
     const targetRef = useDropTarget(block.blockId);
     const gesture = useBlockDragGesture({
@@ -140,6 +184,8 @@ function HomeBlockBeaker({ block, size, handlers, className }: HomeBlockBeakerPr
                     size={size}
                     caption={getBlockCaption(block)}
                     dragLabel={isSource ? '보내는 중' : isTarget ? '받는 블록' : undefined}
+                    // 드래그하는 동안은 물방울에 집중하도록 숨긴다.
+                    easterEgg={isDragging ? null : easterEgg}
                     onPress={() => handlers.onPress(block)}
                 />
                 {/* 받는 블록 진한 테두리 — 블록 위에 겹쳐 그려서 배치 크기는 그대로 둔다. */}
