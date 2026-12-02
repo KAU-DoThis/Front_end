@@ -9,6 +9,7 @@ import {
     markGoalGuardShown,
     shouldShowGoalGuard,
 } from '@/features/block/utils/goalGuardDismissal';
+import { isGoalSettled } from '@/features/block/utils/goalOutcomeDismissal';
 
 /**
  * 블록 상세에 들어왔을 때 목표형 블록이 늦어지는 중이면 목표 지키기(16)를 상세 위에 한 번 띄운다. (기한 전에만)
@@ -30,6 +31,8 @@ export function useGoalGuardAutoOpen(detail: BlockDetail | null | undefined) {
         detail.projection?.isLate === true &&
         goalOutcomeOf(detail, todayKst()) === null;
     const expectedDate = detail?.type === 'GOAL' ? detail.projection?.expectedDate : undefined;
+    const targetAmount = detail?.type === 'GOAL' ? detail.targetAmount : 0;
+    const dueDate = detail?.block.dueDate?.slice(0, 10) ?? null;
     // 상세를 다시 받을 때 달이 바뀌었으면 다시 확인한다.
     const month = currentMonth();
 
@@ -51,7 +54,9 @@ export function useGoalGuardAutoOpen(detail: BlockDetail | null | undefined) {
             let isCancelled = false;
             let isDone = false;
             (pendingClear.current ?? Promise.resolve())
-                .then(() => shouldShowGoalGuard(blockId, expectedDate))
+                // 끝낸 목표(그대로 지키기 · 옮기기)는 모으지 않으니 늦어져도 띄우지 않는다.
+                .then(() => isGoalSettled(blockId, { targetAmount, dueDate }))
+                .then((isSettled) => !isSettled && shouldShowGoalGuard(blockId, expectedDate))
                 .then((shouldShow) => {
                     if (isCancelled) return;
                     if (shouldShow) {
@@ -66,6 +71,6 @@ export function useGoalGuardAutoOpen(detail: BlockDetail | null | undefined) {
                 // 확인을 끝내기 전에 정리되면(다른 화면으로 이동, 개발 모드 effect 두 번 실행 등) 다음 실행에서 다시 확인한다.
                 if (!isDone) checkedKey.current = null;
             };
-        }, [blockId, isGoal, isLate, expectedDate, month]),
+        }, [blockId, isGoal, isLate, expectedDate, month, targetAmount, dueDate]),
     );
 }

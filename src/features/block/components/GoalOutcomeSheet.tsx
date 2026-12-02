@@ -30,7 +30,7 @@ interface GoalOutcomeSheetProps {
     today: string;
     /** 시트를 닫는다. (처리했거나 미뤘거나) */
     onClose: () => void;
-    /** 다른 블록으로 옮기기: 이 블록에서 보내는 자금 이동 시트를 연다. */
+    /** 다른 블록으로 옮기기: 목표를 끝낸 뒤 이 블록에서 보내는 자금 이동 시트를 연다. */
     onMove: () => void;
 }
 
@@ -177,11 +177,24 @@ export function GoalOutcomeSheet({
                     isPending={isPending}
                     onKeep={() => apply('KEEP', {}, { settle: target })}
                     onStartRaise={() => setIsRaising(true)}
-                    onRaise={(newTargetAmount) => apply('RAISE_TARGET', { newTargetAmount })}
-                    onMove={() => {
-                        close();
-                        onMove();
-                    }}
+                    onRaise={(newTargetAmount, newDueDate) =>
+                        apply('RAISE_TARGET', { newTargetAmount, newDueDate })
+                    }
+                    // 옮기기는 목표를 끝내는 것으로 본다. 그대로 지키기와 같이 처리하고 기록한 뒤 자금 이동 시트를 연다.
+                    // (옮기기 전에 보내야 블록 버전이 맞는다. 이동 시트에서 취소해도 끝낸 목표로 남는다)
+                    onMove={() =>
+                        apply(
+                            'KEEP',
+                            {},
+                            {
+                                settle: target,
+                                onSuccess: () => {
+                                    close();
+                                    onMove();
+                                },
+                            },
+                        )
+                    }
                     onCompareProducts={compareProducts}
                 />
             )}

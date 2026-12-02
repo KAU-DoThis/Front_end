@@ -6,12 +6,13 @@ export type GoalOutcomeKind = 'ACHIEVED' | 'OVERDUE';
 
 /**
  * 고를 수 있는 처리
- * 달성: KEEP 그대로 지키기(월 확보 금액 0) · RAISE_TARGET 목표 올리기 · MOVE 다른 블록으로 옮기기
+ * 달성: KEEP 그대로 지키기(월 확보 금액 0) · RAISE_TARGET 목표 올리기
+ *   (다른 블록으로 옮기기는 KEEP으로 목표를 끝낸 뒤 일반 자금 이동으로 옮긴다)
  * 기한 지남: EXTEND 기한 늘리기 · FINISH_AT_CURRENT 모은 만큼으로 끝내기 · CLEANUP 블록 정리하기
  * 둘 다: REMIND_LATER 지금은 바꾸지 않음
  */
 export type GoalOutcomeAction =
-    'KEEP' | 'RAISE_TARGET' | 'MOVE' | 'EXTEND' | 'FINISH_AT_CURRENT' | 'CLEANUP' | 'REMIND_LATER';
+    'KEEP' | 'RAISE_TARGET' | 'EXTEND' | 'FINISH_AT_CURRENT' | 'CLEANUP' | 'REMIND_LATER';
 
 /** 옮길 블록과 금액 */
 export interface GoalMoveTo {
@@ -28,7 +29,7 @@ export interface ApplyGoalOutcomeRequest {
     newTargetAmount?: number;
     /** EXTEND (RAISE_TARGET에 같이 보내면 기한도 바꾼다) (yyyy-MM-dd) */
     newDueDate?: string;
-    /** MOVE · CLEANUP: 옮길 곳. CLEANUP에서 남은 돈은 '남은 돈' 나눌 돈으로 돌아간다. */
+    /** CLEANUP: 옮길 곳. 남은 돈은 '남은 돈' 나눌 돈으로 돌아간다. */
     moveTo?: GoalMoveTo[];
 }
 

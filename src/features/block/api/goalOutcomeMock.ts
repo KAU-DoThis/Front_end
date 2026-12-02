@@ -19,7 +19,7 @@ import { applyBalance, findBlock } from './blockMockUtils';
  */
 
 const ACTIONS: Record<GoalOutcomeKind, GoalOutcomeAction[]> = {
-    ACHIEVED: ['KEEP', 'RAISE_TARGET', 'MOVE', 'REMIND_LATER'],
+    ACHIEVED: ['KEEP', 'RAISE_TARGET', 'REMIND_LATER'],
     OVERDUE: ['EXTEND', 'FINISH_AT_CURRENT', 'CLEANUP', 'REMIND_LATER'],
 };
 
@@ -75,7 +75,7 @@ function replan(detail: GoalBlockDetail, dueDate: string, today: string) {
     }
 }
 
-/** 다른 블록으로 옮긴다. (나머지는 그대로 둔다) */
+/** 블록 정리 전에 다른 블록으로 옮긴다. */
 function moveTo(detail: GoalBlockDetail, request: ApplyGoalOutcomeRequest) {
     const moves = request.moveTo ?? [];
     const total = moves.reduce((sum, move) => sum + move.amount, 0);
@@ -125,10 +125,6 @@ export function applyGoalOutcomeMock(blockId: number, request: ApplyGoalOutcomeR
             detail.statusReason = null;
             break;
         }
-        case 'MOVE':
-            moveTo(detail, request);
-            detail.version += 1;
-            break;
         case 'EXTEND': {
             const { newDueDate } = request;
             if (!newDueDate || newDueDate < today) {
