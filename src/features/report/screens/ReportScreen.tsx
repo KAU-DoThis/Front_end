@@ -103,7 +103,10 @@ export function ReportScreen() {
                 canGoNext={headerMonth < page.latestMonth}
                 onChangeMonth={setMonth}
             />
-            {page.report ? (
+            {/* 다른 달을 받는 동안 이전 달 본문이 새 헤더 아래 보이지 않게 한다. */}
+            {headerMonth !== page.month ? (
+                <ScreenState variant="loading" title={t('state.loading')} />
+            ) : page.report ? (
                 <ReportContent report={page.report} />
             ) : (
                 <View className="flex-1">
