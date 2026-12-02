@@ -9,152 +9,133 @@ import Animated, {
     withTiming,
 } from 'react-native-reanimated';
 
-import type { AgentMoodCode } from '@/features/suggestion/types/agentRoom';
+import {
+    BASE_ACTION,
+    pickAction,
+    type MascotAction,
+    type MascotMood,
+    type MascotState,
+} from '@/features/suggestion/utils/mascotEngine';
 
-/**
- * 스프라이트 시트 (fintris-sprites v3 sheets/*@2x, 프레임 512px, 8열)
- * 표정은 시트에 그려져 있어서 시트마다 정해져 있다. (sprites.json 값을 옮김)
- */
-const SHEETS = {
-    idle_healthy: {
-        source: require('@/assets/images/agent/sprites/idle_healthy.png'),
-        frames: 24,
-        fps: 12,
-    },
-    sway_healthy: {
-        source: require('@/assets/images/agent/sprites/sway_healthy.png'),
-        frames: 16,
-        fps: 12,
-    },
-    jump_healthy: {
-        source: require('@/assets/images/agent/sprites/jump_healthy.png'),
-        frames: 14,
-        fps: 16,
-    },
-    idle_caution: {
-        source: require('@/assets/images/agent/sprites/idle_caution.png'),
-        frames: 24,
-        fps: 12,
-    },
-    idle_danger: {
-        source: require('@/assets/images/agent/sprites/idle_danger.png'),
-        frames: 24,
-        fps: 12,
-    },
-    shake_alert: {
-        source: require('@/assets/images/agent/sprites/shake_alert.png'),
-        frames: 10,
-        fps: 16,
-    },
-    idle_alert: {
-        source: require('@/assets/images/agent/sprites/idle_alert.png'),
-        frames: 24,
-        fps: 12,
-    },
-};
+import { ACTION_CANDIDATES, SLEEP_SOURCE, sheetOf, type SpriteSheet } from './spriteRegistry';
+
 const SHEET_COLUMNS = 8;
-
-type SheetName = keyof typeof SHEETS;
-
-/**
- * 기분별 재생 순서
- * - intro: 기분이 바뀌면 한 번 (점프·흔들림)
- * - loop: 대기 루프
- * - extra: loop를 extraEvery번 돈 뒤 한 번 끼워 넣는다 (가끔 갸웃)
- */
-const MOOD_PLAN: Record<
-    AgentMoodCode,
-    { intro?: SheetName; loop: SheetName; extra?: SheetName; extraEvery?: number }
-> = {
-    HAPPY: { loop: 'idle_healthy', extra: 'sway_healthy', extraEvery: 3 },
-    PROUD: { intro: 'jump_healthy', loop: 'sway_healthy' },
-    WORRIED: { loop: 'idle_caution' },
-    SAD: { loop: 'idle_danger' },
-    ALERT: { intro: 'shake_alert', loop: 'idle_alert' },
-};
-
-const EYES_CLOSED = require('@/assets/images/agent/sprites/eyes_closed.png');
 
 /** 발바닥 중앙 (모든 그림·프레임 공통). 숨쉬기를 이 점 기준으로 한다. */
 const FEET_ORIGIN = '50% 93.36%';
 
+/** 시트가 없으면 기본 액션(idle_breath)으로 그린다. */
+const resolveSheet = (action: MascotAction, mood: MascotMood): SpriteSheet | null =>
+    sheetOf(action, mood) ?? sheetOf(BASE_ACTION, mood);
+
+const pickNext = (state: MascotState, mood: MascotMood, last: MascotAction | null) =>
+    pickAction({
+        candidates: ACTION_CANDIDATES[state],
+        mood,
+        last,
+        isAvailable: (action) => sheetOf(action, mood) !== null,
+    });
+
 interface Playback {
-    mood: AgentMoodCode;
-    sheet: SheetName;
+    state: MascotState;
+    mood: MascotMood;
+    action: MascotAction;
     frame: number;
-    loops: number;
+    /** 지금 액션이 끝나면 틀 액션 (미리 띄워 둔다) */
+    next: MascotAction;
 }
 
-const startOf = (mood: AgentMoodCode): Playback => ({
-    mood,
-    sheet: MOOD_PLAN[mood].intro ?? MOOD_PLAN[mood].loop,
-    frame: 0,
-    loops: 0,
-});
+function startOf(state: MascotState, mood: MascotMood): Playback {
+    const action = pickNext(state, mood, null);
+    return { state, mood, action, frame: 0, next: pickNext(state, mood, action) };
+}
 
+/** 한 프레임 넘긴다. 시트가 끝나면 미리 골라 둔 액션으로 이어간다. */
 function nextFrame(prev: Playback): Playback {
-    if (prev.frame + 1 < SHEETS[prev.sheet].frames) {
+    const sheet = resolveSheet(prev.action, prev.mood);
+    if (sheet && prev.frame + 1 < sheet.frames) {
         return { ...prev, frame: prev.frame + 1 };
     }
-    const plan = MOOD_PLAN[prev.mood];
-    if (prev.sheet !== plan.loop) {
-        // intro·extra가 끝나면 대기 루프로 돌아간다.
-        return { ...prev, sheet: plan.loop, frame: 0 };
-    }
-    const loops = prev.loops + 1;
-    if (plan.extra && plan.extraEvery && loops % plan.extraEvery === 0) {
-        return { ...prev, sheet: plan.extra, frame: 0, loops };
-    }
-    return { ...prev, frame: 0, loops };
+    return {
+        ...prev,
+        action: prev.next,
+        frame: 0,
+        next: pickNext(prev.state, prev.mood, prev.next),
+    };
 }
 
 interface MascotSpriteProps {
-    mood: AgentMoodCode;
+    state: MascotState;
+    mood: MascotMood;
     /** AI가 꺼져 있으면 자는 모습 */
     offline: boolean;
     /** 프레임 한 변 (px). 캐릭터는 이 안에서 발바닥이 y 93.36%에 오게 그려져 있다. */
     size: number;
+    /**
+     * 액션 하나가 끝나면 불린다. (한 번 재생은 끝날 때, 반복은 한 바퀴 돌 때)
+     * 액션은 idle_breath 0번 자세로 끝나므로, 여기서 다음 행동을 시작하면 자세가 튀지 않는다.
+     * 바뀌면 프레임 타이머가 다시 걸리니 useCallback으로 넘긴다.
+     */
+    onActionEnd?: (action: MascotAction) => void;
 }
 
 /** 초불이의 방 초불이. 그림자는 그림에서 지웠고 방이 바닥에 따로 그린다. */
-export function MascotSprite({ mood, offline, size }: MascotSpriteProps) {
+export function MascotSprite({ state, mood, offline, size, onActionEnd }: MascotSpriteProps) {
     if (offline) {
         return <SleepingStill size={size} />;
     }
-    return <SheetPlayer mood={mood} size={size} />;
+    return <SheetPlayer state={state} mood={mood} size={size} onActionEnd={onActionEnd} />;
 }
 
-function SheetPlayer({ mood, size }: { mood: AgentMoodCode; size: number }) {
+function SheetPlayer({
+    state,
+    mood,
+    size,
+    onActionEnd,
+}: {
+    state: MascotState;
+    mood: MascotMood;
+    size: number;
+    onActionEnd?: (action: MascotAction) => void;
+}) {
     const isReducedMotion = useReducedMotion();
-    const [playback, setPlayback] = useState(() => startOf(mood));
-    // 기분이 바뀌면 처음(intro)부터 다시 재생한다.
-    if (playback.mood !== mood) {
-        setPlayback(startOf(mood));
+    const [playback, setPlayback] = useState(() => startOf(state, mood));
+    // 상태나 기분이 바뀌면 그 상태의 액션을 새로 고른다.
+    if (playback.state !== state || playback.mood !== mood) {
+        setPlayback(startOf(state, mood));
     }
 
-    const { sheet, frame } = playback;
-    useEffect(() => {
-        if (isReducedMotion) return;
-        const timer = setTimeout(() => setPlayback(nextFrame), 1000 / SHEETS[sheet].fps);
-        return () => clearTimeout(timer);
-    }, [sheet, frame, isReducedMotion]);
+    const current = resolveSheet(playback.action, mood);
+    const next = resolveSheet(playback.next, mood);
+    const { frame, action } = playback;
+    const fps = current?.fps;
+    const isLastFrame = !!current && frame + 1 >= current.frames;
 
-    // 다음에 올 시트도 미리 띄워 둔다. (처음 그릴 때 한 프레임 비는 깜빡임 방지)
-    const plan = MOOD_PLAN[mood];
-    const mounted = [...new Set([plan.intro, plan.loop, plan.extra])].filter(
-        (name): name is SheetName => name !== undefined,
-    );
+    useEffect(() => {
+        // 동작 줄이기를 켜면 0번 프레임(대표 정지 컷)에서 멈춘다.
+        if (isReducedMotion || !fps) return;
+        const timer = setTimeout(() => {
+            if (isLastFrame) onActionEnd?.(action);
+            setPlayback(nextFrame);
+        }, 1000 / fps);
+        return () => clearTimeout(timer);
+    }, [playback, fps, isReducedMotion, isLastFrame, action, onActionEnd]);
+
+    if (!current) return null;
+    // 재생 중인 시트 + 다음 시트만 띄운다. (처음 그릴 때 한 프레임 비는 깜빡임 방지, 메모리는 2장까지)
+    const mounted = next && next !== current ? [current, next] : [current];
 
     return (
         <View style={{ width: size, height: size, overflow: 'hidden' }}>
-            {mounted.map((name) => {
-                const isCurrent = name === sheet;
+            {mounted.map((sheet, index) => {
+                const isCurrent = index === 0;
                 const shownFrame = isCurrent ? frame : 0;
-                const rows = Math.ceil(SHEETS[name].frames / SHEET_COLUMNS);
+                const rows = Math.ceil(sheet.frames / SHEET_COLUMNS);
                 return (
                     <Image
-                        key={name}
-                        source={SHEETS[name].source}
+                        // 시트 기준 key라 다음 시트가 지금 시트가 되어도 다시 불러오지 않는다. (require 값은 숫자)
+                        key={String(sheet.source)}
+                        source={sheet.source}
                         fadeDuration={0}
                         accessibilityIgnoresInvertColors
                         style={{
@@ -193,7 +174,7 @@ function SleepingStill({ size }: { size: number }) {
 
     return (
         <Animated.Image
-            source={EYES_CLOSED}
+            source={SLEEP_SOURCE}
             fadeDuration={0}
             accessibilityIgnoresInvertColors
             style={[{ width: size, height: size, transformOrigin: FEET_ORIGIN }, style]}

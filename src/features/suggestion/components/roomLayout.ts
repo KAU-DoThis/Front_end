@@ -30,10 +30,53 @@ export const CHARACTER_SHADOW = { x: 44, y: 123, width: 64, height: 14 } as cons
 export const CHARACTER_FEET = { x: 76.5, y: 132 } as const;
 
 /**
- * 돌아다니는 범위: 러그 위 마름모 (발바닥 기준, 방 좌표)
- * 가운데는 방 가운데 자리의 발 위치와 같다. depthScale: 맨 안쪽 0.94배 ~ 맨 앞 1.06배
+ * 돌아다니는 바닥 마름모 (발바닥 기준, 방 좌표). 러그보다 넓고, 물건 자리는 WANDER_OBSTACLES로 뺀다.
+ * depthScale: 맨 안쪽 0.93배 ~ 맨 앞 1.07배
  */
-export const WANDER_AREA = { cx: 190.5, cy: 272, rx: 70, ry: 38, depthScale: 0.06 } as const;
+export const WANDER_AREA = { cx: 188, cy: 258, rx: 115, ry: 58, depthScale: 0.07 } as const;
+
+/**
+ * 발이 들어가면 안 되는 물건 바닥 (발바닥 좌표, 방 좌표). 방 그림 위에 초불이를 그리므로
+ * 발이 물건 바닥 높이(y1~y2) 안에 있으면 물건 위에 올라선 것처럼 보인다. 물건보다 뒤(위)나 앞(아래)은 괜찮다.
+ */
+const WANDER_OBSTACLES = [
+    /** 왼쪽 받침대 */
+    { x1: 72, x2: 118, y1: 235, y2: 265 },
+    /** 오른쪽 큐브 */
+    { x1: 248, x2: 283, y1: 228, y2: 268 },
+    /** 영수증 상자 */
+    { x1: 228, x2: 270, y1: 278, y2: 320 },
+] as const;
+
+/** 초불이 몸 너비의 절반 (방 좌표). 물건 옆으로 이만큼 더 비킨다. */
+const CHARACTER_HALF_WIDTH = 30;
+
+/** 몇 번 뽑아도 빈자리가 안 나오면 마름모 가운데로 간다. */
+const MAX_PICK_TRIES = 30;
+
+/**
+ * 돌아다닐 발 위치 하나. depth는 -1(맨 안쪽) ~ 1(맨 앞)이라 depthScale을 곱해 크기를 정한다.
+ * random은 테스트에서 바꿔 넣는다.
+ */
+export function randomWanderFeet(random: () => number = Math.random) {
+    const { cx, cy, rx, ry } = WANDER_AREA;
+    for (let i = 0; i < MAX_PICK_TRIES; i++) {
+        const dx = random() * 2 - 1;
+        const dy = random() * 2 - 1;
+        if (Math.abs(dx) + Math.abs(dy) > 1) continue;
+        const x = cx + dx * rx;
+        const y = cy + dy * ry;
+        const isOnObject = WANDER_OBSTACLES.some(
+            (o) =>
+                y >= o.y1 &&
+                y <= o.y2 &&
+                x >= o.x1 - CHARACTER_HALF_WIDTH &&
+                x <= o.x2 + CHARACTER_HALF_WIDTH,
+        );
+        if (!isOnObject) return { x, y, depth: dy };
+    }
+    return { x: cx, y: cy, depth: 0 };
+}
 
 /** 방 상태별 초불이 묶음 위치와 크기 */
 export const CHARACTER_SPOTS = {

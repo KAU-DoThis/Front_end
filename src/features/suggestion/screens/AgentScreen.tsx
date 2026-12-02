@@ -222,7 +222,8 @@ function AgentRoomContent({ room }: { room: AgentRoom }) {
         const controller = new AbortController();
         abortRef.current = controller;
         setPanel({ kind: 'thinking', text });
-        setBubble('잠깐만요');
+        // 말풍선 없이 초불이 고민 동작(thinking)으로만 기다리는 중임을 보여준다.
+        setBubble(null);
         sendMessage.mutate(
             { body: { sessionId: coachRoom.sessionId, text }, signal: controller.signal },
             {
@@ -385,6 +386,7 @@ function AgentRoomContent({ room }: { room: AgentRoom }) {
                     spot={spot}
                     mood={mood}
                     offline={offline}
+                    isThinking={panel.kind === 'thinking'}
                     halo="healthy"
                     labels={getObjectLabels(room)}
                     shelfMessage={shelfMessage}
