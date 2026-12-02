@@ -5,7 +5,8 @@ import type {
     GoalGuardOption,
 } from '@/features/block/types/goalGuard';
 import { GOAL_GUARD_ERROR_CODE } from '@/features/block/types/goalGuard';
-import { goalOutcomeOf, todayKst } from '@/features/block/utils/goalOutcome';
+import { goalOutcomeOf } from '@/features/block/utils/goalOutcome';
+import { todayInKorea } from '@/lib/date';
 import { formatAmount, formatMonthDay } from '@/lib/format';
 import { ApiError } from '@/shared/types/api';
 
@@ -175,7 +176,7 @@ function findLateGoal(blockId: number) {
         !detail.projection?.isLate ||
         !dueDate ||
         // 기한이 지났거나 다 모은 목표는 목표 지키기 대상이 아니다. (17 · 17-1이 맡는다)
-        goalOutcomeOf(detail, todayKst()) !== null
+        goalOutcomeOf(detail, todayInKorea()) !== null
     ) {
         throw new ApiError(GOAL_GUARD_ERROR_CODE.NOT_LATE, '늦어지는 목표가 아닙니다.', 400);
     }

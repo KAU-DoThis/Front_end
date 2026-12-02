@@ -1,14 +1,14 @@
 import { useState } from 'react';
 import { View } from 'react-native';
 
-import { formatWon } from '@/lib/format';
+import { formatMonthDay, formatWon } from '@/lib/format';
 import { AmountInput } from '@/shared/components/ui/AmountInput';
 import { AppText } from '@/shared/components/ui/AppText';
 import { Button } from '@/shared/components/ui/Button';
 import { MiniBeaker } from '@/shared/components/ui/MiniBeaker';
 
 import type { GoalBlockDetail } from '@/features/block/types/blockDetail';
-import { monthsSince } from '@/features/block/utils/goalOutcome';
+import { isBeforeDue, monthsSince, recommendedDueDate } from '@/features/block/utils/goalOutcome';
 
 import { GoalChoiceCard } from './GoalChoiceCard';
 
@@ -23,7 +23,8 @@ interface GoalAchievedContentProps {
     isPending: boolean;
     onKeep: () => void;
     onStartRaise: () => void;
-    onRaise: (newTargetAmount: number) => void;
+    /** newDueDate: 기한이 지난 목표면 새로 잡은 기한, 아니면 undefined (기한 그대로) */
+    onRaise: (newTargetAmount: number, newDueDate?: string) => void;
     onMove: () => void;
     onCompareProducts: () => void;
 }
@@ -44,8 +45,17 @@ export function GoalAchievedContent({
     const { block, targetAmount } = detail;
 
     if (isRaising) {
+        // 기한이 지난 뒤 다 모은 목표는 목표만 올리면 바로 기한 지남이 되니 기한도 새로 잡는다.
+        const newDueDate = isBeforeDue(block.dueDate, today)
+            ? undefined
+            : recommendedDueDate(today).dueDate;
         return (
-            <RaiseTargetForm targetAmount={targetAmount} isPending={isPending} onSubmit={onRaise} />
+            <RaiseTargetForm
+                targetAmount={targetAmount}
+                newDueDate={newDueDate}
+                isPending={isPending}
+                onSubmit={(amount) => onRaise(amount, newDueDate)}
+            />
         );
     }
 
@@ -64,7 +74,7 @@ export function GoalAchievedContent({
         {
             value: 'MOVE',
             title: '다른 블록으로 옮기기',
-            description: '일부나 전부를 다른 블록으로',
+            description: '목표를 끝내고, 일부나 전부를 다른 블록으로',
         },
         {
             value: 'PRODUCTS',
@@ -124,12 +134,14 @@ export function GoalAchievedContent({
 
 interface RaiseTargetFormProps {
     targetAmount: number;
+    /** 기한이 지나서 같이 바꿀 새 기한 (yyyy-MM-dd) */
+    newDueDate?: string;
     isPending: boolean;
     onSubmit: (newTargetAmount: number) => void;
 }
 
 /** 목표 올리기: 지금 목표보다 큰 금액만 받는다. 월 확보 금액은 서버가 다시 계산한다. */
-function RaiseTargetForm({ targetAmount, isPending, onSubmit }: RaiseTargetFormProps) {
+function RaiseTargetForm({ targetAmount, newDueDate, isPending, onSubmit }: RaiseTargetFormProps) {
     const [amount, setAmount] = useState<number | null>(targetAmount * 2);
     const isTooSmall = amount !== null && amount <= targetAmount;
     const canSubmit = amount !== null && !isTooSmall && !isPending;
@@ -147,7 +159,11 @@ function RaiseTargetForm({ targetAmount, isPending, onSubmit }: RaiseTargetFormP
                         ? `지금 목표(${formatWon(targetAmount)})보다 크게 정해 주세요`
                         : undefined
                 }
-                helperText={`지금 목표 ${formatWon(targetAmount)} · 매달 넣을 금액은 다시 계산해요`}
+                helperText={
+                    newDueDate
+                        ? `지금 목표 ${formatWon(targetAmount)} · 목표일이 지나서 ${formatMonthDay(newDueDate)}로 다시 잡아요`
+                        : `지금 목표 ${formatWon(targetAmount)} · 매달 넣을 금액은 다시 계산해요`
+                }
             />
             <Button
                 className="mt-8"

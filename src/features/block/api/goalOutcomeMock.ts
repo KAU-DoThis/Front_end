@@ -5,7 +5,8 @@ import type {
     GoalOutcomeKind,
 } from '@/features/block/types/goalOutcome';
 import { GOAL_OUTCOME_ERROR_CODE } from '@/features/block/types/goalOutcome';
-import { goalOutcomeOf, todayKst } from '@/features/block/utils/goalOutcome';
+import { goalOutcomeOf } from '@/features/block/utils/goalOutcome';
+import { todayInKorea } from '@/lib/date';
 import { formatMonthDay } from '@/lib/format';
 import { ApiError } from '@/shared/types/api';
 
@@ -19,7 +20,7 @@ import { applyBalance, findBlock } from './blockMockUtils';
  */
 
 const ACTIONS: Record<GoalOutcomeKind, GoalOutcomeAction[]> = {
-    ACHIEVED: ['KEEP', 'RAISE_TARGET', 'MOVE', 'REMIND_LATER'],
+    ACHIEVED: ['KEEP', 'RAISE_TARGET', 'REMIND_LATER'],
     OVERDUE: ['EXTEND', 'FINISH_AT_CURRENT', 'CLEANUP', 'REMIND_LATER'],
 };
 
@@ -75,7 +76,7 @@ function replan(detail: GoalBlockDetail, dueDate: string, today: string) {
     }
 }
 
-/** 다른 블록으로 옮긴다. (나머지는 그대로 둔다) */
+/** 블록 정리 전에 다른 블록으로 옮긴다. */
 function moveTo(detail: GoalBlockDetail, request: ApplyGoalOutcomeRequest) {
     const moves = request.moveTo ?? [];
     const total = moves.reduce((sum, move) => sum + move.amount, 0);
@@ -92,7 +93,7 @@ function moveTo(detail: GoalBlockDetail, request: ApplyGoalOutcomeRequest) {
 
 export function applyGoalOutcomeMock(blockId: number, request: ApplyGoalOutcomeRequest) {
     const detail = BLOCK_DETAIL_MOCK[blockId];
-    const today = todayKst();
+    const today = todayInKorea();
     const kind = goalOutcomeOf(detail, today);
     if (detail?.type !== 'GOAL' || !kind) {
         throw badRequest('GOAL_OUTCOME_NOT_APPLICABLE', '끝난 목표가 아닙니다.');
@@ -125,10 +126,6 @@ export function applyGoalOutcomeMock(blockId: number, request: ApplyGoalOutcomeR
             detail.statusReason = null;
             break;
         }
-        case 'MOVE':
-            moveTo(detail, request);
-            detail.version += 1;
-            break;
         case 'EXTEND': {
             const { newDueDate } = request;
             if (!newDueDate || newDueDate < today) {

@@ -62,8 +62,26 @@ function parseRecord(value: string | null): DismissRecord | null {
     return null;
 }
 
+type GoalOf = Pick<GoalOutcomeTarget, 'targetAmount' | 'dueDate'>;
+
+const isSameGoal = (a: GoalOf, b: GoalOf) =>
+    a.targetAmount === b.targetAmount && a.dueDate === b.dueDate;
+
 const isSameTarget = (a: GoalOutcomeTarget, b: GoalOutcomeTarget) =>
-    a.kind === b.kind && a.targetAmount === b.targetAmount && a.dueDate === b.dueDate;
+    a.kind === b.kind && isSameGoal(a, b);
+
+/**
+ * 끝낸 목표인지 (그대로 지키기 · 옮기기 · 모은 만큼으로 끝내기). 읽지 못하면 아니라고 본다.
+ * 끝낸 뒤 돈을 옮겨 목표보다 적어지거나 기한이 지나도 같은 목표(목표 금액·기한)면 끝난 것으로 본다.
+ */
+export async function isGoalSettled(blockId: number, goal: GoalOf) {
+    try {
+        const record = parseRecord(await SecureStore.getItemAsync(keyOf(blockId)));
+        return record !== null && record.until === null && isSameGoal(record, goal);
+    } catch {
+        return false;
+    }
+}
 
 /** 이 목표에 시트를 띄워야 하는지. 읽지 못하면 띄운다. */
 export async function shouldShowGoalOutcome(
@@ -73,9 +91,10 @@ export async function shouldShowGoalOutcome(
 ) {
     try {
         const record = parseRecord(await SecureStore.getItemAsync(keyOf(blockId)));
-        if (!record || !isSameTarget(record, target)) return true;
-        // 끝낸 목표는 다시 띄우지 않는다.
-        if (record.until === null) return false;
+        if (!record) return true;
+        // 끝낸 목표는 종류(달성 → 기한 지남)가 바뀌어도 다시 띄우지 않는다.
+        if (record.until === null && isSameGoal(record, target)) return false;
+        if (!isSameTarget(record, target) || record.until === null) return true;
         // 3일 미루기는 기한 지남에만 있다. yyyy-MM-dd는 문자열 비교가 날짜 비교와 같다.
         return target.kind === 'ACHIEVED' || today >= record.until;
     } catch {

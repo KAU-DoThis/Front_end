@@ -1,5 +1,7 @@
 import * as SecureStore from 'expo-secure-store';
 
+import { todayInKorea } from '@/lib/date';
+
 /**
  * 목표 지키기(16)를 자동으로 띄운 기록. 블록마다 따로 둔다. (AsyncStorage 사용 금지 → expo-secure-store)
  * 한 번 띄운 경고는 아래 경우에만 다시 띄운다.
@@ -7,8 +9,6 @@ import * as SecureStore from 'expo-secure-store';
  * - 달이 바뀌었을 때
  * - 안전으로 돌아왔다가 다시 늦어졌을 때 (안전이면 기록을 지운다)
  */
-
-const KST_OFFSET_MS = 9 * 60 * 60 * 1000;
 
 interface ShownRecord {
     /** 띄울 때의 예상일 (yyyy-MM-dd) */
@@ -20,7 +20,7 @@ interface ShownRecord {
 const keyOf = (blockId: number) => `goalGuardShown.${blockId}`;
 
 /** 지금 달 (yyyy-MM, 한국 날짜 기준) */
-export const currentMonth = () => new Date(Date.now() + KST_OFFSET_MS).toISOString().slice(0, 7);
+export const currentMonth = () => todayInKorea().slice(0, 7);
 
 function parseRecord(value: string | null): ShownRecord | null {
     if (!value) return null;

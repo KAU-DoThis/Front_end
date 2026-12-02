@@ -1,4 +1,5 @@
 import { formatPayDay } from '@/features/block/utils/blockSetupText';
+import { todayInKorea } from '@/lib/date';
 import { formatAmount } from '@/lib/format';
 
 import type {
@@ -22,16 +23,10 @@ import { toHomeBlock } from './blockHomeMapper';
  */
 
 const DAY_MS = 24 * 60 * 60 * 1000;
-const KST_OFFSET_MS = 9 * 60 * 60 * 1000;
 
 /** yyyy-MM-dd 두 날짜 사이 일수 (시간대 영향 없이 날짜만 비교) */
 function daysBetween(from: string, to: string) {
     return Math.round((Date.parse(to.slice(0, 10)) - Date.parse(from.slice(0, 10))) / DAY_MS);
-}
-
-/** 오늘 한국 날짜 (yyyy-MM-dd) */
-function todayKst() {
-    return new Date(Date.now() + KST_OFFSET_MS).toISOString().slice(0, 10);
 }
 
 /** "2027-01-15" → "1월 중순" (지금 속도면 ~) */
@@ -96,7 +91,7 @@ function toSavedPoints(series: GoalDetailResponse['projection']['series']) {
     const points = actual.map((point) => ({ date: `${point.month}-01`, amount: point.cumulative }));
     const last = actual[actual.length - 1];
     if (last) {
-        points.push({ date: todayKst(), amount: last.cumulative });
+        points.push({ date: todayInKorea(), amount: last.cumulative });
     }
     return points;
 }

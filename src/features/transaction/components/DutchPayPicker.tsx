@@ -10,7 +10,7 @@ import { colors } from '@/styles/tokens';
 import { mergeTransactionDays } from '@/features/transaction/api/transactionMapper';
 import { useTransactionListQuery } from '@/features/transaction/api/useTransactionListQuery';
 import { DutchPayTransactionRow } from '@/features/transaction/components/DutchPayTransactionRow';
-import { MonthNavigator } from '@/features/transaction/components/MonthNavigator';
+import { MonthNavigator } from '@/shared/components/ui/MonthNavigator';
 import type { TransactionItem } from '@/features/transaction/types/transaction';
 
 interface DutchPayPickerProps {
