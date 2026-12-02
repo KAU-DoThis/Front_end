@@ -3,8 +3,8 @@ import { Pressable, View } from 'react-native';
 import { formatAmount } from '@/lib/format';
 import { AppText } from '@/shared/components/ui/AppText';
 import { Icon } from '@/shared/components/ui/Icon';
+import { InstitutionLogo } from '@/shared/components/ui/InstitutionLogo';
 
-import { InstitutionLogo } from '@/features/connection/components/InstitutionLogo';
 import type { FinancialProduct } from '@/features/product/types/product';
 import { formatRate } from '@/features/product/utils/formatRate';
 
