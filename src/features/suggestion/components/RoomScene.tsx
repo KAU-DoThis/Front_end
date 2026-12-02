@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Image, View } from 'react-native';
 import Animated, {
     Easing,
@@ -137,6 +137,13 @@ export function RoomScene({
 
     // 걷는 중 (선반·가운데로 가거나 돌아다닐 때)
     const [isWalking, setIsWalking] = useState(false);
+    // 쉬는 시간이 끝나 출발을 기다리는 걸음. 지금 액션이 끝나면(onActionEnd) 출발한다.
+    const pendingWalk = useRef<(() => void) | null>(null);
+    const handleActionEnd = useCallback(() => {
+        const start = pendingWalk.current;
+        pendingWalk.current = null;
+        start?.();
+    }, []);
     // 말풍선 문장이 다 나왔는지. 나오는 동안은 talking이다.
     const bubbleMessage = isAtShelf ? shelfMessage : centerMessage;
     const [typedMessage, setTypedMessage] = useState<string | null>(null);
@@ -181,18 +188,22 @@ export function RoomScene({
             }, duration);
         };
 
+        // 쉬었다가, 하던 액션(스트레칭 등)이 끝나 기본 자세로 돌아오면 다음 자리로 출발한다.
         const wander = () => {
             timer = setTimeout(
-                () => walkTo(randomWanderSpot(), wander),
+                () => {
+                    pendingWalk.current = () => walkTo(randomWanderSpot(), wander);
+                },
                 randomBetween(WANDER_PAUSE_MS.min, WANDER_PAUSE_MS.max),
             );
         };
 
         // 정해진 자리(선반 앞·가운데)로 먼저 걸어가고, 가운데면 거기서부터 돌아다닌다.
-        // (말풍선·고민으로 멈출 때도 가운데로 걸어 돌아온다)
+        // (말풍선·고민으로 멈출 때도 가운데로 걸어 돌아온다) 사용자가 시킨 이동이라 액션이 끝나길 기다리지 않는다.
         timer = setTimeout(() => walkTo(CHARACTER_SPOTS[spot], canWander ? wander : undefined), 0);
         return () => {
             clearTimeout(timer);
+            pendingWalk.current = null;
             setIsWalking(false);
             hop.set(withTiming(0, { duration: HOP_HALF_MS }));
         };
@@ -298,6 +309,7 @@ export function RoomScene({
                         mood={mascotMood}
                         offline={offline}
                         size={CHARACTER_SPRITE.size * unit}
+                        onActionEnd={handleActionEnd}
                     />
                 </Animated.View>
             </Animated.View>

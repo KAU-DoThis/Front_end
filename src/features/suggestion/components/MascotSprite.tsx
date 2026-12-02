@@ -71,24 +71,32 @@ interface MascotSpriteProps {
     offline: boolean;
     /** 프레임 한 변 (px). 캐릭터는 이 안에서 발바닥이 y 93.36%에 오게 그려져 있다. */
     size: number;
+    /**
+     * 액션 하나가 끝나면 불린다. (한 번 재생은 끝날 때, 반복은 한 바퀴 돌 때)
+     * 액션은 idle_breath 0번 자세로 끝나므로, 여기서 다음 행동을 시작하면 자세가 튀지 않는다.
+     * 바뀌면 프레임 타이머가 다시 걸리니 useCallback으로 넘긴다.
+     */
+    onActionEnd?: (action: MascotAction) => void;
 }
 
 /** 초불이의 방 초불이. 그림자는 그림에서 지웠고 방이 바닥에 따로 그린다. */
-export function MascotSprite({ state, mood, offline, size }: MascotSpriteProps) {
+export function MascotSprite({ state, mood, offline, size, onActionEnd }: MascotSpriteProps) {
     if (offline) {
         return <SleepingStill size={size} />;
     }
-    return <SheetPlayer state={state} mood={mood} size={size} />;
+    return <SheetPlayer state={state} mood={mood} size={size} onActionEnd={onActionEnd} />;
 }
 
 function SheetPlayer({
     state,
     mood,
     size,
+    onActionEnd,
 }: {
     state: MascotState;
     mood: MascotMood;
     size: number;
+    onActionEnd?: (action: MascotAction) => void;
 }) {
     const isReducedMotion = useReducedMotion();
     const [playback, setPlayback] = useState(() => startOf(state, mood));
@@ -99,15 +107,19 @@ function SheetPlayer({
 
     const current = resolveSheet(playback.action, mood);
     const next = resolveSheet(playback.next, mood);
-    const { frame } = playback;
+    const { frame, action } = playback;
     const fps = current?.fps;
+    const isLastFrame = !!current && frame + 1 >= current.frames;
 
     useEffect(() => {
         // 동작 줄이기를 켜면 0번 프레임(대표 정지 컷)에서 멈춘다.
         if (isReducedMotion || !fps) return;
-        const timer = setTimeout(() => setPlayback(nextFrame), 1000 / fps);
+        const timer = setTimeout(() => {
+            if (isLastFrame) onActionEnd?.(action);
+            setPlayback(nextFrame);
+        }, 1000 / fps);
         return () => clearTimeout(timer);
-    }, [playback, fps, isReducedMotion]);
+    }, [playback, fps, isReducedMotion, isLastFrame, action, onActionEnd]);
 
     if (!current) return null;
     // 재생 중인 시트 + 다음 시트만 띄운다. (처음 그릴 때 한 프레임 비는 깜빡임 방지, 메모리는 2장까지)
