@@ -22,6 +22,7 @@ import { shade, tint, withAlpha } from '@/lib/color';
 import { formatWon } from '@/lib/format';
 import { AmountText } from '@/shared/components/ui/AmountText';
 import { AppText } from '@/shared/components/ui/AppText';
+import { BeakerEasterEgg, type BeakerEasterEggKind } from '@/shared/components/ui/BeakerEasterEgg';
 import { StatusTag, type Status } from '@/shared/components/ui/StatusTag';
 import { useReduceMotion } from '@/shared/hooks/useReduceMotion';
 import { colors } from '@/styles/tokens';
@@ -54,6 +55,8 @@ interface BlockBeakerProps {
     caption?: string;
     /** 자금 이동 드래그 중 상태칩 자리에 보여줄 표시 (보내는 중 · 받는 블록, 03-1) */
     dragLabel?: string;
+    /** 물속에 초불이를 띄운다. (비커 이스터에그) */
+    easterEgg?: BeakerEasterEggKind | null;
     onPress?: () => void;
     className?: string;
     style?: StyleProp<ViewStyle>;
@@ -81,6 +84,7 @@ export function BlockBeaker({
     size,
     caption,
     dragLabel,
+    easterEgg,
     onPress,
     className,
     style,
@@ -102,6 +106,7 @@ export function BlockBeaker({
                 status={status}
                 fillRate={fillRate}
                 wave={size === 'xs' ? 'strip' : 'block'}
+                easterEgg={easterEgg}
                 className="flex-1"
                 contentClassName={cn('justify-between', sizeStyle.container)}
             >
@@ -168,6 +173,8 @@ interface BeakerSurfaceProps {
     wave: WaveKind;
     /** 모서리: 16 홈 블록 · 24 블록 상세 카드 */
     radius?: 16 | 24;
+    /** 물속에 초불이를 띄운다. (비커 이스터에그) 글자보다 아래에 그린다. */
+    easterEgg?: BeakerEasterEggKind | null;
     /** 겉 크기 (flex-1, h-50 등) */
     className?: string;
     /** 물 위에 올라가는 내용 영역 */
@@ -185,6 +192,7 @@ export function BeakerSurface({
     fillRate,
     wave,
     radius = 16,
+    easterEgg,
     className,
     contentClassName,
     children,
@@ -205,6 +213,7 @@ export function BeakerSurface({
                 style={{ backgroundColor: withAlpha(waterColor, 0.22) }}
             >
                 <Water color={waterColor} rate={rate} wave={wave} />
+                {easterEgg && <BeakerEasterEgg kind={easterEgg} rate={rate} />}
                 {/* 유리 테두리: 위는 밝게, 아래는 어둡게 1px */}
                 <View
                     pointerEvents="none"

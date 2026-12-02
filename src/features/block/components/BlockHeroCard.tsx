@@ -1,3 +1,4 @@
+import { useMemo } from 'react';
 import { View } from 'react-native';
 
 import { formatAmount } from '@/lib/format';
@@ -6,9 +7,14 @@ import { AppText } from '@/shared/components/ui/AppText';
 import { BeakerSurface } from '@/shared/components/ui/BlockBeaker';
 import { StatusTag } from '@/shared/components/ui/StatusTag';
 
+import { useBeakerEasterEgg } from '@/features/block/hooks/useBeakerEasterEgg';
 import type { HomeBlock } from '@/features/block/types/block';
+import { EASTER_EGG_CHANCE } from '@/features/block/utils/beakerEasterEgg';
 
 const TYPE_LABEL = { SPENDING: '사용형', GOAL: '목표형', FIXED: '고정지출형' } as const;
+
+/** 카드 높이 (h-[200px]와 같게) — 이스터에그가 들어갈 물 면 높이를 잰다. */
+const CARD_HEIGHT = 200;
 
 interface BlockHeroCardProps {
     block: HomeBlock;
@@ -33,6 +39,19 @@ export function BlockHeroCard({
     footerLeft,
     footerRight,
 }: BlockHeroCardProps) {
+    const easterEggCandidates = useMemo(
+        () => [
+            {
+                blockId: block.blockId,
+                fillRate: block.fillRate,
+                status: block.status,
+                beakerHeight: CARD_HEIGHT,
+            },
+        ],
+        [block.blockId, block.fillRate, block.status],
+    );
+    const easterEgg = useBeakerEasterEgg(easterEggCandidates, EASTER_EGG_CHANCE.detail);
+
     return (
         <BeakerSurface
             color={block.color}
@@ -40,6 +59,7 @@ export function BlockHeroCard({
             fillRate={block.fillRate}
             wave="card"
             radius={24}
+            easterEgg={easterEgg?.kind}
             className="h-[200px]"
             contentClassName="justify-between px-5 py-4"
         >
