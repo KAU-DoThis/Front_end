@@ -7,7 +7,6 @@ import { AppText } from '@/shared/components/ui/AppText';
 import { Card } from '@/shared/components/ui/Card';
 import { DeltaBadge } from '@/shared/components/ui/DeltaBadge';
 import { LineChart, type ChartSeries } from '@/shared/components/ui/LineChart';
-import type { SpendingAnalysis } from '@/shared/types/spendingAnalysis';
 import { colors } from '@/styles/tokens';
 
 import type { MonthlyReport } from '@/features/report/types/monthlyReport';
@@ -48,7 +47,7 @@ function LegendItem({ color, month, amount, isCurrent }: LegendItemProps) {
 interface SpendingTrendCardProps {
     month: string;
     previousMonth: string;
-    spent: SpendingAnalysis['spent'];
+    spent: MonthlyReport['spent'];
     dailySpending: MonthlyReport['dailySpending'];
 }
 

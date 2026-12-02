@@ -11,10 +11,10 @@
         "item": "{{label}} {{percent}}%",
         "a11y": "Money score {{score}} out of 100",
         "items": {
-            "FIXED_SECURED": "Fixed costs covered",
-            "LIVING_PACE": "Living cost pace",
-            "SAVING_GOAL": "Savings kept",
-            "GOAL_FUNDING": "Goal progress"
+            "FIXED": "Fixed costs covered",
+            "PACE": "Living cost pace",
+            "SAVING": "Savings kept",
+            "GOAL": "Goal progress"
         }
     },
     "summary": {
@@ -48,6 +48,8 @@
         "loading": "Loading your report",
         "error": "Couldn't load the report",
         "empty": "No report for this month",
-        "emptyDescription": "Each month's report is ready early the next month"
+        "emptyDescription": "Each month's report is ready early the next month",
+        "inProgress": "This month is still in progress",
+        "inProgressDescription": "This month's report will be ready early next month"
     }
 }

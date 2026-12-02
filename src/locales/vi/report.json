@@ -11,10 +11,10 @@
         "item": "{{label}} {{percent}}%",
         "a11y": "Điểm quản lý tài chính {{score}} trên 100",
         "items": {
-            "FIXED_SECURED": "Đảm bảo chi cố định",
-            "LIVING_PACE": "Nhịp chi tiêu",
-            "SAVING_GOAL": "Thực hiện tiết kiệm",
-            "GOAL_FUNDING": "Tỷ lệ đạt mục tiêu"
+            "FIXED": "Đảm bảo chi cố định",
+            "PACE": "Nhịp chi tiêu",
+            "SAVING": "Thực hiện tiết kiệm",
+            "GOAL": "Tỷ lệ đạt mục tiêu"
         }
     },
     "summary": {
@@ -48,6 +48,8 @@
         "loading": "Đang tải báo cáo",
         "error": "Không tải được báo cáo",
         "empty": "Tháng này chưa có báo cáo",
-        "emptyDescription": "Báo cáo của mỗi tháng được tạo vào đầu tháng sau"
+        "emptyDescription": "Báo cáo của mỗi tháng được tạo vào đầu tháng sau",
+        "inProgress": "Tháng này vẫn đang được tổng hợp",
+        "inProgressDescription": "Báo cáo tháng này sẽ có vào đầu tháng sau"
     }
 }

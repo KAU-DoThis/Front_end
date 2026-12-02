@@ -11,10 +11,10 @@
         "item": "{{label}} {{percent}}%",
         "a11y": "理财评分 {{score}} 分（满分 100）",
         "items": {
-            "FIXED_SECURED": "固定支出保障",
-            "LIVING_PACE": "生活费节奏",
-            "SAVING_GOAL": "节省执行",
-            "GOAL_FUNDING": "目标达成率"
+            "FIXED": "固定支出保障",
+            "PACE": "生活费节奏",
+            "SAVING": "节省执行",
+            "GOAL": "目标达成率"
         }
     },
     "summary": {
@@ -48,6 +48,8 @@
         "loading": "正在加载报告",
         "error": "无法加载报告",
         "empty": "本月没有报告",
-        "emptyDescription": "每月初会生成上个月的报告"
+        "emptyDescription": "每月初会生成上个月的报告",
+        "inProgress": "本月仍在统计中",
+        "inProgressDescription": "本月报告将于下月初生成"
     }
 }

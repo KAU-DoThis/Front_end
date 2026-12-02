@@ -11,10 +11,10 @@
         "item": "{{label}} {{percent}} %",
         "a11y": "Score de gestion {{score}} sur 100",
         "items": {
-            "FIXED_SECURED": "Dépenses fixes couvertes",
-            "LIVING_PACE": "Rythme des dépenses",
-            "SAVING_GOAL": "Économies tenues",
-            "GOAL_FUNDING": "Progression des objectifs"
+            "FIXED": "Dépenses fixes couvertes",
+            "PACE": "Rythme des dépenses",
+            "SAVING": "Économies tenues",
+            "GOAL": "Progression des objectifs"
         }
     },
     "summary": {
@@ -48,6 +48,8 @@
         "loading": "Chargement du rapport",
         "error": "Impossible de charger le rapport",
         "empty": "Aucun rapport pour ce mois",
-        "emptyDescription": "Le rapport de chaque mois est créé au début du mois suivant"
+        "emptyDescription": "Le rapport de chaque mois est créé au début du mois suivant",
+        "inProgress": "Ce mois-ci est encore en cours",
+        "inProgressDescription": "Le rapport de ce mois sera prêt au début du mois prochain"
     }
 }

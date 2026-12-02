@@ -6,7 +6,6 @@ import { cn } from '@/lib/cn';
 import { formatWon } from '@/lib/format';
 import { AmountText } from '@/shared/components/ui/AmountText';
 import { AppText } from '@/shared/components/ui/AppText';
-import type { SpendingAnalysis } from '@/shared/types/spendingAnalysis';
 
 import type { MonthlyReport } from '@/features/report/types/monthlyReport';
 
@@ -27,7 +26,7 @@ function SummaryBox({ label, amount, footer }: SummaryBoxProps) {
 }
 
 interface ReportSummaryRowProps {
-    spent: SpendingAnalysis['spent'];
+    spent: MonthlyReport['spent'];
     saving: MonthlyReport['saving'];
     allocation: MonthlyReport['allocation'];
 }

@@ -11,10 +11,10 @@
         "item": "{{label}} {{percent}}%",
         "a11y": "家計管理スコア 100点中{{score}}点",
         "items": {
-            "FIXED_SECURED": "固定費の確保",
-            "LIVING_PACE": "生活費のペース",
-            "SAVING_GOAL": "節約の実践",
-            "GOAL_FUNDING": "目標達成率"
+            "FIXED": "固定費の確保",
+            "PACE": "生活費のペース",
+            "SAVING": "節約の実践",
+            "GOAL": "目標達成率"
         }
     },
     "summary": {
@@ -48,6 +48,8 @@
         "loading": "レポートを読み込んでいます",
         "error": "レポートを読み込めませんでした",
         "empty": "この月のレポートはありません",
-        "emptyDescription": "レポートは毎月初めに前月分が作成されます"
+        "emptyDescription": "レポートは毎月初めに前月分が作成されます",
+        "inProgress": "今月はまだ集計中です",
+        "inProgressDescription": "今月のレポートは来月初めに見られます"
     }
 }
