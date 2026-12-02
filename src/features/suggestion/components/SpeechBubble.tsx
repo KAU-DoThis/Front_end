@@ -6,11 +6,13 @@ import { withAlpha } from '@/lib/color';
 import { AppText } from '@/shared/components/ui/AppText';
 import { colors } from '@/styles/tokens';
 
+import { hangulTypingFrames } from '@/features/suggestion/utils/hangulTyping';
+
 /** 방 그림 위에 뜨는 카드 그림자 (시안 0 4 14 primary-900 22%) */
 const BUBBLE_SHADOW = `0px 4px 14px 0px ${withAlpha(colors.primary[900], 0.22)}`;
 
-/** 한 글자(음절)씩 나오는 간격 */
-const TYPING_INTERVAL_MS = 45;
+/** 자음·모음 하나를 치는 간격 */
+const TYPING_INTERVAL_MS = 30;
 
 interface SpeechBubbleProps {
     message: string;
@@ -24,13 +26,13 @@ interface SpeechBubbleProps {
 
 /**
  * 초불이 말풍선 (아래쪽 꼬리). 나타날 때 200ms 동안 흐릿한 상태에서 또렷해진다.
- * 문장은 키보드로 치듯 한 글자씩 나온다. (동작 줄이기면 한 번에) 문장이 바뀌면 key를 바꿔 다시 그린다.
+ * 문장은 키보드로 치듯 자음·모음을 하나씩 더해 나온다. (ㄷ → 다 → 달 → 닭) (동작 줄이기면 한 번에) 문장이 바뀌면 key를 바꿔 다시 그린다.
  */
 export function SpeechBubble({ message, tailLeft, className, style, onTyped }: SpeechBubbleProps) {
     const isReducedMotion = useReducedMotion();
-    const characters = Array.from(message);
-    const [typedCount, setTypedCount] = useState(isReducedMotion ? characters.length : 0);
-    const isTyped = typedCount >= characters.length;
+    const [frames] = useState(() => hangulTypingFrames(message));
+    const [typedCount, setTypedCount] = useState(isReducedMotion ? frames.length : 0);
+    const isTyped = typedCount >= frames.length;
 
     useEffect(() => {
         if (isTyped) return;
@@ -59,7 +61,7 @@ export function SpeechBubble({ message, tailLeft, className, style, onTyped }: S
                     {message}
                 </AppText>
                 <AppText className="absolute left-4 right-4 top-3 font-semibold text-15 leading-[22px]">
-                    {characters.slice(0, typedCount).join('')}
+                    {isTyped ? message : (frames[typedCount - 1] ?? '')}
                 </AppText>
             </View>
             {/* 꼬리: 45도 돌린 정사각형의 아래 반쪽 */}
