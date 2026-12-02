@@ -1,28 +1,30 @@
-// 월간 리포트 (08) 화면 모양. 지출 합계는 소비 분석(useSpendingAnalysisQuery)에서 가져오고,
-// 여기에는 리포트에만 있는 값만 둔다. 모든 숫자는 서버가 계산한다. (F-12 · F-14)
-// TODO: 월간 집계 API(GET /reports/monthly?month=)가 나오면 응답 필드에 맞춘다. (지금은 시안 08 기준 가정값)
+// 월간 리포트 (08) 화면 모양. 서버 응답(MonthlyReportResponse)을 monthlyReportMapper로 바꿔 쓴다.
+// 모든 숫자는 서버가 계산한다. (F-12 · F-14)
 
-/**
- * 금융관리 점수 항목 (백엔드 기능명세서 F-14 기준 4개)
- * - FIXED_SECURED: 고정지출 확보율 (30점)
- * - LIVING_PACE: 생활비 페이스 준수 (20점)
- * - SAVING_GOAL: 절약 목표 달성 (25점)
- * - GOAL_FUNDING: 목표 블록 월 확보 (25점)
- */
-export type ScoreItemCode = 'FIXED_SECURED' | 'LIVING_PACE' | 'SAVING_GOAL' | 'GOAL_FUNDING';
+import type { ReportScoreKey } from './monthlyReportResponse';
 
 export interface MonthlyReport {
     /** 리포트 달 (yyyy-MM) */
     month: string;
     /** 비교하는 달 (yyyy-MM) */
     previousMonth: string;
-    /** 금융관리 점수 (팀 결정 전이라 없을 수 있다) */
+    /** 총 지출과 지난달 같은 기간 대비 */
+    spent: {
+        amount: number;
+        /** 지난달과 비교할 수 없으면 null */
+        previousAmount: number | null;
+        diffAmount: number;
+        /** 지난달이 0원이면 없음 */
+        diffPercent?: number;
+    };
+    /** 금융관리 점수 (이용 기간이 짧거나 블록을 정하기 전이면 null) */
     score: {
         /** 0~100 */
         value: number;
         /** 지난달 대비 (지난달 점수가 없으면 null) */
         diff: number | null;
-        items: { code: ScoreItemCode; percent: number }[];
+        /** 해당 없는 항목은 뺀다. */
+        items: { code: ReportScoreKey; percent: number }[];
     } | null;
     saving: {
         /** 이 달 확정된 절약액 */
@@ -56,8 +58,10 @@ export interface MonthlyReport {
 export interface MonthlyReportPage {
     /** 보여주는 달 (yyyy-MM) */
     month: string;
-    /** 리포트가 있는 가장 최근 달 (이번 달은 아직 리포트가 없다) */
+    /** 넘길 수 있는 가장 최근 달 (이번 달) */
     latestMonth: string;
-    /** 이 달 리포트가 없으면 null */
+    /** 이번 달처럼 아직 집계 중인 달이면 true (리포트 대신 진행 중 화면을 보여준다) */
+    inProgress: boolean;
+    /** 진행 중이거나 리포트가 없는 달(가입 이전)이면 null */
     report: MonthlyReport | null;
 }
