@@ -4,7 +4,6 @@ import Animated, {
     Easing,
     FadeIn,
     FadeOut,
-    ReduceMotion,
     useAnimatedStyle,
     useReducedMotion,
     useSharedValue,
@@ -14,6 +13,7 @@ import Animated, {
 import Svg, { Defs, Ellipse, RadialGradient, Rect, Stop } from 'react-native-svg';
 
 import type { AgentMoodCode } from '@/features/suggestion/types/agentRoom';
+import { toMascotMood, type MascotState } from '@/features/suggestion/utils/mascotEngine';
 
 import { withAlpha } from '@/lib/color';
 import { colors } from '@/styles/tokens';
@@ -27,6 +27,7 @@ import {
     CHARACTER_SPOTS,
     LABEL_EDGE_INSET,
     OBJECT_SPOTS,
+    randomWanderFeet,
     ROOM_SIZE,
     SHELF_BUBBLE,
     SHELF_RING,
@@ -36,39 +37,26 @@ import {
 import { MascotSprite } from './MascotSprite';
 import { RoomLabel } from './RoomLabel';
 import { SpeechBubble } from './SpeechBubble';
+import { sheetOf } from './spriteRegistry';
 
 const ROOM_IMAGE = require('@/assets/images/agent/agent-room.png');
 
-/** 시트 열림과 같은 곡선 (350ms) — 초불이가 물건 앞으로 걸어간다. */
-const MOVE_TIMING = {
-    duration: 350,
-    easing: Easing.bezier(0.32, 0.72, 0, 1),
-    reduceMotion: ReduceMotion.System,
-} as const;
-
-/** 돌아다니기: 초당 이동 거리(방 좌표), 쉬는 시간, 통통 튀는 한 번(올라갔다 내려오기의 절반) */
-const WANDER_SPEED = 30;
+/** 걷기: 초당 이동 거리(방 좌표), 돌아다닐 때 쉬는 시간, 통통 튀는 한 번(올라갔다 내려오기의 절반) */
+const WALK_SPEED = 30;
+const WALK_EASING = Easing.inOut(Easing.quad);
 const WANDER_PAUSE_MS = { min: 2000, max: 5000 } as const;
 const HOP_HALF_MS = 160;
 const HOP_HEIGHT = 3;
 
 const randomBetween = (min: number, max: number) => min + Math.random() * (max - min);
 
-/** 러그 마름모 안 아무 발 위치. 안쪽(위)일수록 조금 작게 그린다. */
+/** 돌아다닐 다음 자리 (묶음 위치). 안쪽(위)일수록 조금 작게 그린다. */
 function randomWanderSpot() {
-    const { cx, cy, rx, ry, depthScale } = WANDER_AREA;
-    // 마름모 |dx|/rx + |dy|/ry <= 1 안에서 고른다.
-    let dx: number;
-    let dy: number;
-    do {
-        dx = randomBetween(-1, 1);
-        dy = randomBetween(-1, 1);
-    } while (Math.abs(dx) + Math.abs(dy) > 1);
-    const feetY = cy + dy * ry;
-    const scale = 1 + dy * depthScale;
+    const feet = randomWanderFeet();
+    const scale = 1 + feet.depth * WANDER_AREA.depthScale;
     return {
-        x: cx + dx * rx - CHARACTER_FEET.x * scale,
-        y: feetY - CHARACTER_FEET.y * scale,
+        x: feet.x - CHARACTER_FEET.x * scale,
+        y: feet.y - CHARACTER_FEET.y * scale,
         scale,
     };
 }
@@ -91,6 +79,8 @@ interface RoomSceneProps {
     mood: AgentMoodCode;
     /** AI가 꺼져 있으면 자는 초불이 */
     offline: boolean;
+    /** 답을 기다리는 중 (thinking). 제자리에서 고민하고 이름표를 숨긴다. */
+    isThinking: boolean;
     halo: keyof typeof HALO_COLOR;
     labels: RoomObjectLabel[];
     /** 선반 앞에 섰을 때 말풍선 */
@@ -109,6 +99,7 @@ export function RoomScene({
     spot,
     mood,
     offline,
+    isThinking,
     halo,
     labels,
     shelfMessage,
@@ -132,42 +123,80 @@ export function RoomScene({
     const posY = useSharedValue<number>(start.y);
     const posScale = useSharedValue<number>(start.scale);
     const hop = useSharedValue(0);
-    /** 1: 원래 방향(오른쪽) · -1: 왼쪽으로 갈 때 좌우 뒤집기 */
+    /**
+     * 1: 그림 그대로 · -1: 좌우 뒤집기. 걷는 그림은 왼쪽을 보고 그려서 오른쪽으로 갈 때 뒤집는다.
+     * 멈추면 정면 액션을 하므로 1로 돌린다.
+     */
     const facing = useSharedValue(1);
     const isReducedMotion = useReducedMotion();
-    // 자고 있거나 동작 줄이기를 켰으면 제자리에 있는다.
-    const canWander = !isAtShelf && !centerMessage && !offline && !isReducedMotion;
+    const mascotMood = toMascotMood(mood);
+    // 걷는 시트를 받기 전에는 이동하는 동안 통통 튀어 걷는 느낌을 낸다.
+    const hasWalkSheet = sheetOf('walk', mascotMood) !== null;
+    // 자고 있거나, 말하거나 고민 중이거나, 동작 줄이기를 켰으면 제자리에 있는다.
+    const canWander = !isAtShelf && !centerMessage && !offline && !isThinking && !isReducedMotion;
+
+    // 걷는 중 (선반·가운데로 가거나 돌아다닐 때)
+    const [isWalking, setIsWalking] = useState(false);
+    // 말풍선 문장이 다 나왔는지. 나오는 동안은 talking이다.
+    const bubbleMessage = isAtShelf ? shelfMessage : centerMessage;
+    const [typedMessage, setTypedMessage] = useState<string | null>(null);
+    if (!bubbleMessage && typedMessage !== null) {
+        setTypedMessage(null);
+    }
+    const isTalking = !!bubbleMessage && typedMessage !== bubbleMessage;
+    const mascotState: MascotState = isWalking
+        ? 'walking'
+        : isThinking
+          ? 'thinking'
+          : isTalking
+            ? 'talking'
+            : 'idle';
 
     useEffect(() => {
-        const target = CHARACTER_SPOTS[spot];
-        posX.set(withTiming(target.x, MOVE_TIMING));
-        posY.set(withTiming(target.y, MOVE_TIMING));
-        posScale.set(withTiming(target.scale, MOVE_TIMING));
-        hop.set(withTiming(0, { duration: HOP_HALF_MS }));
-        facing.set(1);
-        if (!canWander) return;
-
         let timer: ReturnType<typeof setTimeout>;
-        const walk = () => {
-            const next = randomWanderSpot();
-            const distance = Math.hypot(next.x - posX.get(), next.y - posY.get());
-            const duration = (distance / WANDER_SPEED) * 1000;
-            const easing = Easing.inOut(Easing.quad);
-            facing.set(next.x < posX.get() ? -1 : 1);
-            posX.set(withTiming(next.x, { duration, easing }));
-            posY.set(withTiming(next.y, { duration, easing }));
-            posScale.set(withTiming(next.scale, { duration, easing }));
-            // 걷는 시트가 없어서 이동하는 동안 통통 튀게 한다. (짝수 번이라 바닥에서 끝난다)
-            const hops = Math.max(2, Math.round(duration / HOP_HALF_MS / 2) * 2);
-            hop.set(withRepeat(withTiming(1, { duration: HOP_HALF_MS }), hops, true));
+
+        /** 선반 앞·방 가운데·돌아다닐 자리 모두 같은 속도와 걷기 동작으로 걸어간다. */
+        const walkTo = (target: { x: number; y: number; scale: number }, onArrive?: () => void) => {
+            const dx = target.x - posX.get();
+            const distance = Math.hypot(dx, target.y - posY.get());
+            if (distance < 1) {
+                onArrive?.();
+                return;
+            }
+            const duration = (distance / WALK_SPEED) * 1000;
+            setIsWalking(true);
+            facing.set(dx > 0 ? -1 : 1);
+            posX.set(withTiming(target.x, { duration, easing: WALK_EASING }));
+            posY.set(withTiming(target.y, { duration, easing: WALK_EASING }));
+            posScale.set(withTiming(target.scale, { duration, easing: WALK_EASING }));
+            if (!hasWalkSheet) {
+                // 짝수 번이라 바닥에서 끝난다.
+                const hops = Math.max(2, Math.round(duration / HOP_HALF_MS / 2) * 2);
+                hop.set(withRepeat(withTiming(1, { duration: HOP_HALF_MS }), hops, true));
+            }
+            timer = setTimeout(() => {
+                setIsWalking(false);
+                facing.set(1);
+                onArrive?.();
+            }, duration);
+        };
+
+        const wander = () => {
             timer = setTimeout(
-                walk,
-                duration + randomBetween(WANDER_PAUSE_MS.min, WANDER_PAUSE_MS.max),
+                () => walkTo(randomWanderSpot(), wander),
+                randomBetween(WANDER_PAUSE_MS.min, WANDER_PAUSE_MS.max),
             );
         };
-        timer = setTimeout(walk, randomBetween(WANDER_PAUSE_MS.min, WANDER_PAUSE_MS.max));
-        return () => clearTimeout(timer);
-    }, [spot, canWander, posX, posY, posScale, hop, facing]);
+
+        // 정해진 자리(선반 앞·가운데)로 먼저 걸어가고, 가운데면 거기서부터 돌아다닌다.
+        // (말풍선·고민으로 멈출 때도 가운데로 걸어 돌아온다)
+        timer = setTimeout(() => walkTo(CHARACTER_SPOTS[spot], canWander ? wander : undefined), 0);
+        return () => {
+            clearTimeout(timer);
+            setIsWalking(false);
+            hop.set(withTiming(0, { duration: HOP_HALF_MS }));
+        };
+    }, [spot, canWander, hasWalkSheet, posX, posY, posScale, hop, facing]);
 
     const characterStyle = useAnimatedStyle(() => ({
         left: posX.get() * unit,
@@ -265,7 +294,8 @@ export function RoomScene({
                     ]}
                 >
                     <MascotSprite
-                        mood={mood}
+                        state={mascotState}
+                        mood={mascotMood}
                         offline={offline}
                         size={CHARACTER_SPRITE.size * unit}
                     />
@@ -274,6 +304,7 @@ export function RoomScene({
 
             {!isAtShelf &&
                 !centerMessage &&
+                !isThinking &&
                 labels.map((item) => (
                     <View
                         key={item.object}
@@ -310,6 +341,7 @@ export function RoomScene({
                     // 문장이 바뀌면 다시 나타나게 한다.
                     key={centerMessage}
                     message={centerMessage}
+                    onTyped={() => setTypedMessage(centerMessage)}
                     tailLeft={CENTER_BUBBLE.tailLeft}
                     style={{
                         position: 'absolute',
@@ -322,7 +354,9 @@ export function RoomScene({
 
             {isAtShelf && shelfMessage && (
                 <SpeechBubble
+                    key={shelfMessage}
                     message={shelfMessage}
+                    onTyped={() => setTypedMessage(shelfMessage)}
                     tailLeft={SHELF_BUBBLE.tailLeft}
                     style={{
                         position: 'absolute',
