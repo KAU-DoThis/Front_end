@@ -41,8 +41,12 @@ import { sheetOf } from './spriteRegistry';
 
 const ROOM_IMAGE = require('@/assets/images/agent/agent-room.png');
 
-/** 걷기: 초당 이동 거리(방 좌표), 돌아다닐 때 쉬는 시간, 통통 튀는 한 번(올라갔다 내려오기의 절반) */
-const WALK_SPEED = 30;
+/**
+ * 걷기: 초당 이동 거리(방 좌표), 돌아다닐 때 쉬는 시간, 통통 튀는 한 번(올라갔다 내려오기의 절반)
+ * 선반 앞·가운데로 가는 건 사용자가 시킨 이동이라 돌아다닐 때보다 빨리 걷는다.
+ */
+const WANDER_SPEED = 30;
+const SPOT_SPEED = 60;
 const WALK_EASING = Easing.inOut(Easing.quad);
 const WANDER_PAUSE_MS = { min: 2000, max: 5000 } as const;
 const HOP_HALF_MS = 160;
@@ -137,6 +141,8 @@ export function RoomScene({
 
     // 걷는 중 (선반·가운데로 가거나 돌아다닐 때)
     const [isWalking, setIsWalking] = useState(false);
+    // 정해진 자리(선반 앞·가운데)에 도착했는지. 말풍선은 도착한 뒤에 띄운다. (걷는 동안 문장이 다 나와 버리지 않게)
+    const [hasArrived, setHasArrived] = useState(false);
     // 쉬는 시간이 끝나 출발을 기다리는 걸음. 지금 액션이 끝나면(onActionEnd) 출발한다.
     const pendingWalk = useRef<(() => void) | null>(null);
     const handleActionEnd = useCallback(() => {
@@ -145,7 +151,7 @@ export function RoomScene({
         start?.();
     }, []);
     // 말풍선 문장이 다 나왔는지. 나오는 동안은 talking이다.
-    const bubbleMessage = isAtShelf ? shelfMessage : centerMessage;
+    const bubbleMessage = hasArrived ? (isAtShelf ? shelfMessage : centerMessage) : undefined;
     const [typedMessage, setTypedMessage] = useState<string | null>(null);
     if (!bubbleMessage && typedMessage !== null) {
         setTypedMessage(null);
@@ -163,14 +169,18 @@ export function RoomScene({
         let timer: ReturnType<typeof setTimeout>;
 
         /** 선반 앞·방 가운데·돌아다닐 자리 모두 같은 속도와 걷기 동작으로 걸어간다. */
-        const walkTo = (target: { x: number; y: number; scale: number }, onArrive?: () => void) => {
+        const walkTo = (
+            target: { x: number; y: number; scale: number },
+            speed: number,
+            onArrive?: () => void,
+        ) => {
             const dx = target.x - posX.get();
             const distance = Math.hypot(dx, target.y - posY.get());
             if (distance < 1) {
                 onArrive?.();
                 return;
             }
-            const duration = (distance / WALK_SPEED) * 1000;
+            const duration = (distance / speed) * 1000;
             setIsWalking(true);
             facing.set(dx > 0 ? -1 : 1);
             posX.set(withTiming(target.x, { duration, easing: WALK_EASING }));
@@ -192,19 +202,27 @@ export function RoomScene({
         const wander = () => {
             timer = setTimeout(
                 () => {
-                    pendingWalk.current = () => walkTo(randomWanderSpot(), wander);
+                    pendingWalk.current = () => walkTo(randomWanderSpot(), WANDER_SPEED, wander);
                 },
                 randomBetween(WANDER_PAUSE_MS.min, WANDER_PAUSE_MS.max),
             );
         };
 
         // 정해진 자리(선반 앞·가운데)로 먼저 걸어가고, 가운데면 거기서부터 돌아다닌다.
-        // (말풍선·고민으로 멈출 때도 가운데로 걸어 돌아온다) 사용자가 시킨 이동이라 액션이 끝나길 기다리지 않는다.
-        timer = setTimeout(() => walkTo(CHARACTER_SPOTS[spot], canWander ? wander : undefined), 0);
+        // (말풍선·고민으로 멈출 때도 가운데로 걸어 돌아온 뒤 말하거나 고민한다) 사용자가 시킨 이동이라 액션이 끝나길 기다리지 않는다.
+        timer = setTimeout(
+            () =>
+                walkTo(CHARACTER_SPOTS[spot], SPOT_SPEED, () => {
+                    setHasArrived(true);
+                    if (canWander) wander();
+                }),
+            0,
+        );
         return () => {
             clearTimeout(timer);
             pendingWalk.current = null;
             setIsWalking(false);
+            setHasArrived(false);
             hop.set(withTiming(0, { duration: HOP_HALF_MS }));
         };
     }, [spot, canWander, hasWalkSheet, posX, posY, posScale, hop, facing]);
@@ -348,7 +366,7 @@ export function RoomScene({
                     </View>
                 ))}
 
-            {centerMessage && (
+            {hasArrived && centerMessage && (
                 <SpeechBubble
                     // 문장이 바뀌면 다시 나타나게 한다.
                     key={centerMessage}
@@ -364,7 +382,7 @@ export function RoomScene({
                 />
             )}
 
-            {isAtShelf && shelfMessage && (
+            {hasArrived && isAtShelf && shelfMessage && (
                 <SpeechBubble
                     key={shelfMessage}
                     message={shelfMessage}
