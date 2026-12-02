@@ -1,3 +1,5 @@
+import { getLanguage } from '@/lib/i18n';
+
 interface FormatAmountOptions {
     /** 양수 앞에 +를 붙인다. (증감 표시용) */
     showSign?: boolean;
@@ -24,6 +26,14 @@ export function formatAmount(
  */
 export function formatWon(amount: number, options?: FormatAmountOptions) {
     return formatAmount(amount, options);
+}
+
+/** 차트 눈금용 짧은 금액. 1,000,000 → "100만", 15,000,000 → "1,500만", 9,000 → "9,000" */
+export function formatCompactWon(amount: number) {
+    if (Math.abs(amount) < 10_000) {
+        return formatAmount(amount, { showUnit: false });
+    }
+    return `${Math.round(amount / 10_000).toLocaleString('ko-KR')}만`;
 }
 
 /**
@@ -80,10 +90,12 @@ export function formatTime(dateTime: string) {
     return dateTime.slice(11, 16);
 }
 
-/** 서버 날짜(yyyy-MM-dd 또는 ISO 8601 일시)를 "9월"로 바꾼다. */
+/** 서버 날짜(yyyy-MM-dd 또는 ISO 8601 일시)를 지금 언어의 달 이름으로 바꾼다. (ko "9월" · en "September" · ja "9月") */
 export function formatMonth(date: string) {
-    const [, month] = date.slice(0, 10).split('-').map(Number);
-    return `${month}월`;
+    const [year, month] = date.slice(0, 10).split('-').map(Number);
+    return new Intl.DateTimeFormat(getLanguage(), { month: 'long', timeZone: 'UTC' }).format(
+        new Date(Date.UTC(year, month - 1, 1)),
+    );
 }
 
 /**
