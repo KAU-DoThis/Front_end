@@ -1,4 +1,7 @@
-import type { BeakerEasterEggKind } from '@/shared/components/ui/BeakerEasterEgg';
+import {
+    EGG_MIN_WATER_HEIGHT,
+    type BeakerEasterEggKind,
+} from '@/shared/components/ui/BeakerEasterEgg';
 import type { Status } from '@/shared/components/ui/StatusTag';
 
 /**
@@ -16,27 +19,26 @@ export interface EasterEggCandidate {
 
 /** 물이 이만큼(%)은 차 있어야 나온다. */
 const MIN_FILL_RATE = 30;
-/** 물 면 높이가 이만큼(px)은 되어야 나온다. (BeakerEasterEgg의 초불이 44px + 물결·여백) */
-const MIN_WATER_HEIGHT = 56;
 
 /** 화면에 들어올 때 이스터에그가 나올 확률 */
 export const EASTER_EGG_CHANCE = { home: 0.15, detail: 0.2 } as const;
 
+/** 이 비커에서 놀 수 있는지. 위험(DANGER) 블록에서는 놀지 않는다. */
+export const isEasterEggEligible = (candidate: EasterEggCandidate) =>
+    candidate.status !== 'DANGER' &&
+    candidate.fillRate >= MIN_FILL_RATE &&
+    (candidate.beakerHeight * candidate.fillRate) / 100 >= EGG_MIN_WATER_HEIGHT;
+
 /**
  * 나올 비커 하나와 모습을 고른다. 안 나오면 null
- * 위험(DANGER) 블록에서는 놀지 않는다. random은 테스트에서 바꿔 넣는다.
+ * random은 테스트에서 바꿔 넣는다.
  */
 export function pickEasterEgg(
     candidates: EasterEggCandidate[],
     chance: number,
     random: () => number = Math.random,
 ): { blockId: number; kind: BeakerEasterEggKind } | null {
-    const eligible = candidates.filter(
-        (candidate) =>
-            candidate.status !== 'DANGER' &&
-            candidate.fillRate >= MIN_FILL_RATE &&
-            (candidate.beakerHeight * candidate.fillRate) / 100 >= MIN_WATER_HEIGHT,
-    );
+    const eligible = candidates.filter(isEasterEggEligible);
     if (eligible.length === 0 || random() >= chance) return null;
     const picked = eligible[Math.min(eligible.length - 1, Math.floor(random() * eligible.length))];
     return { blockId: picked.blockId, kind: random() < 0.5 ? 'dive' : 'float' };

@@ -35,6 +35,11 @@ const WAVE_TOP = 12;
 const EDGE = 6;
 /** 다음 자리로 떠가는 시간 */
 const DRIFT_MS = { min: 2500, max: 4000 } as const;
+/** 떠다닐 수 있는 최소 거리 (위아래·좌우) */
+const MIN_DRIFT = 8;
+/** 이보다 좁은 물 면에서는 떠다닐 자리가 없어 띄우지 않는다. (등장 조건도 이 값을 쓴다) */
+export const EGG_MIN_WATER_HEIGHT = WAVE_TOP + EGG_SIZE + EDGE + MIN_DRIFT;
+const EGG_MIN_WATER_WIDTH = EDGE * 2 + EGG_SIZE + MIN_DRIFT;
 
 const randomBetween = (min: number, max: number) => min + Math.random() * (max - min);
 
@@ -59,7 +64,7 @@ export function BeakerEasterEgg({ kind, rate }: BeakerEasterEggProps) {
     useEffect(() => {
         const maxX = area.width - EGG_SIZE - EDGE;
         const maxY = area.height - EGG_SIZE - EDGE;
-        if (maxX <= EDGE || maxY <= WAVE_TOP) return;
+        if (area.width < EGG_MIN_WATER_WIDTH || area.height < EGG_MIN_WATER_HEIGHT) return;
         const pick = () => ({ x: randomBetween(EDGE, maxX), y: randomBetween(WAVE_TOP, maxY) });
 
         const start = pick();
@@ -106,7 +111,7 @@ export function BeakerEasterEgg({ kind, rate }: BeakerEasterEggProps) {
 
     const sheet = EGG_SHEETS[kind];
     const rows = Math.ceil(sheet.frames / SHEET_COLUMNS);
-    const isReady = area.width > 0 && area.height > 0;
+    const isReady = area.width >= EGG_MIN_WATER_WIDTH && area.height >= EGG_MIN_WATER_HEIGHT;
 
     return (
         <Animated.View
