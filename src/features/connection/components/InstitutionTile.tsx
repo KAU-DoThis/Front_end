@@ -4,9 +4,8 @@ import type { Institution } from '@/features/connection/types/connection';
 import { cn } from '@/lib/cn';
 import { AppText } from '@/shared/components/ui/AppText';
 import { Icon } from '@/shared/components/ui/Icon';
+import { InstitutionLogo } from '@/shared/components/ui/InstitutionLogo';
 import { colors } from '@/styles/tokens';
-
-import { InstitutionLogo } from './InstitutionLogo';
 
 interface InstitutionTileProps {
     institution: Institution;

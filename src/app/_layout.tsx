@@ -68,6 +68,8 @@ export default function RootLayout() {
                                 <Stack.Screen name="block/[blockId]" />
                                 {/* 목표 지키기: 블록 상세에 들어올 때 늦어지는 목표형이면 상세 위에 뜬다. */}
                                 <Stack.Screen name="goal-guard/[blockId]" />
+                                {/* 금융상품 비교: 목표 달성 시트의 '이 금액에 맞는 예·적금 보기'에서 연다. */}
+                                <Stack.Screen name="product-compare/[blockId]" />
                                 <Stack.Screen name="allocation/[waitingFundId]" />
                             </Stack.Protected>
                             {/* 가입 직후: 온보딩을 마치기 전까지는 홈 대신 온보딩만 연다. */}

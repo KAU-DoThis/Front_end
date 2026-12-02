@@ -127,9 +127,13 @@ export function GoalOutcomeSheet({
         );
     };
 
+    /**
+     * 19 금융상품 비교로 간다. 서버 처리는 없다.
+     * 고르지 않은 채라 상세로 돌아오면 목표 달성 시트를 다시 띄운다.
+     */
     const compareProducts = () => {
-        // TODO: 19 금융상품 비교 화면이 생기면 그 화면으로 보낸다.
-        Alert.alert('준비 중이에요', '금융상품 비교는 곧 열려요');
+        close();
+        router.push({ pathname: '/product-compare/[blockId]', params: { blockId } });
     };
 
     const isOverdue = kind === 'OVERDUE' && dueDate !== null;
