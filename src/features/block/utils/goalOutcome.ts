@@ -1,16 +1,12 @@
 import type { BlockDetail } from '@/features/block/types/blockDetail';
 import type { GoalOutcomeKind } from '@/features/block/types/goalOutcome';
 
-const KST_OFFSET_MS = 9 * 60 * 60 * 1000;
 /** 이번 달이 이만큼도 안 남았으면 기한 늘리기 추천일을 다음 달 말일로 둔다. */
 const MIN_EXTEND_DAYS = 7;
 
 const pad = (value: number) => String(value).padStart(2, '0');
 
 const parse = (date: string) => date.slice(0, 10).split('-').map(Number);
-
-/** 오늘 (yyyy-MM-dd, 한국 날짜 기준) */
-export const todayKst = () => new Date(Date.now() + KST_OFFSET_MS).toISOString().slice(0, 10);
 
 /** 기한이 없거나 아직 안 지났으면 true (기한 당일까지는 안 지난 것으로 본다) */
 export const isBeforeDue = (dueDate: string | null, today: string) =>

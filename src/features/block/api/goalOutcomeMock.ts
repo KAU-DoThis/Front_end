@@ -5,7 +5,8 @@ import type {
     GoalOutcomeKind,
 } from '@/features/block/types/goalOutcome';
 import { GOAL_OUTCOME_ERROR_CODE } from '@/features/block/types/goalOutcome';
-import { goalOutcomeOf, todayKst } from '@/features/block/utils/goalOutcome';
+import { goalOutcomeOf } from '@/features/block/utils/goalOutcome';
+import { todayInKorea } from '@/lib/date';
 import { formatMonthDay } from '@/lib/format';
 import { ApiError } from '@/shared/types/api';
 
@@ -92,7 +93,7 @@ function moveTo(detail: GoalBlockDetail, request: ApplyGoalOutcomeRequest) {
 
 export function applyGoalOutcomeMock(blockId: number, request: ApplyGoalOutcomeRequest) {
     const detail = BLOCK_DETAIL_MOCK[blockId];
-    const today = todayKst();
+    const today = todayInKorea();
     const kind = goalOutcomeOf(detail, today);
     if (detail?.type !== 'GOAL' || !kind) {
         throw badRequest('GOAL_OUTCOME_NOT_APPLICABLE', '끝난 목표가 아닙니다.');

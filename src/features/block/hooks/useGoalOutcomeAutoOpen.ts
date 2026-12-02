@@ -1,9 +1,11 @@
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useRef, useState } from 'react';
 
+import { todayInKorea } from '@/lib/date';
+
 import type { BlockDetail } from '@/features/block/types/blockDetail';
 import type { GoalOutcomeKind } from '@/features/block/types/goalOutcome';
-import { goalOutcomeOf, todayKst } from '@/features/block/utils/goalOutcome';
+import { goalOutcomeOf } from '@/features/block/utils/goalOutcome';
 import { shouldShowGoalOutcome } from '@/features/block/utils/goalOutcomeDismissal';
 
 /**
@@ -22,7 +24,7 @@ export function useGoalOutcomeAutoOpen(detail: BlockDetail | null | undefined) {
     // 지금 띄운 목표의 키. 닫으면 null
     const [openKey, setOpenKey] = useState<string | null>(null);
 
-    const today = todayKst();
+    const today = todayInKorea();
     const outcome = goalOutcomeOf(detail, today);
     const blockId = detail?.block.blockId;
     const targetAmount = detail?.type === 'GOAL' ? detail.targetAmount : 0;

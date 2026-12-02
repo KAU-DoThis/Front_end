@@ -1,8 +1,10 @@
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useRef } from 'react';
 
+import { todayInKorea } from '@/lib/date';
+
 import type { BlockDetail } from '@/features/block/types/blockDetail';
-import { goalOutcomeOf, todayKst } from '@/features/block/utils/goalOutcome';
+import { goalOutcomeOf } from '@/features/block/utils/goalOutcome';
 import {
     clearGoalGuardShown,
     currentMonth,
@@ -29,7 +31,7 @@ export function useGoalGuardAutoOpen(detail: BlockDetail | null | undefined) {
         detail?.type === 'GOAL' &&
         detail.block.status !== 'SAFE' &&
         detail.projection?.isLate === true &&
-        goalOutcomeOf(detail, todayKst()) === null;
+        goalOutcomeOf(detail, todayInKorea()) === null;
     const expectedDate = detail?.type === 'GOAL' ? detail.projection?.expectedDate : undefined;
     const targetAmount = detail?.type === 'GOAL' ? detail.targetAmount : 0;
     const dueDate = detail?.block.dueDate?.slice(0, 10) ?? null;
