@@ -11,10 +11,10 @@
         "item": "{{label}} {{percent}}%",
         "a11y": "금융관리 점수 100점 중 {{score}}점",
         "items": {
-            "FIXED_SECURED": "고정지출 확보",
-            "LIVING_PACE": "생활비 페이스",
-            "SAVING_GOAL": "절약 실천",
-            "GOAL_FUNDING": "목표 달성률"
+            "FIXED": "고정지출 확보",
+            "PACE": "생활비 페이스",
+            "SAVING": "절약 실천",
+            "GOAL": "목표 달성률"
         }
     },
     "summary": {
@@ -48,6 +48,8 @@
         "loading": "리포트를 불러오는 중이에요",
         "error": "리포트를 불러오지 못했어요",
         "empty": "이 달 리포트가 없어요",
-        "emptyDescription": "리포트는 매달 초에 지난달 것이 만들어져요"
+        "emptyDescription": "리포트는 매달 초에 지난달 것이 만들어져요",
+        "inProgress": "이번 달은 아직 집계 중이에요",
+        "inProgressDescription": "이번 달 리포트는 다음 달 초에 볼 수 있어요"
     }
 }

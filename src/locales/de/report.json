@@ -11,10 +11,10 @@
         "item": "{{label}} {{percent}} %",
         "a11y": "Finanz-Score {{score}} von 100",
         "items": {
-            "FIXED_SECURED": "Fixkosten gedeckt",
-            "LIVING_PACE": "Ausgabentempo",
-            "SAVING_GOAL": "Sparziele eingehalten",
-            "GOAL_FUNDING": "Zielfortschritt"
+            "FIXED": "Fixkosten gedeckt",
+            "PACE": "Ausgabentempo",
+            "SAVING": "Sparziele eingehalten",
+            "GOAL": "Zielfortschritt"
         }
     },
     "summary": {
@@ -48,6 +48,8 @@
         "loading": "Bericht wird geladen",
         "error": "Bericht konnte nicht geladen werden",
         "empty": "Für diesen Monat gibt es keinen Bericht",
-        "emptyDescription": "Der Bericht eines Monats wird Anfang des Folgemonats erstellt"
+        "emptyDescription": "Der Bericht eines Monats wird Anfang des Folgemonats erstellt",
+        "inProgress": "Dieser Monat läuft noch",
+        "inProgressDescription": "Der Bericht für diesen Monat ist Anfang nächsten Monats fertig"
     }
 }

@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ScrollView, View } from 'react-native';
 
-import { useSpendingAnalysisQuery } from '@/shared/api/spendingAnalysis/useSpendingAnalysisQuery';
 import { Screen } from '@/shared/components/layout/Screen';
 import { ScreenState } from '@/shared/components/ui/ScreenState';
 
@@ -15,28 +14,9 @@ import { ScoreCard } from '@/features/report/components/ScoreCard';
 import { SpendingTrendCard } from '@/features/report/components/SpendingTrendCard';
 import type { MonthlyReport } from '@/features/report/types/monthlyReport';
 
-/** 리포트 본문. 지출 합계는 소비 분석(④)과 같은 데이터를 쓴다. */
+/** 리포트 본문 */
 function ReportContent({ report }: { report: MonthlyReport }) {
-    const { t } = useTranslation('report');
-    const { t: tCommon } = useTranslation();
-    const analysis = useSpendingAnalysisQuery(report.month);
-
-    if (analysis.isPending) {
-        return <ScreenState variant="loading" title={t('state.loading')} />;
-    }
-    if (analysis.isError) {
-        return (
-            <ScreenState
-                variant="error"
-                title={t('state.error')}
-                description={tCommon('error.tryAgainLater')}
-                actionTitle={tCommon('action.retry')}
-                onPressAction={() => analysis.refetch()}
-            />
-        );
-    }
-
-    const { spent } = analysis.data;
+    const { spent } = report;
 
     return (
         <ScrollView contentContainerClassName="gap-3 px-5 pb-8 pt-4">
@@ -109,11 +89,16 @@ export function ReportScreen() {
             ) : page.report ? (
                 <ReportContent report={page.report} />
             ) : (
+                // 이번 달(집계 중)과 리포트가 없는 달은 같은 빈 화면에 문구만 바꿔 보여준다.
                 <View className="flex-1">
                     <ScreenState
                         variant="empty"
-                        title={t('state.empty')}
-                        description={t('state.emptyDescription')}
+                        title={t(page.inProgress ? 'state.inProgress' : 'state.empty')}
+                        description={t(
+                            page.inProgress
+                                ? 'state.inProgressDescription'
+                                : 'state.emptyDescription',
+                        )}
                     />
                 </View>
             )}

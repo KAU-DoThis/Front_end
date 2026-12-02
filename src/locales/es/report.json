@@ -11,10 +11,10 @@
         "item": "{{label}} {{percent}}%",
         "a11y": "Puntuación financiera {{score}} de 100",
         "items": {
-            "FIXED_SECURED": "Gastos fijos cubiertos",
-            "LIVING_PACE": "Ritmo de gastos",
-            "SAVING_GOAL": "Ahorro cumplido",
-            "GOAL_FUNDING": "Avance de metas"
+            "FIXED": "Gastos fijos cubiertos",
+            "PACE": "Ritmo de gastos",
+            "SAVING": "Ahorro cumplido",
+            "GOAL": "Avance de metas"
         }
     },
     "summary": {
@@ -48,6 +48,8 @@
         "loading": "Cargando el informe",
         "error": "No se pudo cargar el informe",
         "empty": "No hay informe para este mes",
-        "emptyDescription": "El informe de cada mes se crea a principios del mes siguiente"
+        "emptyDescription": "El informe de cada mes se crea a principios del mes siguiente",
+        "inProgress": "Este mes todavía está en curso",
+        "inProgressDescription": "El informe de este mes estará listo a principios del próximo mes"
     }
 }
