@@ -18,7 +18,8 @@ function toReport(response: MonthlyReportResponse): MonthlyReport {
         previousMonth: shiftMonth(response.month, -1),
         spent: {
             amount: spending.total,
-            previousAmount: spending.previousTotal,
+            // 지난달이 0원이면 서버가 변화율을 주지 않는다. 그때는 비교 선·증감 배지를 띄우지 않는다.
+            previousAmount: spending.changeRate === null ? null : spending.previousTotal,
             diffAmount: spending.changeAmount,
             diffPercent: spending.changeRate ?? undefined,
         },
