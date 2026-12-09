@@ -115,10 +115,12 @@ export function TransferSheet({
         changeAmount(digits ? Number(digits) : 0);
     };
 
+    // 막힌 이동(잔액 초과 등)은 옮긴 뒤 모습을 보여주지 않는다. (음수 잔액이 미리보기로 뜨지 않게)
+    const preview = result && !result.blocked ? result : undefined;
     const balanceAfter = (blockId: number | null) =>
-        result?.blocks.find((block) => block.blockId === blockId)?.balanceAfter ?? null;
+        preview?.blocks.find((block) => block.blockId === blockId)?.balanceAfter ?? null;
     const fillRateAfter = (blockId: number | null) =>
-        result?.blocks.find((block) => block.blockId === blockId)?.fillRateAfter;
+        preview?.blocks.find((block) => block.blockId === blockId)?.fillRateAfter;
     const versionOf = (blockId: number | null) =>
         result?.blocks.find((block) => block.blockId === blockId)?.version ?? 0;
 
@@ -311,8 +313,8 @@ export function TransferSheet({
                 />
             )}
 
-            {/* 금액을 정하기 전엔 '0원 되돌리기'가 되므로 숨긴다. */}
-            {fromBlock && income && amount > 0 && (
+            {/* 금액을 정하기 전이나 옮길 수 없는 금액이면 숨긴다. */}
+            {fromBlock && income && amount > 0 && !result?.blocked && (
                 <View className="mt-3 flex-row items-center gap-3 rounded-16 border border-primary-100 bg-surface-neutral px-4 py-3">
                     <AppText className="flex-1 text-13 leading-[19.5px]">
                         {`다음 ${income.label}날(${Number(income.expectedDate.slice(8, 10))}일)에 ${fromBlock.name} 블록으로 `}
