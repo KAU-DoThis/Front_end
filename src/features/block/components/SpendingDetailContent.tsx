@@ -77,8 +77,10 @@ export function SpendingDetailContent({ detail, onFillFromOther }: SpendingDetai
             )}
             <BlockDetailList
                 title="최근 거래"
-                moreLabel={`${block.name} 거래 전체 보기`}
-                moreHref={{ pathname: '/transactions', params: { blockId: block.blockId } }}
+                more={{
+                    label: `${block.name} 거래 전체 보기`,
+                    href: { pathname: '/transactions', params: { blockId: block.blockId } },
+                }}
             >
                 {detail.recentTransactions.map((transaction, index) => (
                     <ListRow

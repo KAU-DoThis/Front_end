@@ -413,7 +413,8 @@ export function DutchPaySheet({ target, isOpen, onClose }: DutchPaySheetProps) {
                         )}
                     </View>
 
-                    {received.length > 0 && (
+                    {/* 내 몫이 결제 금액보다 크면 계산이 맞지 않으므로 확인 박스를 숨긴다. */}
+                    {received.length > 0 && !isShareOver && (
                         <ImpactList
                             title={t('dutchPay.check.title')}
                             subtitle={summary}

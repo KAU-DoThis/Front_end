@@ -82,8 +82,7 @@ export function GoalDetailContent({ detail, onPostponeDueDate }: GoalDetailConte
             )}
             <BlockDetailList
                 title="들어온 돈"
-                moreLabel={`${block.name} 블록 기록 전체 보기`}
-                moreHref={{ pathname: '/transactions', params: { blockId: block.blockId } }}
+                // TODO: 들어온 돈(배분·절약분) 전체 기록 화면이 생기면 링크를 단다. 내역 탭은 거래만 보여줘서 비어 보인다.
             >
                 {detail.inflows.map((inflow, index) => (
                     <ListRow
