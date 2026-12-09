@@ -61,6 +61,7 @@ export const BLOCK_DETAIL_MOCK: Record<number, BlockDetail> = {
                 { day: 13, amount: 512_000 },
                 { day: 14, amount: 550_000 },
             ],
+            previous: null,
         },
         recentTransactions: [
             {

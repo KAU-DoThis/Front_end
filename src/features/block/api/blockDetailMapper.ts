@@ -55,9 +55,10 @@ function toSpendingDetail(
         today: detail.today,
         // 서버 계획선은 월 배분액을 기간 일수로 고르게 나눈 누적이라, 끝 금액이 월 배분액이다.
         // 서버 점은 그날까지의 누적이라 기간 시작(0일째)을 0으로 두고 하루씩 뒤로 민다.
+        // 서버 속도 문구는 지난 기간과 비교하도록 바뀐 뒤(previousSeries를 줄 때)에만 보여준다.
         burnRate: burn && {
-            diffPercent: burn.paceDiffRate ?? 0,
-            paceText: burn.paceLabel ?? '',
+            diffPercent: burn.previousSeries ? (burn.paceDiffRate ?? 0) : 0,
+            paceText: burn.previousSeries ? (burn.paceLabel ?? '') : '',
             spentAmount: burn.actualSpent,
             plannedAmount:
                 block.rule?.monthlyAmount ?? burn.series[burn.series.length - 1]?.planned ?? 0,
@@ -69,6 +70,15 @@ function toSpendingDetail(
                     amount: point.actual,
                 })),
             ],
+            previous: burn.previousSeries
+                ? [
+                      { day: 0, amount: 0 },
+                      ...burn.previousSeries.map((point) => ({
+                          day: point.day,
+                          amount: point.actual,
+                      })),
+                  ]
+                : null,
         },
         recentTransactions: detail.recentTransactions.map((transaction) => ({
             transactionId: transaction.transactionId,
