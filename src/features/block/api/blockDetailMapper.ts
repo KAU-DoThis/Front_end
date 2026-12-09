@@ -44,6 +44,8 @@ function toSpendingDetail(
 ): Omit<SpendingBlockDetail, keyof ReturnType<typeof toBase>> {
     const { block } = response;
     const { period, burn } = detail;
+    // 빈 배열도 지난 기간 기록 없음으로 본다.
+    const previousSeries = burn?.previousSeries?.length ? burn.previousSeries : null;
     return {
         type: 'SPENDING',
         allocatedAmount: block.capacity ?? block.balance,
@@ -57,8 +59,8 @@ function toSpendingDetail(
         // 서버 점은 그날까지의 누적이라 기간 시작(0일째)을 0으로 두고 하루씩 뒤로 민다.
         // 서버 속도 문구는 지난 기간과 비교하도록 바뀐 뒤(previousSeries를 줄 때)에만 보여준다.
         burnRate: burn && {
-            diffPercent: burn.previousSeries ? (burn.paceDiffRate ?? 0) : 0,
-            paceText: burn.previousSeries ? (burn.paceLabel ?? '') : '',
+            diffPercent: previousSeries ? (burn.paceDiffRate ?? 0) : 0,
+            paceText: previousSeries ? (burn.paceLabel ?? '') : '',
             spentAmount: burn.actualSpent,
             plannedAmount:
                 block.rule?.monthlyAmount ?? burn.series[burn.series.length - 1]?.planned ?? 0,
@@ -70,10 +72,10 @@ function toSpendingDetail(
                     amount: point.actual,
                 })),
             ],
-            previous: burn.previousSeries
+            previous: previousSeries
                 ? [
                       { day: 0, amount: 0 },
-                      ...burn.previousSeries.map((point) => ({
+                      ...previousSeries.map((point) => ({
                           day: point.day,
                           amount: point.actual,
                       })),
