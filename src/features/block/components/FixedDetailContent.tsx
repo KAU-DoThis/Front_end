@@ -81,8 +81,10 @@ export function FixedDetailContent({
                         ? `${detail.onTimeStreak}달 연속 제때 냈어요`
                         : undefined
                 }
-                moreLabel="납부 기록 전체 보기"
-                moreHref={{ pathname: '/transactions', params: { blockId: block.blockId } }}
+                more={{
+                    label: '납부 기록 전체 보기',
+                    href: { pathname: '/transactions', params: { blockId: block.blockId } },
+                }}
             >
                 {detail.payments.map((payment, index) => (
                     <ListRow

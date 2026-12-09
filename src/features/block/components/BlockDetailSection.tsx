@@ -27,33 +27,30 @@ export function InfoLine({ title, value }: InfoLineProps) {
 interface BlockDetailListProps {
     title: string;
     titleValue?: string;
-    /** 목록 아래 링크 (예: 생활비 거래 전체 보기) */
-    moreLabel: string;
-    moreHref: Href;
+    /** 목록 아래 링크 (예: 생활비 거래 전체 보기). 없으면 링크를 숨긴다. */
+    more?: { label: string; href: Href };
     children: ReactNode;
 }
 
 /** 제목 + 화면 끝까지 닿는 목록 + 전체 보기 링크 */
-export function BlockDetailList({
-    title,
-    titleValue,
-    moreLabel,
-    moreHref,
-    children,
-}: BlockDetailListProps) {
+export function BlockDetailList({ title, titleValue, more, children }: BlockDetailListProps) {
     return (
         <View className="mt-4">
             <InfoLine title={title} value={titleValue} />
             {/* 목록은 화면 좌우 4px까지 넓힌다. (시안 382 폭) */}
             <View className="-mx-4 mt-2 border-t border-line-soft">{children}</View>
-            <Pressable
-                accessibilityRole="link"
-                hitSlop={10}
-                onPress={() => router.push(moreHref)}
-                className="mt-5 self-center active:opacity-60"
-            >
-                <AppText className="font-semibold text-15 text-primary-700">{moreLabel}</AppText>
-            </Pressable>
+            {more && (
+                <Pressable
+                    accessibilityRole="link"
+                    hitSlop={10}
+                    onPress={() => router.push(more.href)}
+                    className="mt-5 self-center active:opacity-60"
+                >
+                    <AppText className="font-semibold text-15 text-primary-700">
+                        {more.label}
+                    </AppText>
+                </Pressable>
+            )}
         </View>
     );
 }
