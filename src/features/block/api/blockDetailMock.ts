@@ -27,7 +27,8 @@ function daysAgo(days: number, hour: number, minute: number) {
 /**
  * 블록 상세 목업 (시안 v2 02 · 02-1 · 02-2 값, 저축·저금통은 시안에 없어 임의 값)
  * 소진 속도 차트: 시안 숫자끼리 서로 맞지 않아(배분 1,500,000 · 사용 550,000 · 17% 빠름)
- * 계획선 끝을 1,000,000으로 두고 시안 그림 모양에 맞췄다. 실제 값은 서버가 계산해 준다.
+ * y축 기준을 1,000,000으로 두고 시안 그림 모양에 맞췄다. 실제 값은 서버가 계산해 준다.
+ * 지난 기간(9월, 30일)은 총액은 비슷하고 초반에 덜 쓰다 월말에 몰아 쓴 모양이라, 14일째 기준 이번 달이 12% 더 썼다.
  */
 export const BLOCK_DETAIL_MOCK: Record<number, BlockDetail> = {
     1: {
@@ -47,8 +48,8 @@ export const BLOCK_DETAIL_MOCK: Record<number, BlockDetail> = {
         remainingDays: 18,
         today: { available: 52_700, spent: 12_300, remaining: 40_400 },
         burnRate: {
-            diffPercent: 17,
-            paceText: '계획보다 17% 빠름',
+            diffPercent: 12,
+            paceText: '같은 날 기준 지난달보다 12% 더 씀',
             spentAmount: 550_000,
             plannedAmount: 1_000_000,
             totalDays: 31,
@@ -60,6 +61,19 @@ export const BLOCK_DETAIL_MOCK: Record<number, BlockDetail> = {
                 { day: 12, amount: 450_000 },
                 { day: 13, amount: 512_000 },
                 { day: 14, amount: 550_000 },
+            ],
+            previous: [
+                { day: 0, amount: 0 },
+                { day: 3, amount: 70_000 },
+                { day: 6, amount: 160_000 },
+                { day: 9, amount: 250_000 },
+                { day: 12, amount: 380_000 },
+                { day: 14, amount: 490_000 },
+                { day: 18, amount: 600_000 },
+                { day: 21, amount: 690_000 },
+                { day: 24, amount: 790_000 },
+                { day: 27, amount: 900_000 },
+                { day: 30, amount: 980_000 },
             ],
         },
         recentTransactions: [

@@ -57,6 +57,8 @@ export interface SpendingDetailResponse {
         actualSpent: number;
         /** 기간 시작부터 오늘까지 하루 한 점 (그날까지의 누적) */
         series: { date: string; planned: number; actual: number }[];
+        /** 지난 기간 하루 한 점 (day: 기간 시작일 = 1, actual: 그날까지의 누적). 지난 기간 기록이 없으면 null */
+        previousSeries?: { day: number; actual: number }[] | null;
         expectedDepletionDate: string | null;
     } | null;
     /** 최대 5건, 최신순 */

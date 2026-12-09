@@ -62,18 +62,20 @@ export interface SpendingBlockDetail extends BlockDetailBase {
     };
     /** 소진 속도. 월 배분액이 없으면 null (카드를 그리지 않는다) */
     burnRate: {
-        /** 계획 대비 빠르기 % (+ 빠름, − 느림) */
+        /** 지난달 같은 날 대비 % (+ 더 씀, − 덜 씀) */
         diffPercent: number;
-        /** 예: 계획보다 17% 빠름 */
+        /** 예: 같은 날 기준 지난달보다 12% 더 씀. 지난 기간 비교가 없으면 빈 문자열 (문구를 숨긴다) */
         paceText: string;
         /** 이번 기간 실제 사용 */
         spentAmount: number;
-        /** 계획선 끝 금액 (기간 끝까지 쓸 계획) */
+        /** 월 배분액 (y축 최솟값으로만 쓴다) */
         plannedAmount: number;
         /** 기간 일수 */
         totalDays: number;
         /** 누적 사용액 (day: 기간 시작부터 지난 날) */
         actual: { day: number; amount: number }[];
+        /** 지난 기간 누적 사용액 (actual과 같은 day 기준). 지난 기간 기록이 없으면 null */
+        previous: { day: number; amount: number }[] | null;
     } | null;
     recentTransactions: BlockTransaction[];
 }
