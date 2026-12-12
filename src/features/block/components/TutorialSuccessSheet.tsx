@@ -34,7 +34,9 @@ export function TutorialSuccessSheet({ result, onNext, onRetry }: TutorialSucces
     }
 
     return (
-        <BottomSheet isOpen={result !== null} onClose={onNext}>
+        // 배경을 눌러 닫지 않는다. 시트 배경이 위쪽 완료 칩을 덮어서, 칩을 누르면 '다음 기능 보기'로 넘어가 버린다.
+        // 다음 기능 보기 · 한 번 더 해보기 중 하나를 골라야 닫힌다.
+        <BottomSheet isOpen={result !== null} onClose={onNext} isDismissible={false}>
             {shownResult && (
                 <View className="gap-3">
                     <View className="flex-row items-center gap-3">

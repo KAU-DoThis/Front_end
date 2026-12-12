@@ -53,6 +53,8 @@ const TAB_BAR_HEIGHT = 68;
 const BUBBLE_INSET = 20;
 /** 말풍선과 설명하는 영역 사이 */
 const BUBBLE_GAP = 28;
+/** 설명할 영역을 아직 못 쟀을 때 말풍선 자리 */
+const BUBBLE_FALLBACK_TOP = 28;
 /** 설명할 영역을 못 쟀을 때 다시 재는 최대 횟수 (프레임마다 한 번) */
 const MEASURE_MAX_ATTEMPTS = 30;
 /** 첫 배치 뒤 이미지 · 폰트가 자리 잡을 때까지 기다렸다 한 번 더 잰다. */
@@ -193,6 +195,8 @@ export function TutorialScreen({ onFinish }: TutorialScreenProps) {
     const [phase, setPhase] = useState<Phase>({ kind: 'intro' });
     // 분석 완료 소식을 '마저 하기'로 닫았는지 (한 번만 알린다)
     const [isDoneNoticeClosed, setIsDoneNoticeClosed] = useState(false);
+    // 성공 시트가 열린 동안에는 시트 배경이 완료 칩을 덮어서 칩을 끈다.
+    const [isSuccessSheetOpen, setIsSuccessSheetOpen] = useState(false);
     const hasFinishedRef = useRef(false);
 
     const finish = useCallback(() => {
@@ -220,7 +224,12 @@ export function TutorialScreen({ onFinish }: TutorialScreenProps) {
         <Screen edges={['top']}>
             {/* 블록을 꾹 누르는 미션이 iOS 가장자리 밀기(뒤로 가기)로 잡히지 않게 끈다. */}
             <Stack.Screen options={{ gestureEnabled: false }} />
-            <TutorialTopBar progress={progress} isDone={isDone} onPressDone={finish} />
+            <TutorialTopBar
+                progress={progress}
+                isDone={isDone}
+                isDoneDisabled={isSuccessSheetOpen}
+                onPressDone={finish}
+            />
             {phase.kind === 'intro' ? (
                 <TutorialIntro
                     onStart={() => setPhase({ kind: 'explain', step: 'block' })}
@@ -239,6 +248,7 @@ export function TutorialScreen({ onFinish }: TutorialScreenProps) {
                         isDoneNoticeVisible={isDone && !isDoneNoticeClosed}
                         onCloseDoneNotice={() => setIsDoneNoticeClosed(true)}
                         onGoToBlocks={finish}
+                        onSuccessSheetChange={setIsSuccessSheetOpen}
                     />
                 </DropletLayerProvider>
             )}
@@ -252,6 +262,7 @@ interface TutorialStageProps {
     isDoneNoticeVisible: boolean;
     onCloseDoneNotice: () => void;
     onGoToBlocks: () => void;
+    onSuccessSheetChange: (isOpen: boolean) => void;
 }
 
 /** 예시 홈 + 설명(스포트라이트 · 말풍선) · 체험(미션) 겹침 */
@@ -261,6 +272,7 @@ function TutorialStage({
     isDoneNoticeVisible,
     onCloseDoneNotice,
     onGoToBlocks,
+    onSuccessSheetChange,
 }: TutorialStageProps) {
     const insets = useSafeAreaInsets();
     const measureDropTarget = useMeasureDropTarget();
@@ -272,7 +284,11 @@ function TutorialStage({
     const [stageSize, setStageSize] = useState({ width: 0, height: 0 });
     const [rects, setRects] = useState<TargetRects | null>(null);
     const [isMoved, setIsMoved] = useState(false);
-    const [moveResult, setMoveResult] = useState<TutorialMoveResult | null>(null);
+    const [moveResult, setMoveResultState] = useState<TutorialMoveResult | null>(null);
+    const setMoveResult = (result: TutorialMoveResult | null) => {
+        setMoveResultState(result);
+        onSuccessSheetChange(result !== null);
+    };
     const [missionCardHeight, setMissionCardHeight] = useState(0);
 
     const home = isMoved ? TUTORIAL_HOME_SAMPLE_MOVED : TUTORIAL_HOME_SAMPLE;
@@ -393,7 +409,12 @@ function TutorialStage({
                 gridRef={gridRef}
                 pendingRef={pendingRef}
                 agentRef={agentRef}
-                isDragEnabled={phase.kind === 'mission' && moveResult === null}
+                canDragBlock={(block) =>
+                    // 체험 미션은 여행 → 생활비라서 여행만 끌 수 있다.
+                    phase.kind === 'mission' &&
+                    moveResult === null &&
+                    block.blockId === TUTORIAL_BLOCK_ID.TRAVEL
+                }
                 onDropBlock={handleDropBlock}
                 onDraggingChange={() => undefined}
             />
@@ -544,7 +565,8 @@ function ExplainOverlay({
         onRestart,
         onEnd: onSkip,
     });
-    const bubbleStyle = hole ? getBubblePosition(config, hole, stageSize.height) : null;
+    // 영역을 아직 못 쟀으면 말풍선은 기본 자리에 먼저 띄우고, 재면 영역 옆으로 옮긴다.
+    const bubbleStyle = getBubblePosition(config, hole, stageSize.height);
 
     return (
         <View className="absolute inset-0">
@@ -630,8 +652,8 @@ function ExplainOverlay({
                 </View>
             )}
 
-            {/* 아래쪽 안내 줄 (시안: 탭 바 바로 위). 영역을 아직 못 재 말풍선이 없을 때도 빠져나갈 수 있게 둔다. */}
-            {(step !== 'agent' || !hole) && !isDoneNoticeVisible && (
+            {/* 아래쪽 안내 줄 (시안: 탭 바 바로 위) */}
+            {step !== 'agent' && !isDoneNoticeVisible && (
                 <View
                     pointerEvents="box-none"
                     className="absolute left-5 right-5 flex-row items-center justify-between"
@@ -667,10 +689,14 @@ function toHole(target: Rect, hole: ExplainConfig['hole']): SpotlightHole {
 }
 
 /** 말풍선 묶음(말풍선 + 초불이) 자리. 위에서 띄우거나, 설명하는 영역 아래·위에 붙인다. */
-function getBubblePosition(config: ExplainConfig, hole: Rect, stageHeight: number) {
+function getBubblePosition(config: ExplainConfig, hole: Rect | null, stageHeight: number) {
+    if (config.position.kind === 'top') {
+        return { top: config.position.offset };
+    }
+    if (!hole) {
+        return { top: BUBBLE_FALLBACK_TOP };
+    }
     switch (config.position.kind) {
-        case 'top':
-            return { top: config.position.offset };
         case 'below':
             return { top: hole.y + hole.height + BUBBLE_GAP };
         case 'above':

@@ -24,12 +24,19 @@ interface TutorialTopBarProps {
     /** 계좌 분석 진행률 0~100 */
     progress: number;
     isDone: boolean;
+    /** 완료 칩을 잠시 누를 수 없게 한다. (성공 시트가 열린 동안) */
+    isDoneDisabled?: boolean;
     /** 완료 칩을 눌렀을 때 (내 블록 보러가기) */
     onPressDone: () => void;
 }
 
 /** 튜토리얼 위쪽 줄: 온보딩 단계 + 계좌 분석 칩 (시안 Tutorial/TopBar · 진행 중 / 완료) */
-export function TutorialTopBar({ progress, isDone, onPressDone }: TutorialTopBarProps) {
+export function TutorialTopBar({
+    progress,
+    isDone,
+    isDoneDisabled = false,
+    onPressDone,
+}: TutorialTopBarProps) {
     const step = ONBOARDING_STEP.TUTORIAL;
 
     return (
@@ -59,6 +66,8 @@ export function TutorialTopBar({ progress, isDone, onPressDone }: TutorialTopBar
                 <Pressable
                     accessibilityRole="button"
                     accessibilityLabel="분석 완료, 내 블록 보기"
+                    accessibilityState={{ disabled: isDoneDisabled }}
+                    disabled={isDoneDisabled}
                     onPress={onPressDone}
                     hitSlop={6}
                     className="h-8 flex-row items-center gap-[5px] rounded-16 bg-primary-700 pl-[11px] pr-2.5 active:bg-primary-800"

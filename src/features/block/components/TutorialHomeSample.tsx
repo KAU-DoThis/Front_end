@@ -13,6 +13,7 @@ import { AssetCardPager } from '@/features/block/components/AssetCardPager';
 import { BlockGrid } from '@/features/block/components/BlockGrid';
 import { HomeHeader } from '@/features/block/components/HomeHeader';
 import { PendingMoneySection } from '@/features/block/components/PendingMoneySection';
+import type { HomeBlock } from '@/features/block/types/block';
 import type { BlockHome } from '@/features/block/types/blockHome';
 
 /** 하단 탭 (TabBar와 같은 모양 · 누를 수 없음) */
@@ -31,8 +32,8 @@ interface TutorialHomeSampleProps {
     pendingRef: RefObject<View | null>;
     /** 가운데 에이전트 버튼 (기능 3) */
     agentRef: RefObject<View | null>;
-    /** 체험 중에만 블록을 꾹 눌러 끌 수 있다. */
-    isDragEnabled: boolean;
+    /** 꾹 눌러 끌 수 있는 블록 (체험 중 여행 블록만). 설명 중에는 모두 false */
+    canDragBlock: (block: HomeBlock) => boolean;
     onDropBlock: (fromBlockId: number, toBlockId: number) => void;
     onDraggingChange: (isDragging: boolean) => void;
 }
@@ -46,7 +47,7 @@ export function TutorialHomeSample({
     gridRef,
     pendingRef,
     agentRef,
-    isDragEnabled,
+    canDragBlock,
     onDropBlock,
     onDraggingChange,
 }: TutorialHomeSampleProps) {
@@ -106,7 +107,7 @@ export function TutorialHomeSample({
                             onPressBlock={() => undefined}
                             onDropBlock={onDropBlock}
                             onDraggingChange={onDraggingChange}
-                            isDragEnabled={isDragEnabled}
+                            canDragBlock={canDragBlock}
                         />
                     </View>
 
