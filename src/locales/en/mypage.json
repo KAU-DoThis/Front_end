@@ -1,0 +1,103 @@
+{
+    "header": {
+        "title": "My"
+    },
+    "profile": {
+        "fallbackName": "Member"
+    },
+    "section": {
+        "money": "Money",
+        "notification": "Notifications",
+        "help": "Help"
+    },
+    "linkedAccounts": {
+        "title": "Linked accounts & cards",
+        "summary": "{{count}} linked  Updated {{time}}",
+        "countOnly": "{{count}} linked",
+        "loading": "Loading",
+        "error": "Couldn't load",
+        "refresh": "Refresh"
+    },
+    "linkedAccountsSheet": {
+        "banks": "Accounts",
+        "cards": "Cards",
+        "empty": "No linked accounts or cards"
+    },
+    "resetBlocks": {
+        "title": "Rebuild blocks",
+        "subtitle": "Start again from AI suggestions"
+    },
+    "agentRules": {
+        "title": "Rules the agent remembers",
+        "example": "e.g. Delivery after 9 PM counts as overtime meals",
+        "count": "{{count}}"
+    },
+    "agentRulesSheet": {
+        "description": "The agent follows these rules when sorting your spending",
+        "empty": "No rules remembered yet"
+    },
+    "notificationSettings": "Notification settings",
+    "faq": "FAQ",
+    "terms": "Terms & privacy policy",
+    "appVersion": "App version",
+    "account": {
+        "logout": "Log out",
+        "withdraw": "Delete account"
+    },
+    "logoutConfirm": {
+        "title": "Log out?",
+        "message": "Log back in anytime to pick up where you left off.",
+        "confirm": "Log out"
+    },
+    "notificationSettingsScreen": {
+        "loading": "Loading notification settings",
+        "push": {
+            "title": "Push notifications",
+            "caption": "Notifications still go to your inbox when off"
+        },
+        "question": {
+            "section": "Agent questions",
+            "frequency": "How often should we ask?",
+            "options": {
+                "EVERY_SYNC": "Every update",
+                "UP_TO_3": "Up to 3 a day",
+                "DAILY_DIGEST": "Once a day"
+            },
+            "help": "New transactions are fetched a few times a day at set times. If you choose once a day, we ask everything at 9 PM. When you give the same answer repeatedly, we save it as a rule and stop asking."
+        },
+        "quietHours": {
+            "title": "Hours",
+            "caption": "Questions outside these hours are sent together the next morning",
+            "start": "Start",
+            "end": "End",
+            "sameError": "Choose different start and end times",
+            "earlier": "{{label}} one hour earlier",
+            "later": "{{label}} one hour later"
+        },
+        "blockAlertSection": "Block alerts",
+        "newsSection": "News",
+        "alerts": {
+            "burnRateAlert": {
+                "title": "Spending too fast",
+                "caption": "When a spending block drops faster than usual"
+            },
+            "paymentShortAlert": {
+                "title": "Short before a payment",
+                "caption": "3 days before a fixed-cost block's due date"
+            },
+            "goalShortAlert": {
+                "title": "Short on a goal",
+                "caption": "Goal blocks, checked on the 25th"
+            },
+            "monthlyNewsAlert": {
+                "title": "Savings & monthly report",
+                "caption": "On the 1st of each month"
+            },
+            "marketingAlert": {
+                "title": "Offers & news",
+                "caption": "Optional consent"
+            }
+        }
+    },
+    "comingSoon": "Coming soon"
+}

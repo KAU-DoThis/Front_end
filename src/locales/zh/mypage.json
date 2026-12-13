@@ -1,0 +1,103 @@
+{
+    "header": {
+        "title": "我的"
+    },
+    "profile": {
+        "fallbackName": "会员"
+    },
+    "section": {
+        "money": "资金管理",
+        "notification": "通知",
+        "help": "帮助"
+    },
+    "linkedAccounts": {
+        "title": "已关联的账户·卡",
+        "summary": "{{count}}个  {{time}}已更新",
+        "countOnly": "{{count}}个",
+        "loading": "加载中",
+        "error": "无法加载",
+        "refresh": "重新获取"
+    },
+    "linkedAccountsSheet": {
+        "banks": "账户",
+        "cards": "卡",
+        "empty": "没有已关联的账户或卡"
+    },
+    "resetBlocks": {
+        "title": "重新配置区块",
+        "subtitle": "从AI建议重新开始"
+    },
+    "agentRules": {
+        "title": "代理记住的规则",
+        "example": "例）晚上9点后的外卖归为加班餐费",
+        "count": "{{count}}条"
+    },
+    "agentRulesSheet": {
+        "description": "代理在分类消费时会遵循这些规则",
+        "empty": "还没有记住的规则"
+    },
+    "notificationSettings": "通知设置",
+    "faq": "常见问题",
+    "terms": "条款和隐私政策",
+    "appVersion": "应用版本",
+    "account": {
+        "logout": "退出登录",
+        "withdraw": "注销账户"
+    },
+    "logoutConfirm": {
+        "title": "要退出登录吗？",
+        "message": "重新登录后可以继续使用。",
+        "confirm": "退出登录"
+    },
+    "notificationSettingsScreen": {
+        "loading": "正在加载通知设置",
+        "push": {
+            "title": "接收推送通知",
+            "caption": "关闭后通知仍会保留在通知中心"
+        },
+        "question": {
+            "section": "代理提问",
+            "frequency": "多久问一次",
+            "options": {
+                "EVERY_SYNC": "每次获取时",
+                "UP_TO_3": "每天最多3次",
+                "DAILY_DIGEST": "每天汇总1次"
+            },
+            "help": "新交易每天在固定时间获取几次。选择汇总后，会在晚上9点一次性提问。同样的回答重复出现时，会保存为规则，不再提问。"
+        },
+        "quietHours": {
+            "title": "接收时间",
+            "caption": "此时间以外的问题会在第二天早上汇总发送",
+            "start": "开始",
+            "end": "结束",
+            "sameError": "请选择不同的开始和结束时间",
+            "earlier": "{{label}}提前一小时",
+            "later": "{{label}}推后一小时"
+        },
+        "blockAlertSection": "区块提醒",
+        "newsSection": "消息",
+        "alerts": {
+            "burnRateAlert": {
+                "title": "消耗速度过快时",
+                "caption": "使用型区块比平时减少得快时"
+            },
+            "paymentShortAlert": {
+                "title": "缴费日前资金不足时",
+                "caption": "固定支出型区块缴费前3天"
+            },
+            "goalShortAlert": {
+                "title": "目标储备金额不足时",
+                "caption": "目标型区块，每月25日检查"
+            },
+            "monthlyNewsAlert": {
+                "title": "节省确认·月度报告",
+                "caption": "每月1日"
+            },
+            "marketingAlert": {
+                "title": "优惠·消息",
+                "caption": "这是选择同意项"
+            }
+        }
+    },
+    "comingSoon": "敬请期待"
+}

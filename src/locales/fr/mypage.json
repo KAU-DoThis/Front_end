@@ -1,0 +1,103 @@
+{
+    "header": {
+        "title": "Mon compte"
+    },
+    "profile": {
+        "fallbackName": "Membre"
+    },
+    "section": {
+        "money": "Argent",
+        "notification": "Notifications",
+        "help": "Aide"
+    },
+    "linkedAccounts": {
+        "title": "Comptes et cartes liés",
+        "summary": "{{count}} liés  Mis à jour {{time}}",
+        "countOnly": "{{count}} liés",
+        "loading": "Chargement",
+        "error": "Chargement impossible",
+        "refresh": "Actualiser"
+    },
+    "linkedAccountsSheet": {
+        "banks": "Comptes",
+        "cards": "Cartes",
+        "empty": "Aucun compte ni carte lié"
+    },
+    "resetBlocks": {
+        "title": "Refaire les blocs",
+        "subtitle": "Recommencer à partir des suggestions de l'IA"
+    },
+    "agentRules": {
+        "title": "Règles retenues par l'agent",
+        "example": "ex. Livraison après 21 h classée en repas d'heures sup",
+        "count": "{{count}}"
+    },
+    "agentRulesSheet": {
+        "description": "L'agent suit ces règles pour classer vos dépenses",
+        "empty": "Aucune règle retenue pour l'instant"
+    },
+    "notificationSettings": "Réglages des notifications",
+    "faq": "Questions fréquentes",
+    "terms": "Conditions et politique de confidentialité",
+    "appVersion": "Version de l'app",
+    "account": {
+        "logout": "Se déconnecter",
+        "withdraw": "Supprimer le compte"
+    },
+    "logoutConfirm": {
+        "title": "Se déconnecter ?",
+        "message": "Reconnectez-vous à tout moment pour reprendre là où vous en étiez.",
+        "confirm": "Se déconnecter"
+    },
+    "notificationSettingsScreen": {
+        "loading": "Chargement des réglages",
+        "push": {
+            "title": "Notifications push",
+            "caption": "Même désactivées, elles restent dans votre boîte"
+        },
+        "question": {
+            "section": "Questions de l'agent",
+            "frequency": "À quelle fréquence vous demander ?",
+            "options": {
+                "EVERY_SYNC": "À chaque mise à jour",
+                "UP_TO_3": "Jusqu'à 3 par jour",
+                "DAILY_DIGEST": "1 fois par jour"
+            },
+            "help": "Les nouvelles transactions sont récupérées plusieurs fois par jour à heures fixes. Avec 1 fois par jour, nous posons tout à 21 h. Si vous donnez souvent la même réponse, nous l'enregistrons comme règle et ne demandons plus."
+        },
+        "quietHours": {
+            "title": "Horaires",
+            "caption": "Les questions hors de ces horaires sont envoyées ensemble le lendemain matin",
+            "start": "Début",
+            "end": "Fin",
+            "sameError": "Choisissez des heures de début et de fin différentes",
+            "earlier": "{{label}} une heure plus tôt",
+            "later": "{{label}} une heure plus tard"
+        },
+        "blockAlertSection": "Alertes de blocs",
+        "newsSection": "Actualités",
+        "alerts": {
+            "burnRateAlert": {
+                "title": "Dépenses trop rapides",
+                "caption": "Quand un bloc de dépenses baisse plus vite que d'habitude"
+            },
+            "paymentShortAlert": {
+                "title": "Manque avant un paiement",
+                "caption": "3 jours avant l'échéance d'un bloc de charges fixes"
+            },
+            "goalShortAlert": {
+                "title": "Manque pour un objectif",
+                "caption": "Blocs objectif, vérifiés le 25"
+            },
+            "monthlyNewsAlert": {
+                "title": "Épargne et rapport mensuel",
+                "caption": "Le 1er de chaque mois"
+            },
+            "marketingAlert": {
+                "title": "Offres et actualités",
+                "caption": "Consentement facultatif"
+            }
+        }
+    },
+    "comingSoon": "Bientôt disponible"
+}

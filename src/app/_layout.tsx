@@ -71,6 +71,9 @@ export default function RootLayout() {
                                 {/* 금융상품 비교: 목표 달성 시트의 '이 금액에 맞는 예·적금 보기'에서 연다. */}
                                 <Stack.Screen name="product-compare/[blockId]" />
                                 <Stack.Screen name="allocation/[waitingFundId]" />
+                                {/* 마이 · 설정: 홈 상단의 마이 아이콘에서 연다. */}
+                                <Stack.Screen name="mypage" />
+                                <Stack.Screen name="notification-settings" />
                             </Stack.Protected>
                             {/* 가입 직후: 온보딩을 마치기 전까지는 홈 대신 온보딩만 연다. */}
                             <Stack.Protected guard={isLoggedIn && needsOnboarding}>

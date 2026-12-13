@@ -1,0 +1,103 @@
+{
+    "header": {
+        "title": "マイ"
+    },
+    "profile": {
+        "fallbackName": "会員"
+    },
+    "section": {
+        "money": "お金の管理",
+        "notification": "通知",
+        "help": "ヘルプ"
+    },
+    "linkedAccounts": {
+        "title": "連携した口座・カード",
+        "summary": "{{count}}件  {{time}}に更新",
+        "countOnly": "{{count}}件",
+        "loading": "読み込み中",
+        "error": "読み込めませんでした",
+        "refresh": "更新する"
+    },
+    "linkedAccountsSheet": {
+        "banks": "口座",
+        "cards": "カード",
+        "empty": "連携した口座・カードはありません"
+    },
+    "resetBlocks": {
+        "title": "ブロック構成をやり直す",
+        "subtitle": "AIの提案から受け直します"
+    },
+    "agentRules": {
+        "title": "エージェントが覚えたルール",
+        "example": "例）夜9時以降の出前は残業食事代に分類",
+        "count": "{{count}}件"
+    },
+    "agentRulesSheet": {
+        "description": "エージェントは支出を分類するときにこのルールに従います",
+        "empty": "まだ覚えたルールはありません"
+    },
+    "notificationSettings": "通知設定",
+    "faq": "よくある質問",
+    "terms": "利用規約・プライバシーポリシー",
+    "appVersion": "アプリのバージョン",
+    "account": {
+        "logout": "ログアウト",
+        "withdraw": "退会する"
+    },
+    "logoutConfirm": {
+        "title": "ログアウトしますか？",
+        "message": "再度ログインすれば、そのまま続けて使えます。",
+        "confirm": "ログアウト"
+    },
+    "notificationSettingsScreen": {
+        "loading": "通知設定を読み込んでいます",
+        "push": {
+            "title": "プッシュ通知を受け取る",
+            "caption": "オフにしても通知ボックスにはたまります"
+        },
+        "question": {
+            "section": "エージェントの質問",
+            "frequency": "どのくらいの頻度で聞きますか",
+            "options": {
+                "EVERY_SYNC": "取得するたび",
+                "UP_TO_3": "1日3回まで",
+                "DAILY_DIGEST": "1日1回まとめて"
+            },
+            "help": "新しい取引は1日に数回、決まった時間に取得します。まとめて受け取ると夜9時に一度に聞きます。同じ答えが続くとルールとして保存し、もう聞きません。"
+        },
+        "quietHours": {
+            "title": "受け取る時間",
+            "caption": "この時間外の質問は翌朝まとめて送ります",
+            "start": "開始",
+            "end": "終了",
+            "sameError": "開始と終了を別の時間にしてください",
+            "earlier": "{{label}}を1時間早く",
+            "later": "{{label}}を1時間遅く"
+        },
+        "blockAlertSection": "ブロック警告",
+        "newsSection": "お知らせ",
+        "alerts": {
+            "burnRateAlert": {
+                "title": "減るペースが速いとき",
+                "caption": "使用型ブロックがいつもより早く減ったら"
+            },
+            "paymentShortAlert": {
+                "title": "支払日前にお金が足りないとき",
+                "caption": "固定支出型ブロックの支払い3日前"
+            },
+            "goalShortAlert": {
+                "title": "目標の確保額が足りないとき",
+                "caption": "目標型ブロック、毎月25日に確認"
+            },
+            "monthlyNewsAlert": {
+                "title": "節約確定・月間レポート",
+                "caption": "毎月1日"
+            },
+            "marketingAlert": {
+                "title": "特典・お知らせ",
+                "caption": "任意の同意項目です"
+            }
+        }
+    },
+    "comingSoon": "準備中です"
+}

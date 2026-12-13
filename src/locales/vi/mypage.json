@@ -1,0 +1,103 @@
+{
+    "header": {
+        "title": "Của tôi"
+    },
+    "profile": {
+        "fallbackName": "Thành viên"
+    },
+    "section": {
+        "money": "Quản lý tiền",
+        "notification": "Thông báo",
+        "help": "Trợ giúp"
+    },
+    "linkedAccounts": {
+        "title": "Tài khoản·thẻ đã liên kết",
+        "summary": "{{count}} mục  Cập nhật {{time}}",
+        "countOnly": "{{count}} mục",
+        "loading": "Đang tải",
+        "error": "Không tải được",
+        "refresh": "Cập nhật"
+    },
+    "linkedAccountsSheet": {
+        "banks": "Tài khoản",
+        "cards": "Thẻ",
+        "empty": "Chưa liên kết tài khoản hay thẻ nào"
+    },
+    "resetBlocks": {
+        "title": "Tạo lại khối",
+        "subtitle": "Nhận lại gợi ý AI từ đầu"
+    },
+    "agentRules": {
+        "title": "Quy tắc trợ lý đã ghi nhớ",
+        "example": "VD: Giao đồ ăn sau 21 giờ tính là bữa tăng ca",
+        "count": "{{count}} quy tắc"
+    },
+    "agentRulesSheet": {
+        "description": "Trợ lý dùng các quy tắc này khi phân loại chi tiêu của bạn",
+        "empty": "Chưa có quy tắc nào được ghi nhớ"
+    },
+    "notificationSettings": "Cài đặt thông báo",
+    "faq": "Câu hỏi thường gặp",
+    "terms": "Điều khoản và chính sách bảo mật",
+    "appVersion": "Phiên bản ứng dụng",
+    "account": {
+        "logout": "Đăng xuất",
+        "withdraw": "Xóa tài khoản"
+    },
+    "logoutConfirm": {
+        "title": "Đăng xuất?",
+        "message": "Đăng nhập lại bất cứ lúc nào để tiếp tục.",
+        "confirm": "Đăng xuất"
+    },
+    "notificationSettingsScreen": {
+        "loading": "Đang tải cài đặt thông báo",
+        "push": {
+            "title": "Nhận thông báo đẩy",
+            "caption": "Dù tắt, thông báo vẫn được lưu trong hộp thư"
+        },
+        "question": {
+            "section": "Câu hỏi của trợ lý",
+            "frequency": "Bao lâu hỏi một lần?",
+            "options": {
+                "EVERY_SYNC": "Mỗi lần cập nhật",
+                "UP_TO_3": "Tối đa 3 lần/ngày",
+                "DAILY_DIGEST": "Gộp 1 lần/ngày"
+            },
+            "help": "Giao dịch mới được tải vài lần mỗi ngày vào giờ cố định. Nếu chọn gộp, trợ lý sẽ hỏi một lần lúc 9 giờ tối. Khi bạn trả lời giống nhau nhiều lần, câu trả lời sẽ được lưu thành quy tắc và không hỏi lại."
+        },
+        "quietHours": {
+            "title": "Giờ nhận",
+            "caption": "Câu hỏi ngoài khung giờ này sẽ được gửi gộp vào sáng hôm sau",
+            "start": "Bắt đầu",
+            "end": "Kết thúc",
+            "sameError": "Hãy chọn giờ bắt đầu và kết thúc khác nhau",
+            "earlier": "{{label}} sớm hơn một giờ",
+            "later": "{{label}} muộn hơn một giờ"
+        },
+        "blockAlertSection": "Cảnh báo khối",
+        "newsSection": "Tin tức",
+        "alerts": {
+            "burnRateAlert": {
+                "title": "Chi tiêu quá nhanh",
+                "caption": "Khi khối chi tiêu giảm nhanh hơn bình thường"
+            },
+            "paymentShortAlert": {
+                "title": "Thiếu tiền trước ngày thanh toán",
+                "caption": "3 ngày trước hạn thanh toán của khối chi cố định"
+            },
+            "goalShortAlert": {
+                "title": "Thiếu tiền cho mục tiêu",
+                "caption": "Khối mục tiêu, kiểm tra ngày 25 hằng tháng"
+            },
+            "monthlyNewsAlert": {
+                "title": "Tiết kiệm & báo cáo tháng",
+                "caption": "Ngày 1 hằng tháng"
+            },
+            "marketingAlert": {
+                "title": "Ưu đãi & tin tức",
+                "caption": "Mục đồng ý tùy chọn"
+            }
+        }
+    },
+    "comingSoon": "Sắp ra mắt"
+}

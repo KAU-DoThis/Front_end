@@ -1,0 +1,103 @@
+{
+    "header": {
+        "title": "Mein Konto"
+    },
+    "profile": {
+        "fallbackName": "Mitglied"
+    },
+    "section": {
+        "money": "Geld",
+        "notification": "Benachrichtigungen",
+        "help": "Hilfe"
+    },
+    "linkedAccounts": {
+        "title": "Verknüpfte Konten & Karten",
+        "summary": "{{count}} verknüpft  Aktualisiert {{time}}",
+        "countOnly": "{{count}} verknüpft",
+        "loading": "Wird geladen",
+        "error": "Konnte nicht geladen werden",
+        "refresh": "Aktualisieren"
+    },
+    "linkedAccountsSheet": {
+        "banks": "Konten",
+        "cards": "Karten",
+        "empty": "Keine verknüpften Konten oder Karten"
+    },
+    "resetBlocks": {
+        "title": "Blöcke neu einrichten",
+        "subtitle": "Noch einmal mit KI-Vorschlägen beginnen"
+    },
+    "agentRules": {
+        "title": "Regeln, die der Agent kennt",
+        "example": "z. B. Lieferungen nach 21 Uhr als Überstundenessen",
+        "count": "{{count}}"
+    },
+    "agentRulesSheet": {
+        "description": "Der Agent folgt diesen Regeln beim Einordnen deiner Ausgaben",
+        "empty": "Noch keine Regeln gespeichert"
+    },
+    "notificationSettings": "Benachrichtigungseinstellungen",
+    "faq": "Häufige Fragen",
+    "terms": "AGB & Datenschutz",
+    "appVersion": "App-Version",
+    "account": {
+        "logout": "Abmelden",
+        "withdraw": "Konto löschen"
+    },
+    "logoutConfirm": {
+        "title": "Abmelden?",
+        "message": "Melde dich jederzeit wieder an und mach dort weiter.",
+        "confirm": "Abmelden"
+    },
+    "notificationSettingsScreen": {
+        "loading": "Benachrichtigungseinstellungen werden geladen",
+        "push": {
+            "title": "Push-Benachrichtigungen",
+            "caption": "Auch ausgeschaltet landen sie weiter im Posteingang"
+        },
+        "question": {
+            "section": "Fragen des Agenten",
+            "frequency": "Wie oft sollen wir fragen?",
+            "options": {
+                "EVERY_SYNC": "Bei jedem Abruf",
+                "UP_TO_3": "Bis zu 3× täglich",
+                "DAILY_DIGEST": "1× täglich"
+            },
+            "help": "Neue Umsätze werden mehrmals täglich zu festen Zeiten abgerufen. Bei 1× täglich fragen wir alles um 21 Uhr. Wiederholt sich eine Antwort, speichern wir sie als Regel und fragen nicht mehr."
+        },
+        "quietHours": {
+            "title": "Zeitraum",
+            "caption": "Fragen außerhalb dieses Zeitraums kommen gesammelt am nächsten Morgen",
+            "start": "Beginn",
+            "end": "Ende",
+            "sameError": "Wähle unterschiedliche Zeiten für Beginn und Ende",
+            "earlier": "{{label}} eine Stunde früher",
+            "later": "{{label}} eine Stunde später"
+        },
+        "blockAlertSection": "Block-Warnungen",
+        "newsSection": "Neuigkeiten",
+        "alerts": {
+            "burnRateAlert": {
+                "title": "Zu schnelles Ausgeben",
+                "caption": "Wenn ein Ausgabenblock schneller sinkt als sonst"
+            },
+            "paymentShortAlert": {
+                "title": "Zu wenig vor einer Zahlung",
+                "caption": "3 Tage vor Fälligkeit eines Fixkostenblocks"
+            },
+            "goalShortAlert": {
+                "title": "Zu wenig für ein Ziel",
+                "caption": "Zielblöcke, geprüft am 25."
+            },
+            "monthlyNewsAlert": {
+                "title": "Ersparnis & Monatsbericht",
+                "caption": "Am 1. jedes Monats"
+            },
+            "marketingAlert": {
+                "title": "Angebote & Neuigkeiten",
+                "caption": "Optionale Einwilligung"
+            }
+        }
+    },
+    "comingSoon": "Bald verfügbar"
+}
