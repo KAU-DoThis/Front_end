@@ -8,5 +8,13 @@
     },
     "error": {
         "tryAgainLater": "Vui lòng thử lại sau giây lát"
+    },
+    "push": {
+        "prompt": {
+            "title": "Chúng tôi sẽ báo khi Chobul có câu hỏi về một khoản thanh toán",
+            "later": "Để sau",
+            "allow": "Bật thông báo"
+        },
+        "channel": "Chung"
     }
 }

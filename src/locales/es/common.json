@@ -8,5 +8,13 @@
     },
     "error": {
         "tryAgainLater": "Inténtalo de nuevo en un momento"
+    },
+    "push": {
+        "prompt": {
+            "title": "Te avisaremos cuando Chobul tenga una pregunta sobre un pago",
+            "later": "Más tarde",
+            "allow": "Activar"
+        },
+        "channel": "General"
     }
 }
