@@ -1,4 +1,5 @@
 import type { BlockType } from '@/features/block/types/block';
+import type { AgentMoodCode } from '@/features/suggestion/types/agentRoom';
 
 /**
  * 초불이의 방 대화·이동 제안 (Back_end coach API 응답 그대로)
@@ -8,6 +9,12 @@ import type { BlockType } from '@/features/block/types/block';
 export interface CoachRoomResponse {
     sessionId: string;
     greeting: string;
+    /** 추천 질문 (항상 3개). 누르면 그 글자를 일반 메시지로 보낸다. 배포 서버에 아직 없으면 예전 고정 명령을 보여 준다. */
+    suggestions?: string[];
+    /** 초불이 기분 (블록 상태로 정함). TODO: Back_end feat/초불이-기분 기준, dev에 머지되기 전엔 오지 않는다. */
+    mood?: AgentMoodCode | null;
+    /** 기분 점수 0~100 */
+    moodScore?: number | null;
 }
 
 export interface CoachMessageRequest {
@@ -22,6 +29,13 @@ export interface CoachMessageResponse {
     card: TransferProposalCard | null;
     /** AI 서버가 답하지 못해 고정 문장으로 답했으면 false */
     aiAvailable: boolean;
+    /** 초불이가 되물을 때 고를 답. 누르면 그 글자를 일반 메시지로 보낸다. 배포 서버에 아직 없을 수 있다. (allowFreeText도 같음, 없으면 자유 입력) */
+    choices?: string[];
+    /** false면 choices 중에서만 고른다. (입력창을 막는다) */
+    allowFreeText?: boolean;
+    /** 방 입장과 같은 기준의 기분. 오면 갱신한다. (CoachRoomResponse.mood와 같은 TODO) */
+    mood?: AgentMoodCode | null;
+    moodScore?: number | null;
 }
 
 /** PENDING이 아니면 수락·거절 버튼을 숨긴다. */

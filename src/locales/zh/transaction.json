@@ -66,5 +66,25 @@
             "invalidMyShare": "我的份额超过已付金额，未能保存",
             "alreadyLinked": "有交易已在其他AA中"
         }
+    },
+    "contextQuestion": {
+        "loadError": "无法加载问题",
+        "sheetTitle": "助手的提问",
+        "answer": "回答",
+        "answering": "发送中",
+        "done": "确定",
+        "answerError": "回答未能发送，请稍后再试",
+        "closed": "该问题已回答或已关闭",
+        "rule": {
+            "accept": "自动应用",
+            "decline": "不用了",
+            "error": "未能保存规则，请稍后再试"
+        },
+        "agent": {
+            "subtitle": "正在回答问题",
+            "remaining": "还有{{count}}个",
+            "later": "稍后",
+            "optionHint": "立即用这个选项回答"
+        }
     }
 }

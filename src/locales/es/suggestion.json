@@ -1,0 +1,8 @@
+{
+    "home": {
+        "choicesTitle": "Elige una respuesta"
+    },
+    "chatInput": {
+        "choiceOnly": "Elige una de las respuestas de arriba"
+    }
+}

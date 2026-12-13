@@ -66,5 +66,25 @@
             "invalidMyShare": "Dein Anteil ist höher als deine Zahlung und wurde nicht gespeichert",
             "alreadyLinked": "Einige Umsätze sind bereits in einer anderen Aufteilung"
         }
+    },
+    "contextQuestion": {
+        "loadError": "Die Frage konnte nicht geladen werden",
+        "sheetTitle": "Frage deines Agenten",
+        "answer": "Antworten",
+        "answering": "Wird gesendet",
+        "done": "OK",
+        "answerError": "Antwort konnte nicht gesendet werden. Bitte später erneut versuchen",
+        "closed": "Diese Frage wurde bereits beantwortet oder geschlossen",
+        "rule": {
+            "accept": "Automatisch anwenden",
+            "decline": "Nein danke",
+            "error": "Regel konnte nicht gespeichert werden. Bitte später erneut versuchen"
+        },
+        "agent": {
+            "subtitle": "Fragen beantworten",
+            "remaining": "Noch {{count}}",
+            "later": "Später",
+            "optionHint": "Antwortet sofort mit dieser Option"
+        }
     }
 }

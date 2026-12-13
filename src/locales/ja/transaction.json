@@ -66,5 +66,25 @@
             "invalidMyShare": "自分の分が支払額を超えているため保存できませんでした",
             "alreadyLinked": "すでに別の割り勘に含まれている取引があります"
         }
+    },
+    "contextQuestion": {
+        "loadError": "質問を読み込めませんでした",
+        "sheetTitle": "エージェントからの質問",
+        "answer": "答える",
+        "answering": "送信中",
+        "done": "OK",
+        "answerError": "回答を送れませんでした。しばらくしてからもう一度お試しください",
+        "closed": "すでに回答済みか、終了した質問です",
+        "rule": {
+            "accept": "自動で適用する",
+            "decline": "今回はいい",
+            "error": "ルールを保存できませんでした。しばらくしてからもう一度お試しください"
+        },
+        "agent": {
+            "subtitle": "質問に答えています",
+            "remaining": "残り{{count}}件",
+            "later": "あとで",
+            "optionHint": "この答えですぐに回答します"
+        }
     }
 }

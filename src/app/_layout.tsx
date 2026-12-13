@@ -10,6 +10,7 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { OnboardingCheckErrorScreen } from '@/features/auth/screens/OnboardingCheckErrorScreen';
 import { useAuthStore } from '@/features/auth/stores/authStore';
+import { useRegisterPushToken } from '@/features/notification/hooks/useRegisterPushToken';
 import { queryClient } from '@/lib/queryClient';
 import { useAppFonts } from '@/shared/hooks/useAppFonts';
 import { useRestoreLanguage } from '@/shared/hooks/useRestoreLanguage';
@@ -28,6 +29,7 @@ export default function RootLayout() {
     // 로그인 상태를 복원하기 전에 화면을 띄우면 홈이 잠깐 보였다가 로그인으로 튈 수 있다.
     // 저장한 언어도 되살린 뒤에 띄워야 첫 화면이 기본 언어로 잠깐 보이지 않는다.
     const isReady = (isFontLoaded || fontError !== null) && isRestored && isLanguageRestored;
+    useRegisterPushToken();
 
     useEffect(() => {
         restore();
@@ -74,6 +76,9 @@ export default function RootLayout() {
                                 {/* 마이 · 설정: 홈 상단의 마이 아이콘에서 연다. */}
                                 <Stack.Screen name="mypage" />
                                 <Stack.Screen name="notification-settings" />
+                                {/* 알림함: 홈 종 아이콘에서 연다. 13-1 이상 징후 상세는 소진 속도 알림에서 연다. */}
+                                <Stack.Screen name="notifications/index" />
+                                <Stack.Screen name="notifications/[notificationId]" />
                             </Stack.Protected>
                             {/* 가입 직후: 온보딩을 마치기 전까지는 홈 대신 온보딩만 연다. */}
                             <Stack.Protected guard={isLoggedIn && needsOnboarding}>

@@ -1,8 +1,12 @@
+import * as Notifications from 'expo-notifications';
 import { router } from 'expo-router';
-import { useState, type ReactNode } from 'react';
-import { ScrollView, View } from 'react-native';
+import { useEffect, useState, type ReactNode } from 'react';
+import { Pressable, ScrollView, View } from 'react-native';
 
 import { DropletDemo } from '@/features/dev/components/DropletDemo';
+import { getExpoPushToken, syncPushToken } from '@/features/notification/lib/pushToken';
+import { MascotSprite } from '@/features/suggestion/components/MascotSprite';
+import type { MascotMood } from '@/features/suggestion/utils/mascotEngine';
 import { Screen } from '@/shared/components/layout/Screen';
 import { AmountText } from '@/shared/components/ui/AmountText';
 import { AppText } from '@/shared/components/ui/AppText';
@@ -39,6 +43,100 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
     );
 }
 
+const PREVIEW_MOODS: (MascotMood | 'sleep')[] = [
+    'happy',
+    'neutral',
+    'worried',
+    'sad',
+    'angry',
+    'sleep',
+];
+
+/** 초불이 기분별 스프라이트 미리보기 (sleep은 오프라인 보라) */
+function MascotPreview() {
+    const [mood, setMood] = useState<MascotMood | 'sleep'>('happy');
+    return (
+        <View className="items-center gap-3">
+            <View className="flex-row flex-wrap gap-1">
+                {PREVIEW_MOODS.map((item) => (
+                    <Pressable
+                        key={item}
+                        onPress={() => setMood(item)}
+                        className={`rounded-full px-3 py-1 ${item === mood ? 'bg-ink' : 'bg-ink/10'}`}
+                    >
+                        <AppText className={`text-12 ${item === mood ? 'text-white' : 'text-ink'}`}>
+                            {item}
+                        </AppText>
+                    </Pressable>
+                ))}
+            </View>
+            <MascotSprite
+                state="idle"
+                mood={mood === 'sleep' ? 'neutral' : mood}
+                offline={mood === 'sleep'}
+                size={200}
+            />
+        </View>
+    );
+}
+
+/** 지금 알림 권한과 Expo 푸시 토큰을 읽는다. */
+async function readPushStatus() {
+    const { status, canAskAgain } = await Notifications.getPermissionsAsync();
+    const permission = `${status}${canAskAgain ? '' : ' (다시 물을 수 없음)'}`;
+    if (status !== 'granted') {
+        return { permission, token: '권한이 없어 토큰을 받지 않았어요' };
+    }
+    try {
+        return { permission, token: await getExpoPushToken() };
+    } catch (error) {
+        const message = error instanceof Error ? error.message : String(error);
+        return { permission, token: `토큰을 받지 못했어요: ${message}` };
+    }
+}
+
+/** 푸시 확인용: 지금 알림 권한과 Expo 푸시 토큰 (토큰은 길게 눌러 복사) */
+function PushStatus() {
+    const [pushStatus, setPushStatus] = useState({ permission: '확인 중', token: '' });
+
+    useEffect(() => {
+        let isActive = true;
+        void readPushStatus().then((next) => {
+            if (isActive) setPushStatus(next);
+        });
+        return () => {
+            isActive = false;
+        };
+    }, []);
+
+    const refresh = async () => setPushStatus(await readPushStatus());
+
+    const requestPermission = async () => {
+        const { granted } = await Notifications.requestPermissionsAsync();
+        // 실제 흐름처럼 허용하면 바로 서버에 등록한다.
+        if (granted) await syncPushToken();
+        await refresh();
+    };
+
+    return (
+        <View className="gap-2">
+            <AppText className="text-13">권한: {pushStatus.permission}</AppText>
+            <AppText selectable className="text-13 text-ink-sub">
+                {pushStatus.token || '토큰 확인 중'}
+            </AppText>
+            <View className="flex-row gap-2">
+                <Button
+                    title="다시 확인"
+                    variant="secondary"
+                    size="sm"
+                    onPress={() => void refresh()}
+                />
+                <Button title="권한 요청" size="sm" onPress={() => void requestPermission()} />
+            </View>
+        </View>
+    );
+}
+
 /** 공통 컴포넌트 확인용 화면 (개발 모드에서만 /dev/components 로 들어간다) */
 export function ComponentGalleryScreen() {
     const [isSheetOpen, setIsSheetOpen] = useState(false);
@@ -56,6 +154,10 @@ export function ComponentGalleryScreen() {
                         size="md"
                         onPress={() => router.push('/login')}
                     />
+                </Section>
+
+                <Section title="푸시">
+                    <PushStatus />
                 </Section>
 
                 <Section title="글자">
@@ -132,6 +234,10 @@ export function ComponentGalleryScreen() {
                         <StatusTag status="CAUTION" />
                         <StatusTag status="DANGER" />
                     </View>
+                </Section>
+
+                <Section title="초불이 기분">
+                    <MascotPreview />
                 </Section>
 
                 <Section title="물방울 (자금 이동 드래그)">

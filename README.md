@@ -72,6 +72,8 @@ eas build:run -p android --latest --profile development
 eas build --profile development --platform android
 ```
 
+초불이 원본 시트가 바뀌면 `python scripts/recolor_mascot.py <원본 폴더> <결과 폴더>`로 기분별 색칠본을 다시 뽑고(pillow·numpy·opencv-python-headless 필요), 필요한 PNG만 `src/assets/images/agent/sprites`에 넣은 뒤 `spriteRegistry.ts`의 frames·fps를 결과 `sprites.json`에 맞춥니다.
+
 ### 환경 변수
 
 민감 정보는 저장소에 올리지 않습니다. 프로젝트 루트에 `.env`(git 제외)를 만들어 설정하세요.

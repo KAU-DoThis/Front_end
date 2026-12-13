@@ -1,9 +1,10 @@
 import { useState, type ReactNode } from 'react';
 import { View, type LayoutChangeEvent } from 'react-native';
-import Svg, { Path } from 'react-native-svg';
+import Svg, { Line, Path } from 'react-native-svg';
 
 import { cn } from '@/lib/cn';
 import { AppText } from '@/shared/components/ui/AppText';
+import { colors } from '@/styles/tokens';
 
 export interface BarChartBar {
     key: string;
@@ -25,6 +26,10 @@ interface BarChartProps {
     minBarHeight?: number;
     /** 막대 위·아래 모서리 반지름 (막대가 낮으면 높이에 맞춰 줄인다) */
     radius?: { top: number; bottom: number };
+    /** 막대 너비 (px). 없으면 칸 너비를 꽉 채운다. 칸보다 넓으면 칸 너비로 줄인다. */
+    barWidth?: number;
+    /** 이 값 높이에 점선 가로선을 긋는다 (예: 평소 하루 평균). 막대보다 크면 그 높이를 기준으로 맞춘다. */
+    referenceValue?: number;
     accessibilityLabel?: string;
 }
 
@@ -66,6 +71,8 @@ export function BarChart({
     maxBarHeight,
     minBarHeight = 0,
     radius = { top: 0, bottom: 0 },
+    barWidth,
+    referenceValue,
     accessibilityLabel,
 }: BarChartProps) {
     const [width, setWidth] = useState(0);
@@ -74,8 +81,9 @@ export function BarChart({
         setWidth(event.nativeEvent.layout.width);
     };
 
-    const maxValue = Math.max(1, ...bars.map(({ value }) => value));
+    const maxValue = Math.max(1, referenceValue ?? 0, ...bars.map(({ value }) => value));
     const columnWidth = bars.length > 0 ? (width - BAR_GAP * (bars.length - 1)) / bars.length : 0;
+    const drawWidth = Math.min(barWidth ?? columnWidth, columnWidth);
     const toHeight = (value: number) => Math.max(minBarHeight, (value / maxValue) * maxBarHeight);
     const hasFooter = bars.some(({ footer }) => footer !== undefined);
 
@@ -94,9 +102,10 @@ export function BarChart({
                                 <Path
                                     key={bar.key}
                                     d={roundedBarPath(
-                                        index * (columnWidth + BAR_GAP),
+                                        index * (columnWidth + BAR_GAP) +
+                                            (columnWidth - drawWidth) / 2,
                                         maxBarHeight - height,
-                                        columnWidth,
+                                        drawWidth,
                                         height,
                                         radius.top,
                                         radius.bottom,
@@ -105,6 +114,17 @@ export function BarChart({
                                 />
                             );
                         })}
+                        {referenceValue !== undefined && (
+                            <Line
+                                x1={0}
+                                x2={width}
+                                y1={maxBarHeight - (referenceValue / maxValue) * maxBarHeight}
+                                y2={maxBarHeight - (referenceValue / maxValue) * maxBarHeight}
+                                stroke={colors.line.control}
+                                strokeWidth={1}
+                                strokeDasharray="3 3"
+                            />
+                        )}
                     </Svg>
                 )}
                 {width > 0 &&

@@ -153,8 +153,7 @@ export function toTransactionListPage(
             nextExpectedIncome: summary.nextExpectedIncome,
         },
         counts: { needsReview: counts.needsReview, pending: counts.provisional },
-        // TODO: 맥락 질문 API가 나오면 pendingQuestion을 바꿔 넣는다. (지금은 서버가 항상 null)
-        agentQuestion: null,
+        agentQuestion: response.pendingQuestion,
         filterOptions: {
             blocks: blocks.map((block) => toTransactionBlock(block.blockId, block.name, lookup)),
             // TODO: 계좌 고르기 목록은 GET /linked-accounts에서 받는다. 지금은 계좌로 조회했을 때 그 계좌만 있다.

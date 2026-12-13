@@ -1,6 +1,7 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
     ActivityIndicator,
     BackHandler,
@@ -30,6 +31,7 @@ import { ActivityLogPanel } from '@/features/suggestion/components/ActivityLogPa
 import { AgentHomePanel } from '@/features/suggestion/components/AgentHomePanel';
 import { AgentRoomHeader } from '@/features/suggestion/components/AgentRoomHeader';
 import { CoachThinkingPanel } from '@/features/suggestion/components/CoachThinkingPanel';
+import { ContextQuestionPanel } from '@/features/suggestion/components/ContextQuestionPanel';
 import { ProposalPanel } from '@/features/suggestion/components/ProposalPanel';
 import {
     ROOM_LABEL_SAFE_HEIGHT,
@@ -46,6 +48,13 @@ import {
 } from '@/features/suggestion/stores/coachActivityStore';
 import type { AgentMoodCode, AgentRoom } from '@/features/suggestion/types/agentRoom';
 import { COACH_ERROR_CODE, type TransferProposalCard } from '@/features/suggestion/types/coach';
+import { usePendingQuestionsQuery } from '@/features/transaction/api/usePendingQuestionsQuery';
+import {
+    DutchPaySheet,
+    type DutchPayTarget,
+} from '@/features/transaction/components/DutchPaySheet';
+import { useContextQuestionAnswer } from '@/features/transaction/hooks/useContextQuestionAnswer';
+import type { ContextQuestion } from '@/features/transaction/types/transaction';
 
 /** 초불이가 서 있는 곳 — 방 가운데(1) · 선반 앞(1-1) */
 type RoomSpot = 'center' | 'shelf';
@@ -104,6 +113,9 @@ const PANEL_SUBTITLE: Partial<Record<Panel['kind'], string>> = {
     history: '초불이가 한 일',
 };
 
+/** 답한 결과 문장을 보여주고 다음 질문으로 넘어가기까지 */
+const QUESTION_RESULT_HOLD_MS = 2500;
+
 /** 서버 에러를 초불이 말로 바꾼다. */
 function toErrorMessage(error: unknown) {
     if (error instanceof ApiError) {
@@ -140,6 +152,55 @@ function AgentRoomContent({ room }: { room: AgentRoom }) {
     /** 초불이 말풍선 (null이면 물건 이름표) */
     const [bubble, setBubble] = useState<string | null>(null);
     const [undoTarget, setUndoTarget] = useState<CoachMove | null>(null);
+    /** 한 번이라도 말을 보냈으면 추천 질문 칩을 숨긴다. */
+    const [hasSent, setHasSent] = useState(false);
+    /** 초불이가 되물은 답 (다음 말을 보내면 지운다) */
+    const [choices, setChoices] = useState<{ items: string[]; allowFreeText: boolean } | null>(
+        null,
+    );
+    /** 말할 때마다 서버가 다시 정해 주는 기분 (없으면 방 입장 기분) */
+    const [replyMood, setReplyMood] = useState<AgentMoodCode | null>(null);
+    const { t } = useTranslation('suggestion');
+
+    // 들어오면 답하지 않은 맥락 질문부터 묻는다. (12/12 회의) 이동 결과를 보러 들어왔으면 묻지 않는다.
+    const { t: tTransaction } = useTranslation('transaction');
+    const { data: pendingQuestions = [] } = usePendingQuestionsQuery();
+    const [isAskingQuestions, setIsAskingQuestions] = useState(!openProposalId);
+    const questionFlow = useContextQuestionAnswer();
+    const { result: questionResult, reset: resetQuestion } = questionFlow;
+    // 답하는 동안 · 결과를 보여주는 동안은 다시 받은 목록과 관계없이 답한 질문을 그린다.
+    const [answeringQuestion, setAnsweringQuestion] = useState<ContextQuestion | null>(null);
+    const openQuestions = pendingQuestions.filter(
+        ({ questionId }) => !questionFlow.answeredIds.includes(questionId),
+    );
+    const question =
+        questionFlow.isAnswering || questionResult ? answeringQuestion : (openQuestions[0] ?? null);
+    // 시트가 내려가는 동안에도 내용을 그리도록 닫아도 비우지 않는다.
+    const [dutchPayTarget, setDutchPayTarget] = useState<DutchPayTarget | null>(null);
+    const [isDutchPayOpen, setIsDutchPayOpen] = useState(false);
+
+    // 규칙 제안이 없으면 결과 문장을 잠깐 보여준 뒤 다음 질문으로 넘어간다.
+    useEffect(() => {
+        // 선반을 보는 동안은 결과가 안 보이니 돌아올 때까지 기다린다.
+        if (!questionResult || questionResult.suggestRule || isAtShelf) return;
+        // shortcut: 말풍선이 다 나온 때를 RoomScene이 알려주지 않아 정해진 시간 뒤 넘긴다. RoomScene이 onTyped를 내보내면 그때 넘긴다.
+        const timer = setTimeout(resetQuestion, QUESTION_RESULT_HOLD_MS);
+        return () => clearTimeout(timer);
+    }, [questionResult, resetQuestion, isAtShelf]);
+
+    const handleAnswer = (target: ContextQuestion, tag: string) => {
+        setAnsweringQuestion(target);
+        questionFlow.answer(target.questionId, tag, (payment) => {
+            // 더치페이로 답하면 그 결제로 더치페이 만들기를 열고, 닫으면 다음 질문을 묻는다.
+            setDutchPayTarget({ mode: 'CREATE', payment });
+            setIsDutchPayOpen(true);
+        });
+    };
+
+    const handleLater = () => {
+        resetQuestion();
+        setIsAskingQuestions(false);
+    };
 
     const { data: coachRoom } = useCoachRoomQuery();
     const sendMessage = useSendCoachMessageMutation();
@@ -151,11 +212,20 @@ function AgentRoomContent({ room }: { room: AgentRoom }) {
         panel.kind === 'result'
             ? (moves.find((move) => move.proposalId === panel.proposalId) ?? null)
             : null;
-    const mood = devMood && devMood !== 'OFFLINE' ? devMood : resultMove ? 'HAPPY' : room.mood.code;
+    const mood =
+        devMood && devMood !== 'OFFLINE'
+            ? devMood
+            : resultMove
+              ? 'HAPPY'
+              : (replyMood ?? coachRoom?.mood ?? room.mood.code);
     const offline = devMood ? devMood === 'OFFLINE' : !room.aiAvailable;
+    const isQuestionPanel =
+        isAskingQuestions && !isAtShelf && panel.kind === 'home' && question !== null;
     // 결과를 찾지 못하면(앱을 다시 켜 기록이 사라짐) 기본 패널을 보여준다.
     const isHomePanel =
-        !isAtShelf && (panel.kind === 'home' || (panel.kind === 'result' && !resultMove));
+        !isAtShelf &&
+        !isQuestionPanel &&
+        (panel.kind === 'home' || (panel.kind === 'result' && !resultMove));
 
     const goHome = () => {
         setPanel({ kind: 'home' });
@@ -221,6 +291,8 @@ function AgentRoomContent({ room }: { room: AgentRoom }) {
         abortRef.current?.abort();
         const controller = new AbortController();
         abortRef.current = controller;
+        setHasSent(true);
+        setChoices(null);
         setPanel({ kind: 'thinking', text });
         // 말풍선 없이 초불이 고민 동작(thinking)으로만 기다리는 중임을 보여준다.
         setBubble(null);
@@ -230,6 +302,17 @@ function AgentRoomContent({ room }: { room: AgentRoom }) {
                 onSuccess: (response) => {
                     if (controller.signal.aborted) return;
                     setBubble(response.text);
+                    if (response.mood) setReplyMood(response.mood);
+                    // 배포 서버가 되묻기 필드를 아직 안 보내도 멈추지 않게 기본값을 둔다.
+                    const replyChoices = response.choices ?? [];
+                    setChoices(
+                        replyChoices.length > 0
+                            ? {
+                                  items: replyChoices,
+                                  allowFreeText: response.allowFreeText ?? true,
+                              }
+                            : null,
+                    );
                     // 카드 없이 문장만 오면(일반 질문 · AI가 답하지 못함) 말풍선으로만 답한다.
                     setPanel(
                         response.card?.type === 'TRANSFER_PROPOSAL'
@@ -301,7 +384,11 @@ function AgentRoomContent({ room }: { room: AgentRoom }) {
             : screenWidth;
 
     const hasAttention = room.attentionBlockCount > 0;
-    const panelSubtitle = isAtShelf ? '블록 선반' : PANEL_SUBTITLE[panel.kind];
+    const panelSubtitle = isAtShelf
+        ? '블록 선반'
+        : isQuestionPanel
+          ? tTransaction('contextQuestion.agent.subtitle')
+          : PANEL_SUBTITLE[panel.kind];
     const subtitle =
         panelSubtitle ??
         (hasAttention
@@ -323,6 +410,25 @@ function AgentRoomContent({ room }: { room: AgentRoom }) {
                         })
                     }
                     onPressBlockTab={() => router.dismissTo('/')}
+                />
+            );
+        }
+        if (isQuestionPanel && question) {
+            return (
+                <ContextQuestionPanel
+                    question={question}
+                    remainingCount={
+                        openQuestions.filter(({ questionId }) => questionId !== question.questionId)
+                            .length
+                    }
+                    result={questionResult}
+                    isAnswering={questionFlow.isAnswering}
+                    isSavingRule={questionFlow.isSavingRule}
+                    errorMessage={questionFlow.errorMessage}
+                    onAnswer={(tag) => handleAnswer(question, tag)}
+                    onSaveRule={() => questionFlow.saveRule(resetQuestion)}
+                    onSkipRule={resetQuestion}
+                    onLater={handleLater}
                 />
             );
         }
@@ -354,7 +460,20 @@ function AgentRoomContent({ room }: { room: AgentRoom }) {
                 }
                 break;
         }
-        return <AgentHomePanel room={room} onCommand={handleCommand} />;
+        return (
+            <AgentHomePanel
+                room={room}
+                suggestions={
+                    choices?.items ??
+                    (hasSent ? [] : (coachRoom?.suggestions ?? FALLBACK_SUGGESTIONS))
+                }
+                suggestionsTitle={choices ? t('home.choicesTitle') : undefined}
+                chatDisabledPlaceholder={
+                    choices && !choices.allowFreeText ? t('chatInput.choiceOnly') : undefined
+                }
+                onCommand={handleCommand}
+            />
+        );
     };
 
     return (
@@ -390,7 +509,12 @@ function AgentRoomContent({ room }: { room: AgentRoom }) {
                     halo="healthy"
                     labels={getObjectLabels(room)}
                     shelfMessage={shelfMessage}
-                    message={bubble ?? undefined}
+                    // 질문 중에는 질문 문장, 답한 뒤에는 서버 결과 문장을 말풍선에 그대로 띄운다.
+                    message={
+                        isQuestionPanel && question
+                            ? (questionResult?.resultText ?? question.text)
+                            : (bubble ?? undefined)
+                    }
                     onPressObject={handlePressObject}
                 />
 
@@ -417,6 +541,11 @@ function AgentRoomContent({ room }: { room: AgentRoom }) {
                 </View>
             </View>
 
+            <DutchPaySheet
+                target={dutchPayTarget}
+                isOpen={isDutchPayOpen}
+                onClose={() => setIsDutchPayOpen(false)}
+            />
             <UndoProposalSheet
                 move={undoTarget}
                 isUndoing={undo.isPending}
@@ -464,7 +593,14 @@ function getObjectLabels(room: AgentRoom): RoomObjectLabel[] {
 }
 
 type DevMood = AgentMoodCode | 'OFFLINE';
-const DEV_MOODS: DevMood[] = ['HAPPY', 'PROUD', 'WORRIED', 'SAD', 'ALERT', 'OFFLINE'];
+/** 배포 서버 /coach/room에 suggestions가 아직 없을 때 보여 줄 예전 고정 명령 */
+const FALLBACK_SUGGESTIONS = [
+    '생활비에서 멜론으로 1만 원 옮겨줘',
+    '나눌 돈 나눠줘',
+    '이번 달 어땠어?',
+];
+
+const DEV_MOODS: DevMood[] = ['HAPPY', 'NEUTRAL', 'WORRIED', 'SAD', 'ANGRY', 'OFFLINE'];
 
 /** 개발 빌드에서만: 초불이 기분 6가지를 눌러 바꿔 본다. */
 function MoodDevChips({

@@ -18,8 +18,6 @@ export interface AgentRoom {
     confirmedSaving: number;
     /** 영수증 상자: 확인할 거래 수 (맥락 질문 대기) */
     uncheckedTransactionCount: number;
-    /** 바로 시키기 칩 */
-    quickCommands: string[];
     /** 초불이가 마지막으로 한 일 (없으면 null) */
     lastAction: AgentAction | null;
     /** 선반을 눌렀을 때 보여줄 블록 요약 (1-1) */
@@ -30,8 +28,11 @@ export interface AgentRoom {
     aiAvailable: boolean;
 }
 
-/** 위에서부터 먼저 맞는 하나를 서버가 고른다. */
-export type AgentMoodCode = 'ALERT' | 'SAD' | 'WORRIED' | 'PROUD' | 'HAPPY';
+/**
+ * 서버 기분 코드 (Back_end Mood).
+ * TODO: ANGRY는 Back_end feat/초불이-기분에 아직 안 올라왔다. 조건은 소진 속도 경고 뒤 3일 이상 하루 평균을 더 쓸 때.
+ */
+export type AgentMoodCode = 'HAPPY' | 'NEUTRAL' | 'WORRIED' | 'SAD' | 'ANGRY';
 
 export interface AgentMood {
     code: AgentMoodCode;

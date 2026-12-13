@@ -8,5 +8,17 @@
     },
     "error": {
         "tryAgainLater": "잠시 후 다시 시도해 주세요"
+    },
+    "tabBar": {
+        "agent": "초불이의 방 열기",
+        "agentWithQuestions": "초불이의 방 열기, 답할 질문 {{count}}개"
+    },
+    "push": {
+        "prompt": {
+            "title": "초불이가 모르는 결제를 물어볼 때 알려드릴게요",
+            "later": "나중에",
+            "allow": "알림 받기"
+        },
+        "channel": "기본 알림"
     }
 }

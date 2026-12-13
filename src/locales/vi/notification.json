@@ -1,0 +1,64 @@
+{
+    "header": {
+        "title": "Thông báo"
+    },
+    "tab": {
+        "ALL": "Tất cả",
+        "WARNING": "Cảnh báo",
+        "QUESTION": "Câu hỏi",
+        "NEWS": "Tin mới",
+        "a11y": "{{label}}, {{count}} chưa đọc"
+    },
+    "chip": {
+        "caution": "Chú ý",
+        "danger": "Nguy hiểm",
+        "question": "Cần xác nhận",
+        "expired": "Hết hạn trả lời"
+    },
+    "item": {
+        "monthDay": "{{day}}/{{month}}",
+        "unread": "Chưa đọc",
+        "expiredBody": "Đã quá 7 ngày nên bạn không thể trả lời nữa"
+    },
+    "retention": "Thông báo quá {{days}} ngày sẽ tự động bị xóa",
+    "state": {
+        "loading": "Đang tải thông báo",
+        "error": "Không thể tải thông báo",
+        "empty": "Chưa có thông báo nào",
+        "moreError": "Không thể tải thêm thông báo"
+    },
+    "detail": {
+        "header": "Cảnh báo tốc độ chi tiêu",
+        "remaining": "Còn {{balance}} · còn {{days}} ngày",
+        "chart": {
+            "title": "Chi tiêu 7 ngày gần đây",
+            "dailyAvg": "TB mỗi ngày",
+            "day": "Ngày {{day}}",
+            "usual": "Thường ngày {{amount}}",
+            "above": "Chi nhiều hơn thường ngày",
+            "a11y": "Ngày {{day}}: {{amount}}"
+        },
+        "depletion": {
+            "title": "Với tốc độ này sẽ hết vào",
+            "short": "Thiếu {{days}} ngày đến cuối kỳ",
+            "none": "Không hết trong kỳ này"
+        },
+        "safe": {
+            "title": "Để an toàn, mỗi ngày",
+            "sub": "Từ hôm nay chỉ chi chừng này"
+        },
+        "increases": {
+            "title": "Chi nhiều hơn thường ngày ở"
+        },
+        "action": {
+            "fill": "Bù từ khối khác",
+            "savingGoal": "Tạo mục tiêu tiết kiệm"
+        },
+        "state": {
+            "loading": "Đang tính tốc độ chi tiêu",
+            "error": "Không tải được tốc độ chi tiêu",
+            "noDetail": "Thông báo này không có chi tiết",
+            "blockGone": "Khối đã bị xóa"
+        }
+    }
+}

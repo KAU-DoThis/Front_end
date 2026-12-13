@@ -8,82 +8,130 @@ import type {
 } from '@/features/suggestion/utils/mascotEngine';
 
 /**
- * 초불이 스프라이트 등록표 (초불이 애니메이션 구조·스프라이트 요청 문서 기준)
- * 시트는 프레임 512px, 가로 8열, 발바닥 중앙 (50%, 93.36%)으로 맞춘다.
+ * 초불이 스프라이트 등록표 (건하 시트를 scripts/recolor_mascot.py로 기분별 색칠한 것, sprites.json 기준)
+ * 시트는 프레임 512px, 가로 8열, 발바닥 중앙 (256, 478) = (50%, 93.36%)으로 맞춘다.
  *
- * 새 스프라이트를 받으면: PNG를 sprites 폴더에 넣고, 아래 SHEETS의 source·frames·fps를 sprites.json 값으로 바꾼다.
- * 파일 이름은 {액션}_{기분}@2x.png (기분 공통이면 {액션}@2x.png), 기분은 happy·neutral·worried·sad.
- * 아직 없는 시트는 null로 둔다. null인 액션은 고르지 않고, 상태에 고를 액션이 없으면 idle_breath를 튼다.
- * 지금 채운 값은 예전 시트(fintris-sprites v3)를 임시로 연결한 것이다. 받으면 예전 시트 파일은 지운다.
+ * - 기분별 시트: {액션}_{기분}@2x.png, 자기 기분 색으로 칠해져 있다.
+ * - 기분 공통 시트: {액션}_{색}@2x.png, 지금 기분의 색(TINT_BY_MOOD)으로 고른다.
+ * 시트를 다시 뽑으면 아래 frames·fps를 sprites.json 값으로 맞춘다.
  */
 
 export interface SpriteSheet {
     source: ImageSourcePropType;
     frames: number;
     fps: number;
+    /** 그림이 보는 방향. left 시트는 오른쪽으로 갈 때 방이 좌우로 뒤집는다. */
+    direction: 'front' | 'left';
 }
 
-type MoodSheets = Record<MascotMood, SpriteSheet | null>;
+type Tint = 'green' | 'yellow' | 'orange' | 'red';
 
-const OLD = {
-    idleHealthy: {
-        source: require('@/assets/images/agent/sprites/idle_healthy.png'),
-        frames: 24,
-        fps: 12,
-    },
-    idleCaution: {
-        source: require('@/assets/images/agent/sprites/idle_caution.png'),
-        frames: 24,
-        fps: 12,
-    },
-    idleDanger: {
-        source: require('@/assets/images/agent/sprites/idle_danger.png'),
-        frames: 24,
-        fps: 12,
-    },
-    sway: {
-        source: require('@/assets/images/agent/sprites/sway_healthy.png'),
-        frames: 16,
-        fps: 12,
-    },
-    jump: {
-        source: require('@/assets/images/agent/sprites/jump_healthy.png'),
-        frames: 14,
-        fps: 16,
-    },
-} satisfies Record<string, SpriteSheet>;
+/** 기분 → 색 (sprites.json tints) */
+const TINT_BY_MOOD: Record<MascotMood, Tint> = {
+    happy: 'green',
+    neutral: 'green',
+    worried: 'yellow',
+    sad: 'orange',
+    angry: 'red',
+};
+
+const sheet = (
+    source: ImageSourcePropType,
+    frames: number,
+    fps: number,
+    direction: SpriteSheet['direction'] = 'front',
+): SpriteSheet => ({ source, frames, fps, direction });
 
 /** 기분별로 그리는 액션 */
-const BY_MOOD: Record<'idle_breath' | 'walk' | 'talk', MoodSheets> = {
+const BY_MOOD: Record<'idle_breath' | 'walk' | 'talk', Record<MascotMood, SpriteSheet>> = {
     idle_breath: {
-        happy: OLD.idleHealthy,
-        neutral: OLD.idleHealthy,
-        worried: OLD.idleCaution,
-        sad: OLD.idleDanger,
+        happy: sheet(require('@/assets/images/agent/sprites/idle_breath_happy.png'), 16, 8),
+        neutral: sheet(require('@/assets/images/agent/sprites/idle_breath_neutral.png'), 16, 8),
+        worried: sheet(require('@/assets/images/agent/sprites/idle_breath_worried.png'), 16, 8),
+        sad: sheet(require('@/assets/images/agent/sprites/idle_breath_sad.png'), 16, 8),
+        angry: sheet(require('@/assets/images/agent/sprites/idle_breath_angry.png'), 16, 8),
     },
-    walk: { happy: null, neutral: null, worried: null, sad: null },
-    talk: { happy: null, neutral: null, worried: null, sad: null },
+    walk: {
+        happy: sheet(require('@/assets/images/agent/sprites/walk_happy.png'), 8, 12, 'left'),
+        neutral: sheet(require('@/assets/images/agent/sprites/walk_neutral.png'), 8, 12, 'left'),
+        worried: sheet(require('@/assets/images/agent/sprites/walk_worried.png'), 8, 12, 'left'),
+        sad: sheet(require('@/assets/images/agent/sprites/walk_sad.png'), 8, 12, 'left'),
+        angry: sheet(require('@/assets/images/agent/sprites/walk_angry.png'), 8, 12, 'left'),
+    },
+    talk: {
+        happy: sheet(require('@/assets/images/agent/sprites/talk_happy.png'), 4, 12),
+        neutral: sheet(require('@/assets/images/agent/sprites/talk_neutral.png'), 4, 12),
+        worried: sheet(require('@/assets/images/agent/sprites/talk_worried.png'), 4, 12),
+        sad: sheet(require('@/assets/images/agent/sprites/talk_sad.png'), 4, 12),
+        angry: sheet(require('@/assets/images/agent/sprites/talk_angry.png'), 4, 12),
+    },
 };
 
-/** 기분 공통 액션 */
-const COMMON: Record<Exclude<MascotAction, keyof typeof BY_MOOD>, SpriteSheet | null> = {
-    idle_blink: null,
-    idle_look: OLD.sway,
-    idle_stretch: OLD.jump,
-    interact: null,
-    think_magnifier: null,
-    think_question: null,
+/** 기분 공통 액션 (색별) */
+const COMMON: Record<Exclude<MascotAction, keyof typeof BY_MOOD>, Record<Tint, SpriteSheet>> = {
+    idle_blink: {
+        green: sheet(require('@/assets/images/agent/sprites/idle_blink_green.png'), 6, 12),
+        yellow: sheet(require('@/assets/images/agent/sprites/idle_blink_yellow.png'), 6, 12),
+        orange: sheet(require('@/assets/images/agent/sprites/idle_blink_orange.png'), 6, 12),
+        red: sheet(require('@/assets/images/agent/sprites/idle_blink_red.png'), 6, 12),
+    },
+    idle_look: {
+        green: sheet(require('@/assets/images/agent/sprites/idle_look_green.png'), 12, 10),
+        yellow: sheet(require('@/assets/images/agent/sprites/idle_look_yellow.png'), 12, 10),
+        orange: sheet(require('@/assets/images/agent/sprites/idle_look_orange.png'), 12, 10),
+        red: sheet(require('@/assets/images/agent/sprites/idle_look_red.png'), 12, 10),
+    },
+    idle_stretch: {
+        green: sheet(require('@/assets/images/agent/sprites/idle_stretch_green.png'), 16, 10),
+        yellow: sheet(require('@/assets/images/agent/sprites/idle_stretch_yellow.png'), 16, 10),
+        orange: sheet(require('@/assets/images/agent/sprites/idle_stretch_orange.png'), 16, 10),
+        red: sheet(require('@/assets/images/agent/sprites/idle_stretch_red.png'), 16, 10),
+    },
+    interact: {
+        green: sheet(require('@/assets/images/agent/sprites/interact_green.png'), 8, 10, 'left'),
+        yellow: sheet(require('@/assets/images/agent/sprites/interact_yellow.png'), 8, 10, 'left'),
+        orange: sheet(require('@/assets/images/agent/sprites/interact_orange.png'), 8, 10, 'left'),
+        red: sheet(require('@/assets/images/agent/sprites/interact_red.png'), 8, 10, 'left'),
+    },
+    think_magnifier: {
+        green: sheet(require('@/assets/images/agent/sprites/think_magnifier_green.png'), 12, 8),
+        yellow: sheet(require('@/assets/images/agent/sprites/think_magnifier_yellow.png'), 12, 8),
+        orange: sheet(require('@/assets/images/agent/sprites/think_magnifier_orange.png'), 12, 8),
+        red: sheet(require('@/assets/images/agent/sprites/think_magnifier_red.png'), 12, 8),
+    },
+    think_question: {
+        green: sheet(require('@/assets/images/agent/sprites/think_question_green.png'), 8, 8),
+        yellow: sheet(require('@/assets/images/agent/sprites/think_question_yellow.png'), 8, 8),
+        orange: sheet(require('@/assets/images/agent/sprites/think_question_orange.png'), 8, 8),
+        red: sheet(require('@/assets/images/agent/sprites/think_question_red.png'), 8, 8),
+    },
 };
 
-/** 기분에 맞는 시트. 아직 받지 않았으면 null */
+/** 기분에 맞는 시트. 기분 공통 액션은 지금 기분의 색으로 고른다. */
 export function sheetOf(action: MascotAction, mood: MascotMood): SpriteSheet | null {
     return action in BY_MOOD
         ? BY_MOOD[action as keyof typeof BY_MOOD][mood]
-        : COMMON[action as keyof typeof COMMON];
+        : COMMON[action as keyof typeof COMMON][TINT_BY_MOOD[mood]];
 }
 
-/** 자는 초불이 (오프라인). 한 장을 앱이 늘였다 줄여 숨쉬게 한다. */
-export const SLEEP_SOURCE: ImageSourcePropType = require('@/assets/images/agent/sprites/eyes_closed.png');
+/** 자는 초불이 (오프라인, 보라). 한 장을 앱이 늘였다 줄여 숨쉬게 한다. */
+export const SLEEP_SOURCE: ImageSourcePropType = require('@/assets/images/agent/sprites/sleep.png');
+
+/**
+ * 슬플 때 머리 위에 겹치는 비구름 (sprites.json effects.rainCloud 기준, 512px 프레임 좌표)
+ * 방에서 작아 보여 너비를 1.5배(113→170)로 키우고, 빗방울 끝(front y 121, left y 133)은 그대로 둬
+ * top이 프레임 위로 나간다. walk_sad·sleep에는 띄우지 않는다. 오른쪽 방향은 left를 좌우 반전해서 쓴다.
+ */
+export const RAIN_CLOUD = {
+    source: require('@/assets/images/agent/sprites/rain_cloud.png') as ImageSourcePropType,
+    width: 170,
+    /** 그림 비율 (170×176) */
+    aspectRatio: 170 / 176,
+    position: {
+        front: { centerX: 256, top: -55 },
+        left: { centerX: 291, top: -43 },
+    },
+};
 
 /**
  * 상태별 액션 후보와 가중치. 기분별 값이 있으면 그 값을 쓴다.

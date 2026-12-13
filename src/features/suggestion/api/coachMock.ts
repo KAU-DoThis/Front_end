@@ -10,6 +10,10 @@ import type {
 export const COACH_ROOM_MOCK: CoachRoomResponse = {
     sessionId: 'mock-session',
     greeting: '어서 오세요. 블록 옮기기든 궁금한 거든 말해 주세요.',
+    suggestions: ['여행에서 5만 원 생활비로 옮겨줘', '나눌 돈 나눠줘', '이번 달 어땠어?'],
+    // 방 목업(AGENT_ROOM_MOCK)과 같은 걱정
+    mood: 'WORRIED',
+    moodScore: 70,
 };
 
 const PROPOSAL_MOCK: TransferProposalCard = {
@@ -52,12 +56,27 @@ export const COACH_MESSAGE_MOCK: CoachMessageResponse = {
     text: '맞는지 봐 주세요.',
     card: PROPOSAL_MOCK,
     aiAvailable: true,
+    choices: [],
+    allowFreeText: true,
+    mood: 'NEUTRAL',
+    moodScore: 85,
 };
 
 export const coachTextMock: CoachMessageResponse = {
-    text: '목업 모드에서는 "옮겨줘"가 들어간 말에만 카드를 보여줘요.',
+    text: '목업 모드에서는 "옮겨줘"가 들어간 말에만 카드를, "나눠"가 들어간 말에만 되묻기를 보여줘요.',
     card: null,
     aiAvailable: true,
+    choices: [],
+    allowFreeText: true,
+};
+
+/** 되묻기: 고를 답만 받는다. (입력창이 막힌다) */
+export const coachChoicesMock: CoachMessageResponse = {
+    text: '나눌 돈을 어느 블록부터 채울까요?',
+    card: null,
+    aiAvailable: true,
+    choices: ['생활비부터', '여행부터'],
+    allowFreeText: false,
 };
 
 export const coachAcceptMock = (proposalId: number): ProposalActionResponse => ({

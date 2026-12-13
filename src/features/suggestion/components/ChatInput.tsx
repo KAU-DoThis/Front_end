@@ -7,13 +7,16 @@ import { colors } from '@/styles/tokens';
 
 interface ChatInputProps {
     onSubmit: (text: string) => void;
+    /** 초불이가 고를 답만 받을 때(allowFreeText false) 막고 안내 문구를 보여준다. */
+    disabledPlaceholder?: string;
 }
 
 /** 하단 채팅바: 초불이에게 할 일을 말로 시킨다. */
-export function ChatInput({ onSubmit }: ChatInputProps) {
+export function ChatInput({ onSubmit, disabledPlaceholder }: ChatInputProps) {
     const [text, setText] = useState('');
     const trimmed = text.trim();
-    const canSend = trimmed.length > 0;
+    const isDisabled = disabledPlaceholder !== undefined;
+    const canSend = !isDisabled && trimmed.length > 0;
 
     const handleSubmit = () => {
         if (!canSend) {
@@ -29,11 +32,15 @@ export function ChatInput({ onSubmit }: ChatInputProps) {
                 value={text}
                 onChangeText={setText}
                 onSubmitEditing={handleSubmit}
-                placeholder="초불이에게 시키기"
+                editable={!isDisabled}
+                placeholder={disabledPlaceholder ?? '초불이에게 시키기'}
                 placeholderTextColor={colors.ink.disabled}
                 returnKeyType="send"
                 accessibilityLabel="초불이에게 시킬 일"
-                className="h-13.5 min-w-0 flex-1 rounded-full border border-line-control bg-white px-5 font-regular text-15 text-ink"
+                className={cn(
+                    'h-13.5 min-w-0 flex-1 rounded-full border border-line-control px-5 font-regular text-15 text-ink',
+                    isDisabled ? 'bg-surface-disabled' : 'bg-white',
+                )}
             />
             <Pressable
                 accessibilityRole="button"

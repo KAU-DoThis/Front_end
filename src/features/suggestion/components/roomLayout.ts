@@ -18,13 +18,13 @@ export const CHARACTER_BOX = 151;
 
 /**
  * 스프라이트 프레임 위치 (기준 상자 151 기준)
- * 캐릭터 키(그림자 제외)가 예전 그림과 같은 112가 되게 프레임을 146으로 두고,
- * 발바닥(프레임 y 93.36%)을 예전 발 위치(x 76.5, y 132)에 맞췄다.
+ * 새 시트는 초불이가 프레임을 크게 채워서, 예전 크기(146)의 80%인 117로 줄였다. (캐릭터 키 약 90)
+ * 발바닥(프레임 y 93.36%)은 예전 발 위치(x 76.5, y 132)에 맞췄다.
  */
-export const CHARACTER_SPRITE = { x: 5, y: -4, size: 146 } as const;
+export const CHARACTER_SPRITE = { x: 18, y: 23, size: 117 } as const;
 
 /** 바닥 그림자 (기준 상자 151 기준). 발바닥 아래에 붙어 있고 캐릭터와 같이 숨쉬지 않는다. */
-export const CHARACTER_SHADOW = { x: 44, y: 123, width: 64, height: 14 } as const;
+export const CHARACTER_SHADOW = { x: 50.5, y: 124.5, width: 51, height: 11 } as const;
 
 /** 묶음 안 발바닥 위치 (기준 상자 151 기준). 돌아다닐 때 발 위치로 묶음 위치를 구한다. */
 export const CHARACTER_FEET = { x: 76.5, y: 132 } as const;
