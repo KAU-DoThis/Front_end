@@ -4,7 +4,8 @@ import { cn } from '@/lib/cn';
 import { AppText } from '@/shared/components/ui/AppText';
 import { colors } from '@/styles/tokens';
 
-type ButtonVariant = 'primary' | 'secondary';
+// neutral·danger: 공통 팝업 버튼 (취소 · 위험 확인)
+type ButtonVariant = 'primary' | 'secondary' | 'neutral' | 'danger';
 type ButtonSize = 'lg' | 'md' | 'sm';
 
 interface ButtonProps extends Omit<PressableProps, 'children'> {
@@ -40,9 +41,22 @@ const VARIANT_CLASS = {
             text: 'text-ink-disabled',
         },
     },
+    neutral: {
+        enabled: { container: 'bg-surface-neutral active:bg-surface-chip', text: 'text-ink' },
+        disabled: { container: 'bg-surface-disabled', text: 'text-line-control' },
+    },
+    danger: {
+        enabled: { container: 'bg-danger active:bg-danger-text', text: 'text-white' },
+        disabled: { container: 'bg-surface-disabled', text: 'text-line-control' },
+    },
 } as const;
 
-const SPINNER_COLOR = { primary: colors.white, secondary: colors.ink.DEFAULT } as const;
+const SPINNER_COLOR = {
+    primary: colors.white,
+    secondary: colors.ink.DEFAULT,
+    neutral: colors.ink.DEFAULT,
+    danger: colors.white,
+} as const;
 
 // 40px 버튼은 터치 영역을 44px로 맞춘다.
 const HIT_SLOP = { lg: undefined, md: undefined, sm: 2 } as const;

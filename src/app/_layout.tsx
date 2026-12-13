@@ -12,6 +12,7 @@ import { OnboardingCheckErrorScreen } from '@/features/auth/screens/OnboardingCh
 import { useAuthStore } from '@/features/auth/stores/authStore';
 import { useRegisterPushToken } from '@/features/notification/hooks/useRegisterPushToken';
 import { queryClient } from '@/lib/queryClient';
+import { DialogHost } from '@/shared/components/ui/Dialog';
 import { useAppFonts } from '@/shared/hooks/useAppFonts';
 import { useRestoreLanguage } from '@/shared/hooks/useRestoreLanguage';
 
@@ -95,6 +96,8 @@ export default function RootLayout() {
                             <Stack.Screen name="dev/components" />
                         </Stack>
                     )}
+                    {/* 공통 팝업: showDialog로 부른 팝업을 순서대로 하나씩 띄운다. */}
+                    <DialogHost />
                 </BottomSheetModalProvider>
             </QueryClientProvider>
         </GestureHandlerRootView>
