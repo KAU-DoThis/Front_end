@@ -66,7 +66,12 @@
         "loading": "Đang tải cài đặt thông báo",
         "push": {
             "title": "Nhận thông báo đẩy",
-            "caption": "Dù tắt, thông báo vẫn được lưu trong hộp thư"
+            "caption": "Dù tắt, thông báo vẫn được lưu trong hộp thư",
+            "permission": {
+                "title": "Thông báo đang bị tắt",
+                "message": "Hãy bật thông báo của FINTRIS trong phần cài đặt điện thoại",
+                "openSettings": "Mở cài đặt"
+            }
         },
         "question": {
             "section": "Câu hỏi của trợ lý",

@@ -34,7 +34,25 @@ export interface AgentRuleListResponse {
 /** 에이전트 질문을 얼마나 자주 받을지: 가져올 때마다 / 하루 3번까지 / 하루 1번 모아서(저녁 9시) */
 export type QuestionFrequency = 'EVERY_SYNC' | 'UP_TO_3' | 'DAILY_DIGEST';
 
-/** 알림 설정 (시안 14 · F-22). API가 정해지면 필드 이름을 맞춘다. */
+/**
+ * GET·PUT /notifications/settings (Back_end NotificationSettingsBody). 조회와 수정이 같은 모양이고 수정은 전체를 보낸다.
+ * 앱 화면은 NotificationSettings로 바꿔 쓴다. (mypageApi 매퍼)
+ */
+export interface NotificationSettingsBody {
+    pushEnabled: boolean;
+    contextQuestion: { enabled: boolean; frequency: 'EACH_SYNC' | 'MAX_3_PER_DAY' | 'DAILY_DIGEST' };
+    /** 푸시를 보내지 않는 시간 (HH:mm). 앱의 '받는 시간'과 반대다. */
+    quietHours: { start: string; end: string };
+    blockWarnings: { BURN_RATE: boolean; FIXED_SHORTAGE: boolean; GOAL_BEHIND: boolean };
+    /** MARKETING은 마케팅 동의를 철회했으면 false로 온다. 동의 없이 켜면 409 */
+    news: { SAVING_AND_REPORT: boolean; MARKETING: boolean };
+    dailyGuideTime: string;
+    lockScreenHideAmount: boolean;
+    /** FIXED_SHORTAGE를 끌 때 true가 아니면 400 */
+    urgentOffConfirmed: boolean;
+}
+
+/** 알림 설정 (시안 14 · F-22) */
 export interface NotificationSettings {
     /** 꺼도 알림함에는 그대로 쌓인다. */
     pushEnabled: boolean;

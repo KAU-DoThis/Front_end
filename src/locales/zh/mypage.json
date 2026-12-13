@@ -66,7 +66,12 @@
         "loading": "正在加载通知设置",
         "push": {
             "title": "接收推送通知",
-            "caption": "关闭后通知仍会保留在通知中心"
+            "caption": "关闭后通知仍会保留在通知中心",
+            "permission": {
+                "title": "通知权限已关闭",
+                "message": "请在手机设置中开启 FINTRIS 的通知",
+                "openSettings": "打开设置"
+            }
         },
         "question": {
             "section": "代理提问",
