@@ -23,6 +23,22 @@ export interface ChartSeries {
     dropLine?: boolean;
 }
 
+/** 차트 위 점·글자 (예: 오늘, 28일쯤 바닥, 17일 장보기) */
+export interface ChartMarker {
+    x: number;
+    y: number;
+    /** 점 모양 — filled 흰 테두리 채운 점 · hollow 흰 속 점. 없으면 글자만 */
+    dot?: 'filled' | 'hollow';
+    color?: string;
+    label?: string;
+    /** 글자 className (글자색 · 바탕) */
+    labelClassName?: string;
+    /** 점에서 글자까지 (px) */
+    labelOffset?: { x: number; y: number };
+    /** 글자 기준 — start 왼쪽 끝 · center 가운데 · end 오른쪽 끝을 점(+offset)에 맞춘다 */
+    labelAnchor?: 'start' | 'center' | 'end';
+}
+
 interface LineChartProps {
     /** 차트 전체 높이 (아래 축 글자 자리 포함) */
     height: number;
@@ -34,16 +50,18 @@ interface LineChartProps {
     padding?: { top: number; bottom: number; left: number; right: number };
     series: ChartSeries[];
     /** 가로 기준선 (y 값 + 색) — 바닥선은 기본으로 그린다. */
-    gridLines?: { y: number; color: string }[];
+    gridLines?: { y: number; color: string; dash?: [number, number] }[];
     /** 아래 축 글자 */
     xLabels?: { x: number; label: string }[];
     /** 기준선 위 글자 (예: 목표 800,000) */
     yLabels?: { y: number; label: string }[];
     /** 기준선 글자 위치 — left: 선 아래 왼쪽(기본) · right: 오른쪽 여백에 선과 같은 높이 (월간 리포트) */
     yLabelAlign?: 'left' | 'right';
+    markers?: ChartMarker[];
 }
 
 const DEFAULT_PADDING = { top: 8, bottom: 8, left: 0, right: 0 };
+const LABEL_BOX = 80;
 
 /**
  * 꺾은선 차트 (라이브러리 없이 react-native-svg로 그린다)
@@ -60,6 +78,7 @@ export function LineChart({
     xLabels = [],
     yLabels = [],
     yLabelAlign = 'left',
+    markers = [],
 }: LineChartProps) {
     const [width, setWidth] = useState(0);
 
@@ -97,6 +116,7 @@ export function LineChart({
                             y2={toY(grid.y)}
                             stroke={grid.color}
                             strokeWidth={1}
+                            strokeDasharray={grid.dash}
                         />
                     ))}
                     {series.map((line, index) => {
@@ -113,8 +133,47 @@ export function LineChart({
                             />
                         );
                     })}
+                    {markers.map(
+                        (marker, index) =>
+                            marker.dot && (
+                                <Circle
+                                    key={index}
+                                    cx={toX(marker.x)}
+                                    cy={toY(marker.y)}
+                                    r={marker.dot === 'filled' ? 5 : 4.5}
+                                    fill={marker.dot === 'filled' ? marker.color : colors.white}
+                                    stroke={marker.dot === 'filled' ? colors.white : marker.color}
+                                    strokeWidth={2}
+                                />
+                            ),
+                    )}
                 </Svg>
             )}
+            {width > 0 &&
+                markers.map((marker, index) => {
+                    if (!marker.label) return null;
+                    const left = toX(marker.x) + (marker.labelOffset?.x ?? 0);
+                    const top = toY(marker.y) + (marker.labelOffset?.y ?? 0);
+                    const anchor = marker.labelAnchor ?? 'start';
+                    // 글자 폭을 몰라서 가운데·오른쪽 맞춤은 넓은 칸 안에서 정렬한다.
+                    const position =
+                        anchor === 'start'
+                            ? { left }
+                            : anchor === 'end'
+                              ? { right: width - left }
+                              : {
+                                    left: left - LABEL_BOX / 2,
+                                    width: LABEL_BOX,
+                                    alignItems: 'center' as const,
+                                };
+                    return (
+                        <View key={index} className="absolute" style={{ top, ...position }}>
+                            <AppText className={marker.labelClassName ?? 'text-10 text-ink-sub'}>
+                                {marker.label}
+                            </AppText>
+                        </View>
+                    );
+                })}
             {width > 0 &&
                 yLabels.map((label) => (
                     <AppText
