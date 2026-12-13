@@ -91,8 +91,15 @@ function ProductCompareContent({
     onChangeSort,
 }: ProductCompareContentProps) {
     const [isSortOpen, setIsSortOpen] = useState(false);
-    const { products, listTitle, interestLabel, rateBaseDate, notice, unavailableReason } =
-        comparison;
+    const {
+        products,
+        listTitle,
+        interestLabel,
+        rateBaseDate,
+        sourceUrl,
+        notice,
+        unavailableReason,
+    } = comparison;
 
     const openUrl = async (url: string) => {
         try {
@@ -146,16 +153,29 @@ function ProductCompareContent({
                                 product={product}
                                 interestLabel={interestLabel}
                                 isLast={index === products.length - 1}
-                                onOpenDetail={() => openUrl(product.detailUrl)}
                             />
                         ))
                     )}
                 </View>
 
+                {/* 상품별 링크 대신 금감원 비교 페이지 하나로 통일한다. (상품별 연결은 가입 권유가 될 수 있음) */}
+                <Pressable
+                    accessibilityRole="link"
+                    accessibilityHint="금융감독원 금융상품 한눈에 페이지로 이동해요"
+                    hitSlop={12}
+                    onPress={() => openUrl(sourceUrl)}
+                    className="mt-2 flex-row items-center gap-1 self-start active:opacity-60"
+                >
+                    <AppText className="font-bold text-13">
+                        금융상품 한눈에서 전체 비교 보기
+                    </AppText>
+                    <Icon name="arrow-up-right" size={14} />
+                </Pressable>
+
                 <View className="mt-4 rounded-16 bg-surface-neutral p-4">
                     <AppText className="text-12 leading-[18px] text-ink-sub">
                         {notice
-                            ? `${notice} 금리는 ${formatMonthDay(rateBaseDate)} 공시 기준이에요.`
+                            ? `${notice} 출처: 금융감독원 금융상품 한눈에 (${formatMonthDay(rateBaseDate)} 공시 기준)`
                             : `금리와 이자는 ${formatMonthDay(rateBaseDate)} 기준 세전 예상치예요. 핀트리스는 상품을 비교만 하고, 가입은 금융사에서 직접 해요. 제휴 상품에는 '제휴' 표시를 붙여요.`}
                     </AppText>
                 </View>

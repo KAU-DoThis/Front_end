@@ -5,6 +5,7 @@ import type {
     ProductComparisonParams,
 } from '@/features/product/types/product';
 import { formatAmount } from '@/lib/format';
+import { FINLIFE_URL } from './productMapper';
 
 /**
  * 금융상품 비교 목업 (시안 19)
@@ -25,7 +26,8 @@ const SAVING_PRODUCTS: MockProduct[] = [
         maxRate: 3.8,
         baseRate: 3.1,
         conditionText: '급여 이체하면 +0.5%p, 자동이체 +0.2%p',
-        detailUrl: 'https://example.com/products/garam-goal',
+        badge: { text: '가람', color: '#23767A' },
+        reachesTarget: null,
     },
     {
         productId: 'narae-free',
@@ -36,7 +38,8 @@ const SAVING_PRODUCTS: MockProduct[] = [
         maxRate: 3.5,
         baseRate: 3.5,
         conditionText: null,
-        detailUrl: 'https://example.com/products/narae-free',
+        badge: { text: '나래', color: '#E08A3C' },
+        reachesTarget: null,
     },
     {
         productId: 'daon-26weeks',
@@ -47,7 +50,8 @@ const SAVING_PRODUCTS: MockProduct[] = [
         maxRate: 3.2,
         baseRate: 2.8,
         conditionText: '매주 성공하면 +0.4%p',
-        detailUrl: 'https://example.com/products/daon-26weeks',
+        badge: { text: '다온', color: '#5B6CE0' },
+        reachesTarget: null,
     },
 ];
 
@@ -61,7 +65,8 @@ const PARKING_PRODUCTS: MockProduct[] = [
         maxRate: 2.5,
         baseRate: 2.0,
         conditionText: '첫 거래면 +0.5%p',
-        detailUrl: 'https://example.com/products/daon-parking',
+        badge: { text: '다온', color: '#5B6CE0' },
+        reachesTarget: null,
     },
     {
         productId: 'garam-parking',
@@ -72,7 +77,8 @@ const PARKING_PRODUCTS: MockProduct[] = [
         maxRate: 2.3,
         baseRate: 1.8,
         conditionText: '500만 원까지 +0.5%p',
-        detailUrl: 'https://example.com/products/garam-parking',
+        badge: { text: '가람', color: '#23767A' },
+        reachesTarget: null,
     },
     {
         productId: 'narae-parking',
@@ -83,7 +89,8 @@ const PARKING_PRODUCTS: MockProduct[] = [
         maxRate: 2.1,
         baseRate: 2.1,
         conditionText: null,
-        detailUrl: 'https://example.com/products/narae-parking',
+        badge: { text: '나래', color: '#E08A3C' },
+        reachesTarget: null,
     },
 ];
 
@@ -155,6 +162,7 @@ export function getProductComparisonMock(
         interestLabel: isSaving ? '이 블록 기준 만기 이자' : '이 블록 기준 한 달 이자',
         products,
         rateBaseDate: '2026-10-14',
+        sourceUrl: FINLIFE_URL,
         notice: null,
         unavailableReason: null,
     };

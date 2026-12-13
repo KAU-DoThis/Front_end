@@ -16,14 +16,19 @@ function toBlockSummary(block: HomeBlock) {
     const dueDate = block.type === 'GOAL' ? block.dueDate : null;
     return {
         amountLabel:
-            remaining > 0 ? `남은 ${formatAmount(remaining)}` : `모은 ${formatAmount(block.balance)}`,
+            remaining > 0
+                ? `남은 ${formatAmount(remaining)}`
+                : `모은 ${formatAmount(block.balance)}`,
         periodLabel: dueDate
             ? `${Number(dueDate.slice(0, 4))}년 ${Number(dueDate.slice(5, 7))}월까지`
             : null,
     };
 }
 
-function toFinancialProduct(item: ProductItemResponse, detailUrl: string): FinancialProduct {
+/** 금감원 금융상품 한눈에. 서버 응답이 없을 때(파킹통장 탭)만 쓴다. */
+export const FINLIFE_URL = 'https://finlife.fss.or.kr';
+
+function toFinancialProduct(item: ProductItemResponse): FinancialProduct {
     return {
         productId: String(item.productId),
         institutionCode: item.institutionCode,
@@ -34,7 +39,8 @@ function toFinancialProduct(item: ProductItemResponse, detailUrl: string): Finan
         baseRate: item.baseRate,
         conditionText: item.conditions || null,
         expectedInterest: item.interestAfterTax,
-        detailUrl,
+        badge: item.badgeText ? { text: item.badgeText, color: item.badgeColor } : null,
+        reachesTarget: item.goal?.reachesTarget ?? null,
     };
 }
 
@@ -65,6 +71,7 @@ export function toProductComparison(
             interestLabel: '이 블록 기준 한 달 이자',
             products: [],
             rateBaseDate: new Date().toISOString().slice(0, 10),
+            sourceUrl: FINLIFE_URL,
             notice: null,
             unavailableReason: null,
         };
@@ -75,11 +82,9 @@ export function toProductComparison(
         monthlyAmount: response.monthlyAmount > 0 ? response.monthlyAmount : null,
         listTitle: '적금',
         interestLabel: '이 블록 기준 만기 이자',
-        products: sortProducts(
-            response.products.map((item) => toFinancialProduct(item, response.source.url)),
-            params.sort,
-        ),
+        products: sortProducts(response.products.map(toFinancialProduct), params.sort),
         rateBaseDate: response.source.baseDate,
+        sourceUrl: response.source.url,
         notice: response.notice,
         unavailableReason: response.unavailableReason,
     };
