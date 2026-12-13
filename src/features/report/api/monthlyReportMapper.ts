@@ -60,12 +60,22 @@ function toReport(response: MonthlyReportResponse): MonthlyReport {
 /**
  * 서버 리포트를 화면 모양으로 바꾼다. 이번 달(inProgress)은 리포트 대신 진행 중 화면을 보여준다.
  * currentMonth: 오늘이 속한 달 (yyyy-MM, 한국 날짜 기준) — 여기까지 넘길 수 있다.
- * shortcut: 가입 이전 달도 지금은 서버가 0원 리포트를 준다. 백엔드가 '리포트 없음'을 알려 주면 report를 null로 둔다.
+ * response가 null이면 리포트가 없는 달(가입 전이고 지출 없음)이라 빈 화면을 보여준다.
+ * requestedMonth: 요청한 달 (null이면 서버처럼 지난달) — 응답이 없을 때 헤더에 보여줄 달
  */
 export function toMonthlyReportPage(
-    response: MonthlyReportResponse,
+    response: MonthlyReportResponse | null,
     currentMonth: string,
+    requestedMonth: string | null,
 ): MonthlyReportPage {
+    if (!response) {
+        return {
+            month: requestedMonth ?? shiftMonth(currentMonth, -1),
+            latestMonth: currentMonth,
+            inProgress: false,
+            report: null,
+        };
+    }
     return {
         month: response.month,
         latestMonth: currentMonth,
