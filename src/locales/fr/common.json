@@ -11,6 +11,7 @@
     },
     "tabBar": {
         "agent": "Ouvrir la chambre de Chobul",
-        "agentWithQuestions": "Ouvrir la chambre de Chobul, {{count}} questions en attente"
+        "agentWithQuestions_one": "Ouvrir la chambre de Chobul, {{count}} question en attente",
+        "agentWithQuestions_other": "Ouvrir la chambre de Chobul, {{count}} questions en attente"
     }
 }

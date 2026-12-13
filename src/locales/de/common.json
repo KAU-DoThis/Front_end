@@ -11,6 +11,7 @@
     },
     "tabBar": {
         "agent": "Chobuls Zimmer öffnen",
-        "agentWithQuestions": "Chobuls Zimmer öffnen, {{count}} offene Fragen"
+        "agentWithQuestions_one": "Chobuls Zimmer öffnen, {{count}} offene Frage",
+        "agentWithQuestions_other": "Chobuls Zimmer öffnen, {{count}} offene Fragen"
     }
 }
