@@ -37,11 +37,11 @@ export function SpeechBubble({ message, tailLeft, className, style, onTyped }: S
     // 한 번 그리는 데 간격보다 오래 걸려도 속도가 처지지 않게, 지난 시간만큼 한꺼번에 친다.
     useEffect(() => {
         if (isReducedMotion) return;
-        const startedAt = Date.now();
+        const startedAt = performance.now();
         const timer = setInterval(() => {
             const count = Math.min(
                 frames.length,
-                Math.floor((Date.now() - startedAt) / TYPING_INTERVAL_MS),
+                Math.floor((performance.now() - startedAt) / TYPING_INTERVAL_MS),
             );
             setTypedCount(count);
             if (count >= frames.length) clearInterval(timer);
