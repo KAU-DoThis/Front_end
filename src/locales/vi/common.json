@@ -12,5 +12,13 @@
     "tabBar": {
         "agent": "Mở phòng của Chobul",
         "agentWithQuestions": "Mở phòng của Chobul, {{count}} câu hỏi cần trả lời"
+    },
+    "push": {
+        "prompt": {
+            "title": "Chúng tôi sẽ báo khi Chobul có câu hỏi về một khoản thanh toán",
+            "later": "Để sau",
+            "allow": "Bật thông báo"
+        },
+        "channel": "Chung"
     }
 }

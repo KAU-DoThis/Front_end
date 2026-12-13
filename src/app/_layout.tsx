@@ -10,6 +10,7 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { OnboardingCheckErrorScreen } from '@/features/auth/screens/OnboardingCheckErrorScreen';
 import { useAuthStore } from '@/features/auth/stores/authStore';
+import { useRegisterPushToken } from '@/features/notification/hooks/useRegisterPushToken';
 import { queryClient } from '@/lib/queryClient';
 import { useAppFonts } from '@/shared/hooks/useAppFonts';
 import { useRestoreLanguage } from '@/shared/hooks/useRestoreLanguage';
@@ -28,6 +29,7 @@ export default function RootLayout() {
     // 로그인 상태를 복원하기 전에 화면을 띄우면 홈이 잠깐 보였다가 로그인으로 튈 수 있다.
     // 저장한 언어도 되살린 뒤에 띄워야 첫 화면이 기본 언어로 잠깐 보이지 않는다.
     const isReady = (isFontLoaded || fontError !== null) && isRestored && isLanguageRestored;
+    useRegisterPushToken();
 
     useEffect(() => {
         restore();
@@ -78,6 +80,7 @@ export default function RootLayout() {
                             {/* 가입 직후: 온보딩을 마치기 전까지는 홈 대신 온보딩만 연다. */}
                             <Stack.Protected guard={isLoggedIn && needsOnboarding}>
                                 <Stack.Screen name="onboarding/connect" />
+                                <Stack.Screen name="onboarding/tutorial" />
                                 <Stack.Screen name="onboarding/blocks" />
                             </Stack.Protected>
                             {/* 로그인한 상태면 로그인 화면 대신 홈으로 보낸다. */}

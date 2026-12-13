@@ -13,5 +13,13 @@
         "agent": "Ouvrir la chambre de Chobul",
         "agentWithQuestions_one": "Ouvrir la chambre de Chobul, {{count}} question en attente",
         "agentWithQuestions_other": "Ouvrir la chambre de Chobul, {{count}} questions en attente"
+    },
+    "push": {
+        "prompt": {
+            "title": "On te prévient quand Chobul a une question sur un paiement",
+            "later": "Plus tard",
+            "allow": "Activer"
+        },
+        "channel": "Général"
     }
 }

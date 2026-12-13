@@ -34,6 +34,8 @@ interface BlockGridProps {
     onDropBlock: (fromBlockId: number, toBlockId: number) => void;
     /** 드래그 중엔 화면 스크롤을 잠근다. */
     onDraggingChange: (isDragging: boolean) => void;
+    /** false를 돌려주는 블록은 꾹 눌러도 물방울이 나오지 않는다. (튜토리얼) 없으면 모든 블록을 끌 수 있다. */
+    canDragBlock?: (block: HomeBlock) => boolean;
 }
 
 /**
@@ -46,6 +48,7 @@ export function BlockGrid({
     onPressBlock,
     onDropBlock,
     onDraggingChange,
+    canDragBlock,
 }: BlockGridProps) {
     const columns = useMemo(() => layoutBlocks(blocks, totalAssets), [blocks, totalAssets]);
     const lastDragEndRef = useRef(0);
@@ -69,6 +72,7 @@ export function BlockGrid({
     const easterEgg = useBeakerEasterEgg(easterEggCandidates, EASTER_EGG_CHANCE.home);
 
     const handlers: BlockHandlers = {
+        canDrag: (block) => canDragBlock?.(block) ?? true,
         onPress: (block) => {
             if (Date.now() - lastDragEndRef.current < PRESS_AFTER_DRAG_MS) {
                 return;
@@ -106,6 +110,7 @@ export function BlockGrid({
 }
 
 interface BlockHandlers {
+    canDrag: (block: HomeBlock) => boolean;
     onPress: (block: HomeBlock) => void;
     onDrop: (fromBlockId: number, toBlockId: number) => void;
     onDragStart: () => void;
@@ -158,6 +163,7 @@ function HomeBlockBeaker({ block, size, handlers, easterEgg, className }: HomeBl
     const gesture = useBlockDragGesture({
         blockId: block.blockId,
         color: getWaterColor(block.color, block.status),
+        enabled: handlers.canDrag(block),
         onStart: handlers.onDragStart,
         onEnd: handlers.onDragEnd,
         onDrop: (toBlockId) => handlers.onDrop(block.blockId, toBlockId),

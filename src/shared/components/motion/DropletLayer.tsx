@@ -32,7 +32,7 @@ import { Droplet } from './Droplet';
  * - 손가락으로 끌 때는 useBlockDragGesture, 손 없이 옮기는 연출(초불이)은 flyTo를 쓴다.
  */
 
-interface Rect {
+export interface Rect {
     x: number;
     y: number;
     width: number;
@@ -83,6 +83,8 @@ interface DropletLayerValue {
     };
     isReducedMotion: boolean;
     flyTo: (fromId: number, toId: number, color: string) => Promise<void>;
+    /** 등록된 블록의 화면 좌표 (없으면 null) */
+    measureTarget: (id: number) => Promise<Rect | null>;
 }
 
 const DropletLayerContext = createContext<DropletLayerValue | null>(null);
@@ -243,6 +245,11 @@ export function DropletLayerProvider({ children }: { children: ReactNode }) {
         [angle, isReducedMotion, measureTargets, opacity, origin, rects, scale, stretch, x, y],
     );
 
+    const measureTarget = useCallback(async (id: number) => {
+        const view = targets.current.get(id);
+        return view ? measureInWindow(view) : null;
+    }, []);
+
     const handleLayerLayout = useCallback(
         (_event: LayoutChangeEvent) => {
             layerRef.current?.measureInWindow((ox, oy) => {
@@ -261,6 +268,7 @@ export function DropletLayerProvider({ children }: { children: ReactNode }) {
             shared: { x, y, stretch, angle, opacity, scale, sourceId, hoverId, rects, origin },
             isReducedMotion,
             flyTo,
+            measureTarget,
         }),
         [
             registerTarget,
@@ -279,6 +287,7 @@ export function DropletLayerProvider({ children }: { children: ReactNode }) {
             origin,
             isReducedMotion,
             flyTo,
+            measureTarget,
         ],
     );
 
@@ -322,6 +331,11 @@ export function useDragState() {
 /** 손가락 없이 물방울 보내기 (초불이 연출용) */
 export function useDropletFlyTo() {
     return useDropletLayer().flyTo;
+}
+
+/** 블록의 화면 좌표 재기 (튜토리얼 스포트라이트처럼 블록 위에 무언가를 겹쳐 그릴 때) */
+export function useMeasureDropTarget() {
+    return useDropletLayer().measureTarget;
 }
 
 interface BlockDragOptions {

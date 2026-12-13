@@ -50,6 +50,11 @@ interface BottomSheetProps {
      * 저장 요청이 진행 중일 때처럼, 결과가 오기 전에 시트가 닫히면 안 될 때 쓴다. (예: 12 절약 목표 설정)
      */
     isDismissible?: boolean;
+    /**
+     * 시트가 다 내려가 사라진 뒤 (닫은 방법과 상관없이). 닫히는 동안 화면을 바꾸면 안 될 때 쓴다.
+     * (예: 튜토리얼 성공 시트: 닫히는 중에 다음 화면의 등장 애니메이션이 겹치면 배경이 남아 화면이 멈춘다)
+     */
+    onClosed?: () => void;
     children: ReactNode;
 }
 
@@ -68,6 +73,7 @@ export function BottomSheet({
     scrollable = false,
     isStacked = false,
     isDismissible = true,
+    onClosed,
     children,
 }: BottomSheetProps) {
     const sheetRef = useRef<BottomSheetModal>(null);
@@ -105,7 +111,8 @@ export function BottomSheet({
         if (isOpenRef.current) {
             onClose();
         }
-    }, [onClose]);
+        onClosed?.();
+    }, [onClose, onClosed]);
 
     // 모달 시트는 안드로이드 뒤로 가기를 직접 처리해야 화면 대신 시트가 닫힌다.
     // 뒤로 가기 리스너는 열릴 때 한 번만 단다. 콜백이 바뀔 때마다 다시 달면 리스너 순서가 바뀌어
