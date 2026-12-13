@@ -10,6 +10,7 @@ import type {
 export const COACH_ROOM_MOCK: CoachRoomResponse = {
     sessionId: 'mock-session',
     greeting: '어서 오세요. 블록 옮기기든 궁금한 거든 말해 주세요.',
+    suggestions: ['여행에서 5만 원 생활비로 옮겨줘', '나눌 돈 나눠줘', '이번 달 어땠어?'],
 };
 
 const PROPOSAL_MOCK: TransferProposalCard = {

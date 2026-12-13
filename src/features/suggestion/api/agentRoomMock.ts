@@ -19,7 +19,6 @@ export const AGENT_ROOM_MOCK: AgentRoom = {
     goal: { blockId: 3, name: '여행', achievementRate: 40 },
     confirmedSaving: 87_000,
     uncheckedTransactionCount: 2,
-    quickCommands: ['여행에서 5만 원 생활비로 옮겨줘', '나눌 돈 나눠줘', '이번 달 어땠어?'],
     // 생활비가 주의라서 걱정 (선반 첫 블록과 맞춤)
     mood: {
         code: 'WORRIED',

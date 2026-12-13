@@ -12,12 +12,14 @@ import { PressableScale } from './PressableScale';
 
 interface AgentHomePanelProps {
     room: AgentRoom;
+    /** 바로 시키기 칩 (방 입장 추천 질문, 비면 숨김) */
+    suggestions: string[];
     /** 칩을 누르거나 채팅바로 보낸 명령 */
     onCommand: (text: string) => void;
 }
 
 /** 방 아래 패널 (시안 1): 오늘 쓸 수 있는 돈 · 바로 시키기 · 초불이가 한 일 · 채팅바 */
-export function AgentHomePanel({ room, onCommand }: AgentHomePanelProps) {
+export function AgentHomePanel({ room, suggestions, onCommand }: AgentHomePanelProps) {
     return (
         <View className="gap-4.5">
             <View className="flex-row items-center gap-3">
@@ -32,11 +34,11 @@ export function AgentHomePanel({ room, onCommand }: AgentHomePanelProps) {
                 </View>
             </View>
 
-            {room.quickCommands.length > 0 && (
+            {suggestions.length > 0 && (
                 <View className="gap-2.5">
                     <AppText className="font-semibold text-13 text-ink-sub">바로 시키기</AppText>
                     <View className="flex-row flex-wrap gap-2">
-                        {room.quickCommands.map((command) => (
+                        {suggestions.map((command) => (
                             <PressableScale
                                 key={command}
                                 accessibilityHint="초불이에게 이 일을 시켜요"

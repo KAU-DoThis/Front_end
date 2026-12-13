@@ -140,6 +140,8 @@ function AgentRoomContent({ room }: { room: AgentRoom }) {
     /** 초불이 말풍선 (null이면 물건 이름표) */
     const [bubble, setBubble] = useState<string | null>(null);
     const [undoTarget, setUndoTarget] = useState<CoachMove | null>(null);
+    /** 한 번이라도 말을 보냈으면 추천 질문 칩을 숨긴다. */
+    const [hasSent, setHasSent] = useState(false);
 
     const { data: coachRoom } = useCoachRoomQuery();
     const sendMessage = useSendCoachMessageMutation();
@@ -221,6 +223,7 @@ function AgentRoomContent({ room }: { room: AgentRoom }) {
         abortRef.current?.abort();
         const controller = new AbortController();
         abortRef.current = controller;
+        setHasSent(true);
         setPanel({ kind: 'thinking', text });
         // 말풍선 없이 초불이 고민 동작(thinking)으로만 기다리는 중임을 보여준다.
         setBubble(null);
@@ -354,7 +357,13 @@ function AgentRoomContent({ room }: { room: AgentRoom }) {
                 }
                 break;
         }
-        return <AgentHomePanel room={room} onCommand={handleCommand} />;
+        return (
+            <AgentHomePanel
+                room={room}
+                suggestions={hasSent ? [] : (coachRoom?.suggestions ?? [])}
+                onCommand={handleCommand}
+            />
+        );
     };
 
     return (

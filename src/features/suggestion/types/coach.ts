@@ -8,6 +8,8 @@ import type { BlockType } from '@/features/block/types/block';
 export interface CoachRoomResponse {
     sessionId: string;
     greeting: string;
+    /** 추천 질문 (항상 3개). 누르면 그 글자를 일반 메시지로 보낸다. */
+    suggestions: string[];
 }
 
 export interface CoachMessageRequest {
