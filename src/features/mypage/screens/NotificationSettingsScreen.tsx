@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Alert, ScrollView, View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 
 import { useNotificationSettingsQuery } from '@/features/mypage/api/useNotificationSettingsQuery';
 import { useUpdateNotificationSettingsMutation } from '@/features/mypage/api/useUpdateNotificationSettingsMutation';
@@ -19,6 +19,7 @@ import { AppText } from '@/shared/components/ui/AppText';
 import { ScreenState } from '@/shared/components/ui/ScreenState';
 import { SegmentedControl } from '@/shared/components/ui/SegmentedControl';
 import { Toggle } from '@/shared/components/ui/Toggle';
+import { showDialog } from '@/shared/components/ui/Dialog';
 
 const QUESTION_FREQUENCIES: QuestionFrequency[] = ['EVERY_SYNC', 'UP_TO_3', 'DAILY_DIGEST'];
 
@@ -73,7 +74,7 @@ function SettingsContent({ settings }: SettingsContentProps) {
     const update = (patch: NotificationSettingsPatch) => {
         mutate(patch, {
             // 화면 값은 이전으로 돌아가므로 실패만 알린다.
-            onError: () => Alert.alert(tCommon('error.tryAgainLater')),
+            onError: () => showDialog({ title: tCommon('error.tryAgainLater') }),
         });
     };
 

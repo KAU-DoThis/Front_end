@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, Alert, Pressable, View } from 'react-native';
+import { ActivityIndicator, Pressable, View } from 'react-native';
 
 import { useDeleteAgentRuleMutation } from '@/features/mypage/api/useDeleteAgentRuleMutation';
 import type { AgentRule } from '@/features/mypage/types/mypage';
@@ -9,6 +9,7 @@ import { BottomSheet } from '@/shared/components/ui/BottomSheet';
 import { Button } from '@/shared/components/ui/Button';
 import { Icon } from '@/shared/components/ui/Icon';
 import { colors } from '@/styles/tokens';
+import { showDialog } from '@/shared/components/ui/Dialog';
 
 interface AgentRulesSheetProps {
     isOpen: boolean;
@@ -92,21 +93,21 @@ function RuleRow({ rule, isLast }: RuleRowProps) {
     const { mutate: deleteRule, isPending } = useDeleteAgentRuleMutation();
 
     const handleDelete = () => {
-        Alert.alert(
-            t('agentRulesSheet.deleteConfirm.title'),
-            t('agentRulesSheet.deleteConfirm.message'),
-            [
-                { text: tCommon('action.cancel'), style: 'cancel' },
+        showDialog({
+            title: t('agentRulesSheet.deleteConfirm.title'),
+            message: t('agentRulesSheet.deleteConfirm.message'),
+            variant: 'danger',
+            buttons: [
+                { text: tCommon('action.cancel'), role: 'cancel' },
                 {
                     text: t('agentRulesSheet.deleteConfirm.confirm'),
-                    style: 'destructive',
                     onPress: () =>
                         deleteRule(rule.ruleId, {
-                            onError: () => Alert.alert(t('agentRulesSheet.deleteError')),
+                            onError: () => showDialog({ title: t('agentRulesSheet.deleteError') }),
                         }),
                 },
             ],
-        );
+        });
     };
 
     return (
