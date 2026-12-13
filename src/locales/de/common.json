@@ -8,5 +8,9 @@
     },
     "error": {
         "tryAgainLater": "Bitte versuche es gleich noch einmal"
+    },
+    "tabBar": {
+        "agent": "Chobuls Zimmer öffnen",
+        "agentWithQuestions": "Chobuls Zimmer öffnen, {{count}} offene Fragen"
     }
 }

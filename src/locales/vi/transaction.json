@@ -66,5 +66,24 @@
             "invalidMyShare": "Phần của bạn lớn hơn số đã trả nên chưa lưu được",
             "alreadyLinked": "Có giao dịch đã nằm trong lần chia tiền khác"
         }
+    },
+    "contextQuestion": {
+        "sheetTitle": "Câu hỏi của trợ lý",
+        "answer": "Trả lời",
+        "answering": "Đang gửi",
+        "done": "OK",
+        "answerError": "Không gửi được câu trả lời. Vui lòng thử lại sau",
+        "closed": "Câu hỏi này đã được trả lời hoặc đã đóng",
+        "rule": {
+            "accept": "Tự động áp dụng",
+            "decline": "Không cần",
+            "error": "Không lưu được quy tắc. Vui lòng thử lại sau"
+        },
+        "agent": {
+            "subtitle": "Đang trả lời câu hỏi",
+            "remaining": "Còn {{count}}",
+            "later": "Để sau",
+            "optionHint": "Trả lời ngay bằng lựa chọn này"
+        }
     }
 }

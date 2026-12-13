@@ -8,5 +8,9 @@
     },
     "error": {
         "tryAgainLater": "Please try again in a moment"
+    },
+    "tabBar": {
+        "agent": "Open Chobul's room",
+        "agentWithQuestions": "Open Chobul's room, {{count}} questions to answer"
     }
 }

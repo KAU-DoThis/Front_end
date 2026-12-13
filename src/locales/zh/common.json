@@ -8,5 +8,9 @@
     },
     "error": {
         "tryAgainLater": "请稍后再试"
+    },
+    "tabBar": {
+        "agent": "打开小火苗的房间",
+        "agentWithQuestions": "打开小火苗的房间，有{{count}}个问题待回答"
     }
 }

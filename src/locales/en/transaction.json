@@ -66,5 +66,24 @@
             "invalidMyShare": "Your share is more than what you paid, so it wasn't saved",
             "alreadyLinked": "Some transactions are already in another split"
         }
+    },
+    "contextQuestion": {
+        "sheetTitle": "Question from your agent",
+        "answer": "Answer",
+        "answering": "Sending",
+        "done": "OK",
+        "answerError": "Couldn't send your answer. Please try again later",
+        "closed": "This question was already answered or closed",
+        "rule": {
+            "accept": "Apply automatically",
+            "decline": "No thanks",
+            "error": "Couldn't save the rule. Please try again later"
+        },
+        "agent": {
+            "subtitle": "Answering questions",
+            "remaining": "{{count}} more",
+            "later": "Later",
+            "optionHint": "Answers with this option right away"
+        }
     }
 }
