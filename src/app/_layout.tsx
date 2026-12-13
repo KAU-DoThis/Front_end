@@ -75,6 +75,7 @@ export default function RootLayout() {
                             {/* 가입 직후: 온보딩을 마치기 전까지는 홈 대신 온보딩만 연다. */}
                             <Stack.Protected guard={isLoggedIn && needsOnboarding}>
                                 <Stack.Screen name="onboarding/connect" />
+                                <Stack.Screen name="onboarding/tutorial" />
                                 <Stack.Screen name="onboarding/blocks" />
                             </Stack.Protected>
                             {/* 로그인한 상태면 로그인 화면 대신 홈으로 보낸다. */}
