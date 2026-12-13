@@ -11,6 +11,7 @@ import { AppText } from '@/shared/components/ui/AppText';
 import { BarChart } from '@/shared/components/ui/BarChart';
 import type { BlockColor } from '@/shared/components/ui/BlockBeaker';
 import { Button } from '@/shared/components/ui/Button';
+import { Mascot } from '@/shared/components/ui/Mascot';
 import { MiniBeaker } from '@/shared/components/ui/MiniBeaker';
 import { ScreenState } from '@/shared/components/ui/ScreenState';
 import { StatusTag, type Status } from '@/shared/components/ui/StatusTag';
@@ -19,6 +20,7 @@ import { colors } from '@/styles/tokens';
 
 import { useBlockHomeQuery } from '@/features/block/api/useBlockHomeQuery';
 import { TransferSheet } from '@/features/block/components/TransferSheet';
+import { SetSavingGoalSheet } from '@/features/goal/components/SetSavingGoalSheet';
 import { useBurnRateDetailQuery } from '@/features/notification/api/useBurnRateDetailQuery';
 import type { BurnRateDetailResponse } from '@/features/notification/types/notification';
 
@@ -82,14 +84,17 @@ interface DetailContentProps {
 function DetailContent({ detail, onTransferred }: DetailContentProps) {
     const { t } = useTranslation('notification');
     const [isTransferOpen, setIsTransferOpen] = useState(false);
-    const { block, recent7Days, depletion, topIncreases, actions } = detail;
+    const [isGoalSheetOpen, setIsGoalSheetOpen] = useState(false);
+    const [goalFormKey, setGoalFormKey] = useState(0);
+    const { block, recent7Days, depletion, topIncreases, actions, savingSuggestionId } = detail;
 
-    // 응답에 블록 색·상태·물 높이가 없어 홈 블록 목록에서 찾는다.
+    // 서버가 블록 색·상태·물 높이를 주기 전(Back_end fix/알림-FE-요청 머지 전)엔 홈 블록 목록에서 찾는다.
     const { data: home } = useBlockHomeQuery();
     const homeBlock = home?.blocks.find((each) => each.blockId === block.blockId);
-    // 홈에서 못 찾으면 알림함 행과 같은 기준(urgent)으로 그린다.
-    const status: Status = homeBlock?.status ?? (detail.urgent ? 'DANGER' : 'CAUTION');
-    const color: BlockColor = homeBlock?.color ?? 'i';
+    // 둘 다 없으면 알림함 행과 같은 기준(urgent)으로 그린다.
+    const status: Status =
+        block.status ?? homeBlock?.status ?? (detail.urgent ? 'DANGER' : 'CAUTION');
+    const color: BlockColor = (block.color?.toLowerCase() as BlockColor) ?? homeBlock?.color ?? 'i';
     const waterColor = colors.block[color][STATUS_WATER_KEY[status]];
 
     const hasUsual = recent7Days.usualDailyAvg !== null;
@@ -104,7 +109,7 @@ function DetailContent({ detail, onTransferred }: DetailContentProps) {
                         color={color}
                         status={status}
                         // shortcut: 홈에 없는 블록은 물 높이를 몰라 알림함 행처럼 60으로 둔다.
-                        fillRate={homeBlock?.fillRate ?? 60}
+                        fillRate={block.fillRate ?? homeBlock?.fillRate ?? 60}
                     />
                     <View className="ml-3 flex-1">
                         <View className="flex-row items-center gap-2">
@@ -233,7 +238,13 @@ function DetailContent({ detail, onTransferred }: DetailContentProps) {
                         ))}
                     </View>
                 )}
-                {/* TODO: 시안의 초불이 한마디 말풍선 — 서버 필드가 생기면 추가한다. */}
+                {/* TODO: 시안의 초불이 한마디 말풍선 모양 확인 필요 — 지금은 홈 에이전트 배너 모양을 빌려 쓴다. */}
+                {detail.advice && (
+                    <View className="mt-6 flex-row items-center gap-4 rounded-24 rounded-tl-[4px] border border-primary-100 bg-primary-50 py-4 pl-4 pr-[17px]">
+                        <Mascot className="h-12 w-12" />
+                        <AppText className="flex-1 text-13 leading-[19px]">{detail.advice}</AppText>
+                    </View>
+                )}
             </ScrollView>
 
             {(canFill || canCreateGoal) && (
@@ -250,8 +261,15 @@ function DetailContent({ detail, onTransferred }: DetailContentProps) {
                         <Button
                             title={t('detail.action.savingGoal')}
                             className="flex-1"
-                            // TODO: 응답에 절약 후보 suggestionId가 생기면 SetSavingGoalSheet를 바로 연다.
-                            onPress={() => router.dismissTo('/saving')}
+                            onPress={() => {
+                                // 서버가 savingSuggestionId를 주기 전엔 절약 화면에서 고르게 한다.
+                                if (savingSuggestionId == null) {
+                                    router.dismissTo('/saving');
+                                    return;
+                                }
+                                setGoalFormKey((key) => key + 1);
+                                setIsGoalSheetOpen(true);
+                            }}
                         />
                     )}
                 </View>
@@ -264,6 +282,12 @@ function DetailContent({ detail, onTransferred }: DetailContentProps) {
                 initialToBlockId={block.blockId}
                 lockedSide="to"
                 onTransferred={onTransferred}
+            />
+            <SetSavingGoalSheet
+                isOpen={isGoalSheetOpen}
+                onClose={() => setIsGoalSheetOpen(false)}
+                suggestionId={savingSuggestionId ?? null}
+                formKey={goalFormKey}
             />
         </>
     );

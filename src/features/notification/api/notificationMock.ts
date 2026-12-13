@@ -208,7 +208,13 @@ export function getBurnRateDetailMock(notificationId: number): BurnRateDetailRes
         notificationId,
         type: 'BURN_RATE',
         urgent: false,
-        block: { blockId: 1, name: '생활비', balance: 950000, remainingDays: 18 },
+        block: {
+            blockId: 1,
+            name: '생활비',
+            balance: 950000,
+            remainingDays: 18,
+            ...blockOf(target),
+        },
         headline: '평소보다 17% 빨리 줄고 있어요',
         recent7Days: {
             dailyAvg: 68000,
@@ -222,11 +228,19 @@ export function getBurnRateDetailMock(notificationId: number): BurnRateDetailRes
         depletion: { date: dayFromToday(14), shortDays: 3 },
         safeDaily: 52700,
         topIncreases: [
-            { label: '배달·외식', summary: '4건 · 밤 10시 이후 3건', extraAmount: 62000 },
-            { label: '카페', summary: '6건', extraAmount: 18000 },
-            { label: '편의점', summary: '5건', extraAmount: 9000 },
+            {
+                categoryId: 2,
+                label: '배달·외식',
+                summary: '4건 · 밤 10시 이후 3건',
+                extraAmount: 62000,
+            },
+            { categoryId: 3, label: '카페', summary: '6건', extraAmount: 18000 },
+            { categoryId: 7, label: '편의점', summary: '5건', extraAmount: 9000 },
         ],
+        advice: '배달·외식에 평소보다 62,000원 더 썼어요. 오늘부터 하루 52,700원 안에서 쓰면 기간 끝까지 버틸 수 있어요.',
         actions: ['FILL_FROM_OTHER', 'CREATE_SAVING_GOAL'],
+        // 절약 목업에서 편의점(22)이 많이 더 쓴 곳 중 절약 후보가 있는 첫 번째
+        savingSuggestionId: 22,
         calculatedAt: `${todayInKorea()}T09:00:00`,
     };
 }
