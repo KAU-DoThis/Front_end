@@ -172,11 +172,12 @@ function AgentRoomContent({ room }: { room: AgentRoom }) {
 
     // 규칙 제안이 없으면 결과 문장을 잠깐 보여준 뒤 다음 질문으로 넘어간다.
     useEffect(() => {
-        if (!questionResult || questionResult.suggestRule) return;
+        // 선반을 보는 동안은 결과가 안 보이니 돌아올 때까지 기다린다.
+        if (!questionResult || questionResult.suggestRule || isAtShelf) return;
         // shortcut: 말풍선이 다 나온 때를 RoomScene이 알려주지 않아 정해진 시간 뒤 넘긴다. RoomScene이 onTyped를 내보내면 그때 넘긴다.
         const timer = setTimeout(resetQuestion, QUESTION_RESULT_HOLD_MS);
         return () => clearTimeout(timer);
-    }, [questionResult, resetQuestion]);
+    }, [questionResult, resetQuestion, isAtShelf]);
 
     const handleAnswer = (target: ContextQuestion, tag: string) => {
         setAnsweringQuestion(target);
