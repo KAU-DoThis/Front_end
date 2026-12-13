@@ -19,14 +19,15 @@ export const getMonthlyReport = async (month: string | null): Promise<MonthlyRep
                 const response = JSON.parse(
                     JSON.stringify(getMonthlyReportMock(month)),
                 ) as MonthlyReportResponse;
-                resolve(toMonthlyReportPage(response, MOCK_CURRENT_MONTH));
+                resolve(toMonthlyReportPage(response, MOCK_CURRENT_MONTH, month));
             }, MOCK_DELAY_MS);
         });
     }
-    const response = await request<MonthlyReportResponse>({
+    // 가입 전 달이고 지출이 없으면 result가 null이다.
+    const response = await request<MonthlyReportResponse | null>({
         method: 'GET',
         url: '/reports/monthly',
         params: month ? { month } : undefined,
     });
-    return toMonthlyReportPage(response, todayInKorea().slice(0, 7));
+    return toMonthlyReportPage(response, todayInKorea().slice(0, 7), month);
 };
