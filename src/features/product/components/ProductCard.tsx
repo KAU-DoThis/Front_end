@@ -59,13 +59,13 @@ export function ProductCard({ product, interestLabel, isLast, onOpenDetail }: Pr
 
                     <Pressable
                         accessibilityRole="link"
-                        accessibilityLabel={`${product.institutionName} ${product.name} 금융사에서 자세히 보기`}
-                        accessibilityHint="금융사 페이지로 이동해요"
+                        accessibilityLabel={`${product.institutionName} ${product.name} 금융상품 한눈에서 자세히 보기`}
+                        accessibilityHint="금융감독원 금융상품 한눈에 페이지로 이동해요"
                         hitSlop={12}
                         onPress={onOpenDetail}
                         className="mt-5 flex-row items-center gap-1 self-start active:opacity-60"
                     >
-                        <AppText className="font-bold text-13">금융사에서 자세히 보기</AppText>
+                        <AppText className="font-bold text-13">금융상품 한눈에서 자세히 보기</AppText>
                         <Icon name="arrow-up-right" size={14} />
                     </Pressable>
                 </View>
