@@ -1,0 +1,116 @@
+{
+    "header": {
+        "title": "마이"
+    },
+    "profile": {
+        "fallbackName": "회원",
+        "loading": "프로필을 불러오는 중",
+        "error": "프로필을 불러오지 못했어요"
+    },
+    "section": {
+        "money": "돈 관리",
+        "notification": "알림",
+        "help": "도움"
+    },
+    "linkedAccounts": {
+        "title": "연결된 계좌·카드",
+        "summary": "{{count}}곳  {{time}}에 새로 가져옴",
+        "countOnly": "{{count}}곳",
+        "loading": "불러오는 중",
+        "error": "불러오지 못했어요",
+        "refresh": "새로 가져오기"
+    },
+    "syncedAt": {
+        "today": "오늘 {{time}}",
+        "yesterday": "어제 {{time}}"
+    },
+    "linkedAccountsSheet": {
+        "banks": "계좌",
+        "cards": "카드",
+        "empty": "연결된 계좌·카드가 없어요"
+    },
+    "resetBlocks": {
+        "title": "블록 구성 다시 하기",
+        "subtitle": "AI 제안부터 다시 받아요"
+    },
+    "agentRules": {
+        "title": "에이전트가 기억한 규칙",
+        "example": "예) 밤 9시 이후 배달은 야근 식대로 분류",
+        "count": "{{count}}개"
+    },
+    "agentRulesSheet": {
+        "description": "에이전트가 소비를 나눌 때 이 규칙을 따라요",
+        "empty": "아직 기억한 규칙이 없어요",
+        "delete": "규칙 지우기",
+        "deleteConfirm": {
+            "title": "이 규칙을 지울까요?",
+            "message": "지우면 이 거래를 다시 물어봐요.",
+            "confirm": "지우기"
+        },
+        "deleteError": "규칙을 지우지 못했어요"
+    },
+    "notificationSettings": "알림 설정",
+    "faq": "자주 묻는 질문",
+    "terms": "약관 및 개인정보 처리방침",
+    "appVersion": "앱 버전",
+    "account": {
+        "logout": "로그아웃",
+        "withdraw": "탈퇴하기"
+    },
+    "logoutConfirm": {
+        "title": "로그아웃할까요?",
+        "message": "다시 로그인하면 그대로 이어서 쓸 수 있어요.",
+        "confirm": "로그아웃"
+    },
+    "notificationSettingsScreen": {
+        "loading": "알림 설정을 불러오고 있어요",
+        "push": {
+            "title": "푸시 알림 받기",
+            "caption": "꺼도 알림함에는 그대로 쌓여요"
+        },
+        "question": {
+            "section": "에이전트 질문",
+            "frequency": "얼마나 자주 물어볼까요",
+            "options": {
+                "EVERY_SYNC": "가져올 때마다",
+                "UP_TO_3": "하루 3번까지",
+                "DAILY_DIGEST": "하루 1번 모아서"
+            },
+            "help": "새 거래는 하루 몇 번 정해진 시간에 가져와요. 모아서 받으면 저녁 9시에 한 번에 물어봐요. 같은 답이 반복되면 규칙으로 저장하고 다시 묻지 않아요."
+        },
+        "quietHours": {
+            "title": "받는 시간",
+            "caption": "이 시간 밖의 질문은 다음 날 아침에 모아서 보내요",
+            "start": "시작",
+            "end": "끝",
+            "sameError": "시작과 끝을 다르게 골라 주세요",
+            "earlier": "{{label}} 한 시간 앞으로",
+            "later": "{{label}} 한 시간 뒤로"
+        },
+        "blockAlertSection": "블록 경고",
+        "newsSection": "소식",
+        "alerts": {
+            "burnRateAlert": {
+                "title": "소진 속도가 빠를 때",
+                "caption": "사용형 블록이 평소보다 빨리 줄면"
+            },
+            "paymentShortAlert": {
+                "title": "납부일 전에 돈이 모자랄 때",
+                "caption": "고정지출형 블록 납부 3일 전"
+            },
+            "goalShortAlert": {
+                "title": "목표 확보 금액이 모자랄 때",
+                "caption": "목표형 블록, 매달 25일 확인"
+            },
+            "monthlyNewsAlert": {
+                "title": "절약 확정 · 월간 리포트",
+                "caption": "매달 1일"
+            },
+            "marketingAlert": {
+                "title": "혜택·소식",
+                "caption": "선택 동의 항목이에요"
+            }
+        }
+    },
+    "comingSoon": "준비 중이에요"
+}

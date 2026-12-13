@@ -1,0 +1,116 @@
+{
+    "header": {
+        "title": "Mi cuenta"
+    },
+    "profile": {
+        "fallbackName": "Miembro",
+        "loading": "Cargando perfil",
+        "error": "No se pudo cargar el perfil"
+    },
+    "section": {
+        "money": "Dinero",
+        "notification": "Notificaciones",
+        "help": "Ayuda"
+    },
+    "linkedAccounts": {
+        "title": "Cuentas y tarjetas vinculadas",
+        "summary": "{{count}} vinculadas  Actualizado {{time}}",
+        "countOnly": "{{count}} vinculadas",
+        "loading": "Cargando",
+        "error": "No se pudo cargar",
+        "refresh": "Actualizar"
+    },
+    "syncedAt": {
+        "today": "hoy {{time}}",
+        "yesterday": "ayer {{time}}"
+    },
+    "linkedAccountsSheet": {
+        "banks": "Cuentas",
+        "cards": "Tarjetas",
+        "empty": "No hay cuentas ni tarjetas vinculadas"
+    },
+    "resetBlocks": {
+        "title": "Rehacer bloques",
+        "subtitle": "Vuelve a empezar desde las sugerencias de IA"
+    },
+    "agentRules": {
+        "title": "Reglas que recuerda el agente",
+        "example": "p. ej. Domicilios después de las 21:00 cuentan como comida de horas extra",
+        "count": "{{count}}"
+    },
+    "agentRulesSheet": {
+        "description": "El agente sigue estas reglas al clasificar tus gastos",
+        "empty": "Aún no hay reglas guardadas",
+        "delete": "Eliminar regla",
+        "deleteConfirm": {
+            "title": "¿Eliminar esta regla?",
+            "message": "El agente volverá a preguntar por estas transacciones.",
+            "confirm": "Eliminar"
+        },
+        "deleteError": "No se pudo eliminar la regla"
+    },
+    "notificationSettings": "Ajustes de notificaciones",
+    "faq": "Preguntas frecuentes",
+    "terms": "Términos y política de privacidad",
+    "appVersion": "Versión de la app",
+    "account": {
+        "logout": "Cerrar sesión",
+        "withdraw": "Eliminar cuenta"
+    },
+    "logoutConfirm": {
+        "title": "¿Cerrar sesión?",
+        "message": "Vuelve a iniciar sesión cuando quieras y sigue donde lo dejaste.",
+        "confirm": "Cerrar sesión"
+    },
+    "notificationSettingsScreen": {
+        "loading": "Cargando ajustes de notificaciones",
+        "push": {
+            "title": "Notificaciones push",
+            "caption": "Aunque las desactives, seguirán llegando a tu bandeja"
+        },
+        "question": {
+            "section": "Preguntas del agente",
+            "frequency": "¿Con qué frecuencia preguntamos?",
+            "options": {
+                "EVERY_SYNC": "En cada carga",
+                "UP_TO_3": "Hasta 3 al día",
+                "DAILY_DIGEST": "1 vez al día"
+            },
+            "help": "Las nuevas transacciones se cargan varias veces al día a horas fijas. Si eliges 1 vez al día, preguntamos todo a las 21:00. Si repites la misma respuesta, la guardamos como regla y no volvemos a preguntar."
+        },
+        "quietHours": {
+            "title": "Horario",
+            "caption": "Las preguntas fuera de este horario se envían juntas a la mañana siguiente",
+            "start": "Inicio",
+            "end": "Fin",
+            "sameError": "Elige horas de inicio y fin distintas",
+            "earlier": "{{label}} una hora antes",
+            "later": "{{label}} una hora después"
+        },
+        "blockAlertSection": "Alertas de bloques",
+        "newsSection": "Novedades",
+        "alerts": {
+            "burnRateAlert": {
+                "title": "Gasto demasiado rápido",
+                "caption": "Cuando un bloque de gasto baja más rápido de lo normal"
+            },
+            "paymentShortAlert": {
+                "title": "Falta dinero antes de un pago",
+                "caption": "3 días antes del pago de un bloque de gasto fijo"
+            },
+            "goalShortAlert": {
+                "title": "Falta para una meta",
+                "caption": "Bloques de meta, revisado el día 25"
+            },
+            "monthlyNewsAlert": {
+                "title": "Ahorro y reporte mensual",
+                "caption": "El día 1 de cada mes"
+            },
+            "marketingAlert": {
+                "title": "Ofertas y novedades",
+                "caption": "Consentimiento opcional"
+            }
+        }
+    },
+    "comingSoon": "Próximamente"
+}

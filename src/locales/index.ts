@@ -1,39 +1,47 @@
 import deCommon from './de/common.json';
+import deMypage from './de/mypage.json';
 import deNotification from './de/notification.json';
 import deReport from './de/report.json';
 import deSuggestion from './de/suggestion.json';
 import deTransaction from './de/transaction.json';
 import enCommon from './en/common.json';
+import enMypage from './en/mypage.json';
 import enNotification from './en/notification.json';
 import enReport from './en/report.json';
 import enSuggestion from './en/suggestion.json';
 import enTransaction from './en/transaction.json';
 import esCommon from './es/common.json';
+import esMypage from './es/mypage.json';
 import esNotification from './es/notification.json';
 import esReport from './es/report.json';
 import esSuggestion from './es/suggestion.json';
 import esTransaction from './es/transaction.json';
 import frCommon from './fr/common.json';
+import frMypage from './fr/mypage.json';
 import frNotification from './fr/notification.json';
 import frReport from './fr/report.json';
 import frSuggestion from './fr/suggestion.json';
 import frTransaction from './fr/transaction.json';
 import jaCommon from './ja/common.json';
+import jaMypage from './ja/mypage.json';
 import jaNotification from './ja/notification.json';
 import jaReport from './ja/report.json';
 import jaSuggestion from './ja/suggestion.json';
 import jaTransaction from './ja/transaction.json';
 import koCommon from './ko/common.json';
+import koMypage from './ko/mypage.json';
 import koNotification from './ko/notification.json';
 import koReport from './ko/report.json';
 import koSuggestion from './ko/suggestion.json';
 import koTransaction from './ko/transaction.json';
 import viCommon from './vi/common.json';
+import viMypage from './vi/mypage.json';
 import viNotification from './vi/notification.json';
 import viReport from './vi/report.json';
 import viSuggestion from './vi/suggestion.json';
 import viTransaction from './vi/transaction.json';
 import zhCommon from './zh/common.json';
+import zhMypage from './zh/mypage.json';
 import zhNotification from './zh/notification.json';
 import zhReport from './zh/report.json';
 import zhSuggestion from './zh/suggestion.json';
@@ -65,6 +73,7 @@ export const LANGUAGE_NAMES: Record<Language, string> = {
 export const resources = {
     ko: {
         common: koCommon,
+        mypage: koMypage,
         notification: koNotification,
         report: koReport,
         suggestion: koSuggestion,
@@ -72,6 +81,7 @@ export const resources = {
     },
     en: {
         common: enCommon,
+        mypage: enMypage,
         notification: enNotification,
         report: enReport,
         suggestion: enSuggestion,
@@ -79,6 +89,7 @@ export const resources = {
     },
     ja: {
         common: jaCommon,
+        mypage: jaMypage,
         notification: jaNotification,
         report: jaReport,
         suggestion: jaSuggestion,
@@ -86,6 +97,7 @@ export const resources = {
     },
     zh: {
         common: zhCommon,
+        mypage: zhMypage,
         notification: zhNotification,
         report: zhReport,
         suggestion: zhSuggestion,
@@ -93,6 +105,7 @@ export const resources = {
     },
     es: {
         common: esCommon,
+        mypage: esMypage,
         notification: esNotification,
         report: esReport,
         suggestion: esSuggestion,
@@ -100,6 +113,7 @@ export const resources = {
     },
     fr: {
         common: frCommon,
+        mypage: frMypage,
         notification: frNotification,
         report: frReport,
         suggestion: frSuggestion,
@@ -107,6 +121,7 @@ export const resources = {
     },
     de: {
         common: deCommon,
+        mypage: deMypage,
         notification: deNotification,
         report: deReport,
         suggestion: deSuggestion,
@@ -114,6 +129,7 @@ export const resources = {
     },
     vi: {
         common: viCommon,
+        mypage: viMypage,
         notification: viNotification,
         report: viReport,
         suggestion: viSuggestion,
