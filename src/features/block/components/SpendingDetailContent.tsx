@@ -51,7 +51,10 @@ export function SpendingDetailContent({ detail, onFillFromOther }: SpendingDetai
             </View>
             {detail.burnRate && (
                 <View className="mt-3">
-                    <BurnRateCard burnRate={detail.burnRate} />
+                    <BurnRateCard
+                        burnRate={detail.burnRate}
+                        periodStartDate={detail.periodStartDate}
+                    />
                 </View>
             )}
             {detail.explanation && (
