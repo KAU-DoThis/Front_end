@@ -8,6 +8,7 @@ import { MonthNavigator } from '@/shared/components/ui/MonthNavigator';
 import { colors } from '@/styles/tokens';
 
 import { mergeTransactionDays } from '@/features/transaction/api/transactionMapper';
+import { usePendingQuestionsQuery } from '@/features/transaction/api/usePendingQuestionsQuery';
 import { useReviewTransactionMutation } from '@/features/transaction/api/useReviewTransactionMutation';
 import { useTransactionListQuery } from '@/features/transaction/api/useTransactionListQuery';
 import { AgentQuestionBanner } from '@/features/transaction/components/AgentQuestionBanner';
@@ -88,15 +89,16 @@ export function TransactionListContent({
         [],
     );
 
-    // 시트는 지금 물어볼 질문(agentQuestion) 하나만 열 수 있다. 알림의 질문이 그것일 때만 열고, 아니면 목록만 보여준다.
-    // TODO: 질문 하나를 id로 받는 API가 생기면 지난 질문도 열 수 있게 바꾼다. (백엔드 요청 예정)
+    // 질문 시트는 답하지 않은 질문 목록에서 찾아 연다. 알림의 질문이 이미 답했거나 7일이 지났으면 목록만 보여준다.
     // 연 시트는 닫을 때 주소 값을 비우고, 열 수 없는 질문이면 바로 비운다.
-    const agentQuestionId = query.data?.pages[0]?.agentQuestion?.questionId;
-    const isListReady = query.isSuccess && !query.isPlaceholderData;
+    const pendingQuestions = usePendingQuestionsQuery();
+    const [pickedQuestionId, setPickedQuestionId] = useState<number | null>(null);
+    const findPendingQuestion = (questionId: number | null) =>
+        pendingQuestions.data?.find((question) => question.questionId === questionId) ?? null;
     const isRequestedQuestion =
-        requestedQuestionId !== null && isListReady && agentQuestionId === requestedQuestionId;
+        requestedQuestionId !== null && findPendingQuestion(requestedQuestionId) !== null;
     const shouldSkipRequest =
-        requestedQuestionId !== null && isListReady && agentQuestionId !== requestedQuestionId;
+        requestedQuestionId !== null && pendingQuestions.isSuccess && !isRequestedQuestion;
     useEffect(() => {
         if (shouldSkipRequest) onQuestionHandled?.();
     }, [shouldSkipRequest, onQuestionHandled]);
@@ -142,36 +144,24 @@ export function TransactionListContent({
         ? `${summary.nextExpectedIncome.label} ${Number(summary.nextExpectedIncome.expectedDate.slice(8, 10))}일 예정`
         : null;
 
-    // 질문 시트는 지금 물어볼 질문(agentQuestion) 하나만 연다. 누른 거래의 질문이 그것일 때만 연다.
+    const openQuestion = (questionId: number) => {
+        setPickedQuestionId(questionId);
+        setOpenSheet('QUESTION');
+    };
+
+    // 누른 거래의 질문이 아직 답하지 않은 질문이면 시트를 연다.
     const handlePressTransaction = (transaction: TransactionItem) => {
         if (
-            agentQuestion &&
             transaction.review?.type === 'CATEGORY_QUESTION' &&
-            transaction.review.questionId === agentQuestion.questionId
+            findPendingQuestion(transaction.review.questionId)
         ) {
-            setOpenSheet('QUESTION');
+            openQuestion(transaction.review.questionId);
         }
     };
 
     const openDutchPay = (target: DutchPayTarget) => {
         setDutchPayTarget(target);
         setOpenSheet('DUTCH_PAY');
-    };
-
-    // 09-1 '나눠서 냄': 질문의 결제를 목록에서 찾아 더치페이 시트를 연다.
-    const handleSplitFromQuestion = (transactionId: number) => {
-        const payment = days
-            .flatMap((day) => day.transactions)
-            .find((item) => item.transactionId === transactionId);
-        if (payment) {
-            openDutchPay({ mode: 'CREATE', payment });
-            return;
-        }
-        // 필터나 첫 쪽 밖이라 목록에 없으면 아무 일 없이 닫히지 않게 알려준다.
-        Alert.alert(
-            '거래를 찾지 못했어요',
-            '필터를 풀거나 목록을 더 불러온 뒤 다시 시도해 주세요.',
-        );
     };
 
     const handleReview = (transactionId: number, action: 'KEEP' | 'DELETE') => {
@@ -218,8 +208,8 @@ export function TransactionListContent({
             {agentQuestion && (
                 <View className="mt-3">
                     <AgentQuestionBanner
-                        message={agentQuestion.bannerMessage}
-                        onPress={() => setOpenSheet('QUESTION')}
+                        question={agentQuestion}
+                        onPress={() => openQuestion(agentQuestion.questionId)}
                     />
                 </View>
             )}
@@ -290,13 +280,16 @@ export function TransactionListContent({
             />
 
             <ContextQuestionSheet
-                question={agentQuestion}
+                question={findPendingQuestion(
+                    isRequestedQuestion ? requestedQuestionId : pickedQuestionId,
+                )}
                 isOpen={openSheet === 'QUESTION' || isRequestedQuestion}
                 onClose={() => {
                     setOpenSheet(null);
                     if (requestedQuestionId !== null) onQuestionHandled?.();
                 }}
-                onSplit={handleSplitFromQuestion}
+                // 09-1에서 더치페이로 답하면 그 결제로 더치페이 시트를 연다.
+                onSplit={(payment) => openDutchPay({ mode: 'CREATE', payment })}
             />
             <DutchPaySheet
                 target={dutchPayTarget}

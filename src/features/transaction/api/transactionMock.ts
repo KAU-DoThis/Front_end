@@ -1,18 +1,18 @@
 import { BLOCK_HOME_MOCK } from '@/features/block/api/blockHomeMock';
 import { ApiError } from '@/shared/types/api';
 
-import type {
-    AnswerQuestionRequest,
-    ContextAnswerOption,
-    ContextQuestion,
-    CreateQuickInputRequest,
-    QuickInputPreview,
-    TransactionBlock,
-    TransactionDay,
-    TransactionFilterOptions,
-    TransactionItem,
-    TransactionListPage,
-    TransactionListParams,
+import {
+    DUTCH_PAY_TAG,
+    type ContextAnswerResult,
+    type ContextQuestion,
+    type CreateQuickInputRequest,
+    type QuickInputPreview,
+    type TransactionBlock,
+    type TransactionDay,
+    type TransactionFilterOptions,
+    type TransactionItem,
+    type TransactionListPage,
+    type TransactionListParams,
 } from '@/features/transaction/types/transaction';
 
 /**
@@ -125,6 +125,9 @@ const createTransactions = (): MockTransaction[] => [
         amount: 42_000,
         merchantOrPayee: '쿠팡',
         categoryName: '생활/생필품',
+        isCategoryGuess: true,
+        status: 'NEEDS_REVIEW',
+        review: { type: 'CATEGORY_QUESTION', questionId: 3 },
         linkedAccountId: 1,
     },
     {
@@ -280,82 +283,53 @@ const ALLOCATIONS: Record<string, TransactionDay['allocation']> = {
     '2026-10-01': { title: '10월 블록 배분', blockCount: 5 },
 };
 
-/** 받침이 있으면 '으로', 없으면 '로' (버튼 문구용) */
+/** 받침이 있으면 '으로', 없거나 ㄹ이면 '로' (서버 답변 결과 문장과 같다) */
 const withRo = (word: string) => {
     const code = word.charCodeAt(word.length - 1) - 0xac00;
-    return code >= 0 && code < 11_172 && code % 28 !== 0 ? `${word}으로` : `${word}로`;
+    const final = code % 28;
+    return code >= 0 && code < 11_172 && final !== 0 && final !== 8 ? `${word}으로` : `${word}로`;
 };
 
-/** 고르면 분류를 바꾸고 생활비 블록에 그대로 두는 선택지 */
-const option = (
-    code: string,
-    label: string,
-    categoryName: string,
-    extra: Partial<ContextAnswerOption> = {},
-): ContextAnswerOption => ({
-    code,
-    label,
-    isWide: false,
-    buttonTitle: `${withRo(label)} 답하기`,
-    result: {
-        message: [
-            { text: categoryName, isBold: true },
-            {
-                text: `${withRo(categoryName).slice(categoryName.length)} 바꾸고\n생활비 블록에 그대로 둬요`,
-                isBold: false,
-            },
+/**
+ * 답하지 않은 맥락 질문 (서버처럼 최근 거래 순). 1번은 알림함 질문 알림(refId 1)과 이어진다.
+ * 문장(text · meta)은 서버가 만드는 모양 그대로 적어 둔다. (MOCK_TODAY 10월 14일 기준)
+ */
+const createPendingQuestions = (): ContextQuestion[] => [
+    {
+        questionId: 1,
+        transactionId: 103,
+        type: 'UNKNOWN_ITEM',
+        status: 'SENT',
+        text: '어제 결제한 네이버페이 38,000원, 무엇을 샀어요?',
+        meta: '10월 13일 화 19:22 · KB국민 ••34',
+        options: [
+            { tag: 'LIVING', label: '생활/생필품' },
+            { tag: 'FOOD', label: '식비' },
+            { tag: 'SHOPPING', label: '쇼핑' },
+            { tag: DUTCH_PAY_TAG, label: '나눠서 냄 (더치페이)' },
         ],
-        block: { ...LIVING, fillRate: 61 },
+        allowFreeText: false,
+        freeTextNotice: '적은 내용은 분류에만 쓰고 저장하지 않아요',
     },
-    ruleSuggestion: null,
-    ...extra,
-});
+    {
+        questionId: 3,
+        transactionId: 106,
+        type: 'LOW_CONFIDENCE',
+        status: 'PENDING',
+        text: '10월 12일에 결제한 쿠팡 42,000원, 어떤 지출이었어요?',
+        meta: '10월 12일 월 21:08 · KB국민 ••34',
+        options: [
+            { tag: 'LIVING', label: '생활/생필품' },
+            { tag: 'SHOPPING', label: '쇼핑' },
+            { tag: 'FOOD', label: '식비' },
+        ],
+        allowFreeText: false,
+        freeTextNotice: '적은 내용은 분류에만 쓰고 저장하지 않아요',
+    },
+];
 
-const QUESTION: ContextQuestion = {
-    questionId: 1,
-    transactionId: 103,
-    bannerMessage: [
-        { text: '네이버페이 38,000원', isBold: true },
-        { text: ', 무엇을 샀는지 알려줄래요?', isBold: false },
-    ],
-    sheetMessage: [
-        { text: '어제 결제한 ', isBold: false },
-        { text: '네이버페이 38,000원', isBold: true },
-        { text: ', 무엇을 샀어요?', isBold: false },
-    ],
-    occurredAt: '2026-10-13T19:22:00',
-    accountLabel: 'KB국민 ••1234',
-    options: [
-        option('DAILY_NECESSITIES', '생필품', '생활/생필품', {
-            ruleSuggestion: [
-                { text: '지난번에도 이 시간대 네이버페이를 생필품으로 답했어요.\n', isBold: false },
-                { text: '다음부터 묻지 않고 자동으로 적용할까요?', isBold: true },
-            ],
-        }),
-        option('FOOD', '식비', '식비'),
-        option('CLOTHING', '의류', '의류'),
-        option('ETC', '기타', '기타'),
-        option('SPLIT', '나눠서 냄 (더치페이)', '나눠서 냄', {
-            isWide: true,
-            buttonTitle: '나눠서 냈다고 답하기',
-            result: {
-                message: [
-                    { text: '내 몫만', isBold: true },
-                    { text: ' 쓴 돈으로 치고\n나머지는 들어올 돈으로 기다려요', isBold: false },
-                ],
-                block: { ...LIVING, fillRate: 61 },
-            },
-        }),
-    ],
-};
-
-const CATEGORY_BY_CODE: Record<string, string> = {
-    DAILY_NECESSITIES: '생활/생필품',
-    FOOD: '식비',
-    CLOTHING: '의류',
-    ETC: '기타',
-    SPLIT: '나눠서 냄',
-};
+/** 같은 답을 전에도 한 질문 (서버는 같은 가맹점 · 시간대 답이 두 번째일 때 규칙 저장을 권한다) */
+const RULE_SUGGESTED = { questionId: 1, tag: 'LIVING' };
 
 /** 목업 더치페이. 고친 내 몫이 없으면(null) 결제 합 - 받은 돈으로 계산한다. */
 interface MockDutchPay {
@@ -418,7 +392,9 @@ const toItem = (mock: MockTransaction): TransactionItem => {
         dutchPayMyShare: myShareOfPayment(mock),
     };
 };
-let pendingQuestion: ContextQuestion | null = QUESTION;
+let pendingQuestions = createPendingQuestions();
+/** 답한 질문의 답 (규칙 저장에서 더치페이 답을 막는다) */
+const answeredTags = new Map<number, string>();
 
 const findTransaction = (transactionId: number) => {
     const target = transactions.find((item) => item.transactionId === transactionId);
@@ -504,28 +480,79 @@ export function getTransactionListMock(
             needsReview: scoped.filter(({ status }) => status === 'NEEDS_REVIEW').length,
             pending: scoped.filter(({ status }) => status === 'PENDING').length,
         },
-        agentQuestion: isCurrentMonth ? pendingQuestion : null,
+        agentQuestion:
+            isCurrentMonth && pendingQuestions[0]
+                ? {
+                      questionId: pendingQuestions[0].questionId,
+                      text: pendingQuestions[0].text,
+                      subText: '답해주면 소비 분석이 정확해져요',
+                  }
+                : null,
         filterOptions: FILTER_OPTIONS,
         days: allDays.slice(start, end),
         hasNext: end < allDays.length,
     };
 }
 
-export function answerQuestionMock({ questionId, optionCode, freeText }: AnswerQuestionRequest) {
-    if (!pendingQuestion || pendingQuestion.questionId !== questionId) {
-        throw new ApiError('QUESTION_404', '이미 답한 질문이에요.', 404);
+/** 답하지 않은 질문 목록 (GET /context-questions?status=PENDING) */
+export function getPendingQuestionsMock() {
+    return { questions: pendingQuestions };
+}
+
+/** 질문에 답한다. 더치페이 답은 분류를 바꾸지 않고, 나머지는 고른 분류로 확정한다. (서버와 같다) */
+export function answerQuestionMock(questionId: number, tag: string): ContextAnswerResult {
+    const question = pendingQuestions.find((each) => each.questionId === questionId);
+    if (!question) {
+        throw new ApiError('CONTEXT_QUESTION_CLOSED', '이미 답했거나 닫힌 질문입니다.', 409);
     }
-    const target = findTransaction(pendingQuestion.transactionId);
-    // 직접 적은 내용은 서버가 분류한다. 목업은 기타로 둔다.
-    target.categoryName = optionCode
-        ? (CATEGORY_BY_CODE[optionCode] ?? '기타')
-        : freeText
-          ? '기타'
-          : null;
-    target.isCategoryGuess = false;
-    target.status = 'CONFIRMED';
+    const option = question.options.find((each) => each.tag === tag);
+    if (!option) {
+        throw new ApiError('CONTEXT_QUESTION_INVALID_OPTION', '선택지에 없는 답입니다.', 400);
+    }
+    const target = findTransaction(question.transactionId);
+    const isDutchPay = tag === DUTCH_PAY_TAG;
+    if (!isDutchPay) {
+        target.categoryName = option.label;
+        target.isCategoryGuess = false;
+        target.status = 'CONFIRMED';
+    }
     target.review = null;
-    pendingQuestion = null;
+    pendingQuestions = pendingQuestions.filter((each) => each !== question);
+    answeredTags.set(questionId, tag);
+
+    const isRuleSuggested = RULE_SUGGESTED.questionId === questionId && RULE_SUGGESTED.tag === tag;
+    return {
+        questionId,
+        tag,
+        resultText: isDutchPay
+            ? '받은 돈과 함께 더치페이로 묶으면 내 몫만 쓴 돈으로 셀게요'
+            : `${withRo(option.label)} 바꾸고 생활비 블록에 그대로 둬요`,
+        transaction: toItem(target),
+        suggestRule: isRuleSuggested
+            ? {
+                  message: `지난번에도 이 시간대 ${target.merchantOrPayee}를 ${withRo(option.label)} 답했어요. 다음부터 묻지 않고 자동으로 적용할까요?`,
+              }
+            : null,
+    };
+}
+
+/** 규칙 저장 (POST /context-rules). 더치페이 답은 매번 달라 규칙으로 만들 수 없다. */
+export function createContextRuleMock(questionId: number) {
+    const tag = answeredTags.get(questionId);
+    if (tag === undefined) {
+        throw new ApiError(
+            'CONTEXT_RULE_NOT_ANSWERED',
+            '답한 질문으로만 규칙을 만들 수 있습니다.',
+            409,
+        );
+    }
+    if (tag === DUTCH_PAY_TAG) {
+        throw new ApiError(
+            'CONTEXT_RULE_DUTCH_PAY',
+            '더치페이 답은 매번 달라서 규칙으로 만들 수 없습니다.',
+            400,
+        );
+    }
     return null;
 }
 

@@ -5,16 +5,15 @@ import { Icon } from '@/shared/components/ui/Icon';
 import { Mascot } from '@/shared/components/ui/Mascot';
 import { colors } from '@/styles/tokens';
 
-import { RichTextView } from '@/features/transaction/components/RichTextView';
-import type { RichText } from '@/features/transaction/types/transaction';
+import type { AgentQuestionPreview } from '@/features/transaction/types/transaction';
 
 interface AgentQuestionBannerProps {
-    message: RichText;
+    question: AgentQuestionPreview;
     onPress: () => void;
 }
 
 /** 에이전트가 거래 맥락을 묻는 말풍선 배너 (시안 09). 누르면 답변 시트(09-1)가 열린다. */
-export function AgentQuestionBanner({ message, onPress }: AgentQuestionBannerProps) {
+export function AgentQuestionBanner({ question, onPress }: AgentQuestionBannerProps) {
     return (
         <Pressable
             accessibilityRole="button"
@@ -24,10 +23,13 @@ export function AgentQuestionBanner({ message, onPress }: AgentQuestionBannerPro
         >
             <Mascot className="h-8 w-8" />
             <View className="flex-1">
-                <RichTextView parts={message} className="text-13 leading-[19px]" />
-                <AppText className="text-13 leading-[19px] text-ink-sub">
-                    답해주면 소비 분석이 정확해져요
-                </AppText>
+                {/* 문장은 서버가 만든 그대로 보여준다. */}
+                <AppText className="text-13 leading-[19px]">{question.text}</AppText>
+                {question.subText && (
+                    <AppText className="text-13 leading-[19px] text-ink-sub">
+                        {question.subText}
+                    </AppText>
+                )}
             </View>
             <Icon name="chevron-right" size={16} color={colors.primary[700]} strokeWidth={1.33} />
         </Pressable>
