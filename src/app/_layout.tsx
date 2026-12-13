@@ -71,6 +71,9 @@ export default function RootLayout() {
                                 {/* 금융상품 비교: 목표 달성 시트의 '이 금액에 맞는 예·적금 보기'에서 연다. */}
                                 <Stack.Screen name="product-compare/[blockId]" />
                                 <Stack.Screen name="allocation/[waitingFundId]" />
+                                {/* 알림함: 홈 종 아이콘에서 연다. 13-1 이상 징후 상세는 소진 속도 알림에서 연다. */}
+                                <Stack.Screen name="notifications/index" />
+                                <Stack.Screen name="notifications/[notificationId]" />
                             </Stack.Protected>
                             {/* 가입 직후: 온보딩을 마치기 전까지는 홈 대신 온보딩만 연다. */}
                             <Stack.Protected guard={isLoggedIn && needsOnboarding}>
