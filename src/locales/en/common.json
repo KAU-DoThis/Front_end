@@ -8,5 +8,13 @@
     },
     "error": {
         "tryAgainLater": "Please try again in a moment"
+    },
+    "push": {
+        "prompt": {
+            "title": "We'll let you know when Chobul has a question about a payment",
+            "later": "Later",
+            "allow": "Turn on"
+        },
+        "channel": "General"
     }
 }
