@@ -44,3 +44,6 @@ yarn-error.*
 
 # IDE
 .idea/
+
+# Firebase 설정 (빌드 때는 EAS 파일 환경변수 GOOGLE_SERVICES_JSON으로 넣음)
+google-services.json

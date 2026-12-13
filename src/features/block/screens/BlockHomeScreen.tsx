@@ -23,6 +23,7 @@ import { PendingMoneySection } from '@/features/block/components/PendingMoneySec
 import { TransferSheet } from '@/features/block/components/TransferSheet';
 import type { HomeBlock } from '@/features/block/types/block';
 import type { AgentMessage, BlockHome, PendingMoney } from '@/features/block/types/blockHome';
+import { usePushPermissionPrompt } from '@/features/notification/hooks/usePushPermissionPrompt';
 import {
     useCoachActivityStore,
     type CoachMove,
@@ -33,6 +34,8 @@ import { QuickInputSheet } from '@/features/transaction/components/QuickInputShe
 /** 01 홈 · 블록 탭 */
 export function BlockHomeScreen() {
     const { data: home, isPending, isError, refetch } = useBlockHomeQuery();
+    // 온보딩을 마치고 처음 홈에 들어오면 알림 권한을 한 번 묻는다.
+    usePushPermissionPrompt();
     const [isQuickInputOpen, setIsQuickInputOpen] = useState(false);
 
     return (

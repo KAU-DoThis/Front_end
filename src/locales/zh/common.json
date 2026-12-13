@@ -8,5 +8,13 @@
     },
     "error": {
         "tryAgainLater": "请稍后再试"
+    },
+    "push": {
+        "prompt": {
+            "title": "小火苗想问你不清楚的付款时，会通知你",
+            "later": "稍后",
+            "allow": "接收通知"
+        },
+        "channel": "基本通知"
     }
 }
