@@ -1,5 +1,6 @@
-import type { BlockColor } from '@/shared/components/ui/BlockBeaker';
 import type { Status } from '@/shared/components/ui/StatusTag';
+
+import type { BlockColorCode } from '@/features/block/types/homeResponse';
 
 /** 알림 분류 (백엔드 NotificationCategory). ALL은 탭 선택용이라 알림 자체의 분류로는 오지 않는다. */
 export type NotificationCategory = 'WARNING' | 'QUESTION' | 'NEWS';
@@ -49,10 +50,11 @@ export interface NotificationItem {
 
 export interface NotificationBlock {
     blockId: number;
-    color: BlockColor;
+    /** 서버 블록 색 코드 (대문자). 그릴 때 소문자로 바꾼다. */
+    color: BlockColorCode;
     status: Status;
-    /** 물 높이 0~100 */
-    fillRate: number;
+    /** 물 높이 0~100. capacity가 없는 블록은 null */
+    fillRate: number | null;
 }
 
 /** refId가 blockId인 블록 알림 (BURN_RATE는 13-1 이상 징후 상세로 간다) */
