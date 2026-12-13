@@ -68,6 +68,8 @@ export function ContextQuestionSheet({
         <BottomSheet
             isOpen={isOpen}
             onClose={handleClose}
+            // 답하는 중에 닫으면 reset으로 응답 처리(더치페이 시트 열기)가 빠지므로 끝날 때까지 막는다.
+            isDismissible={!flow.isAnswering}
             title={t('contextQuestion.sheetTitle')}
             scrollable
         >
