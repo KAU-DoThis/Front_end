@@ -1,4 +1,5 @@
 import { BLOCK_HOME_MOCK } from '@/features/block/api/blockHomeMock';
+import type { BlockColorCode } from '@/features/block/types/homeResponse';
 import {
     BLOCK_NOTIFICATION_TYPES,
     type BurnRateDetailResponse,
@@ -144,7 +145,8 @@ function blockOf({ type, refId }: NotificationItem): NotificationBlock | null {
         : undefined;
     if (!block) return null;
     const { blockId, color, status, fillRate } = block;
-    return { blockId, color, status, fillRate };
+    // 서버처럼 대문자 색 코드로 준다.
+    return { blockId, color: color.toUpperCase() as BlockColorCode, status, fillRate };
 }
 
 /** 서버처럼 분류로 거르고, 한 쪽만 잘라 묶음으로 나눈다. */

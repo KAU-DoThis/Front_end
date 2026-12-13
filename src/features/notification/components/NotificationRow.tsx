@@ -4,6 +4,7 @@ import { Pressable, View } from 'react-native';
 import { cn } from '@/lib/cn';
 import { todayInKorea } from '@/lib/date';
 import { AppText } from '@/shared/components/ui/AppText';
+import type { BlockColor } from '@/shared/components/ui/BlockBeaker';
 import { Icon } from '@/shared/components/ui/Icon';
 import { Mascot } from '@/shared/components/ui/Mascot';
 import { MiniBeaker } from '@/shared/components/ui/MiniBeaker';
@@ -37,7 +38,14 @@ function chipOf(item: NotificationItem, isExpired: boolean): ChipKind | null {
 function BlockAlertBeaker({ item }: { item: NotificationItem }) {
     if (item.block) {
         const { color, status, fillRate } = item.block;
-        return <MiniBeaker size="list" color={color} status={status} fillRate={fillRate} />;
+        return (
+            <MiniBeaker
+                size="list"
+                color={color.toLowerCase() as BlockColor}
+                status={status}
+                fillRate={fillRate ?? 60}
+            />
+        );
     }
     const status = item.urgent ? 'DANGER' : item.category === 'WARNING' ? 'CAUTION' : 'SAFE';
     return <MiniBeaker size="list" color="i" status={status} fillRate={60} />;
