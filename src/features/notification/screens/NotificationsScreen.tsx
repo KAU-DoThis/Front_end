@@ -22,11 +22,12 @@ import type {
     NotificationListResponse,
     NotificationTab,
 } from '@/features/notification/types/notification';
+import { BLOCK_NOTIFICATION_TYPES } from '@/features/notification/types/notification';
 
 const TABS: NotificationTab[] = ['ALL', 'WARNING', 'QUESTION', 'NEWS'];
 
 const isExpiredQuestion = (item: NotificationItem) =>
-    item.type === 'CONTEXT_QUESTION' && isAnswerExpired(item.createdAt);
+    item.type === 'CONTEXT_QUESTION' && isAnswerExpired(item.createdAt, item.expiresAt);
 
 /** 알림을 눌렀을 때 열 화면 (시안 13 규칙 '눌렀을 때') */
 function openNotification({ type, refId, notificationId }: NotificationItem) {
@@ -57,9 +58,11 @@ function openNotification({ type, refId, notificationId }: NotificationItem) {
             router.dismissTo('/report');
             return;
         default:
-            // TODO: 납부 부족 · 월말 부족 · 과배분 · 목표 알림은 그 블록 상세로 보낸다.
-            // 서버 refId에 blockId가 없어 지금은 읽음 처리만 한다. (백엔드에 blockId 요청 예정)
-            // 하루 안내(DAILY_GUIDE)는 시안에 열 곳이 없다.
+            // 납부 부족 · 월말 부족 · 목표 알림은 refId(blockId)의 블록 상세로 간다.
+            // 과배분(OVER_ALLOCATED)·하루 안내(DAILY_GUIDE)는 시안에 열 곳이 없어 읽음 처리만 한다.
+            if (BLOCK_NOTIFICATION_TYPES.includes(type) && refId !== null) {
+                router.push({ pathname: '/block/[blockId]', params: { blockId: refId } });
+            }
             return;
     }
 }
