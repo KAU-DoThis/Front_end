@@ -2,7 +2,7 @@ import type { HomeBlock } from '@/features/block/types/block';
 import type {
     FinancialProduct,
     ProductComparison,
-    ProductComparisonParams,
+    ProductSort,
 } from '@/features/product/types/product';
 import type {
     ProductComparisonResponse,
@@ -45,7 +45,7 @@ function toFinancialProduct(item: ProductItemResponse): FinancialProduct {
 }
 
 /** 서버는 기본 금리순으로만 준다. 정렬 시트 값은 앱에서 다시 줄 세운다. (같으면 서버 순서 유지) */
-function sortProducts(products: FinancialProduct[], sort: ProductComparisonParams['sort']) {
+export function sortProducts(products: FinancialProduct[], sort: ProductSort) {
     return [...products].sort((a, b) =>
         sort === 'RATE' ? b.maxRate - a.maxRate : b.expectedInterest - a.expectedInterest,
     );
@@ -59,7 +59,6 @@ function sortProducts(products: FinancialProduct[], sort: ProductComparisonParam
 export function toProductComparison(
     block: HomeBlock,
     response: ProductComparisonResponse | null,
-    params: ProductComparisonParams,
 ): ProductComparison {
     const summary = toBlockSummary(block);
     if (!response) {
@@ -83,7 +82,7 @@ export function toProductComparison(
         monthlyAmount: response.monthlyAmount > 0 ? response.monthlyAmount : null,
         listTitle: '적금',
         interestLabel: '이 블록 기준 만기 이자',
-        products: sortProducts(response.products.map(toFinancialProduct), params.sort),
+        products: response.products.map(toFinancialProduct),
         rateBaseDate: response.source.baseDate,
         sourceUrl: response.source.url,
         notice: response.notice,

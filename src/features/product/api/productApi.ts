@@ -4,7 +4,7 @@ import { queryClient } from '@/lib/queryClient';
 
 import { getBlockDetail } from '@/features/block/api/blockApi';
 import { blockKeys } from '@/features/block/api/blockKeys';
-import type { ProductComparison, ProductComparisonParams } from '@/features/product/types/product';
+import type { ProductComparison, ProductType } from '@/features/product/types/product';
 import type { ProductComparisonResponse } from '@/features/product/types/productResponse';
 
 import { toProductComparison } from './productMapper';
@@ -31,10 +31,10 @@ function mockResponse<T>(create: () => T): Promise<T> {
  */
 export const getProductComparison = async (
     blockId: number,
-    params: ProductComparisonParams,
+    type: ProductType,
 ): Promise<ProductComparison> => {
     if (USE_MOCK) {
-        return mockResponse(() => getProductComparisonMock(blockId, params));
+        return mockResponse(() => getProductComparisonMock(blockId, type));
     }
     const [detail, response] = await Promise.all([
         // 무효화된(갱신 중인) 상세는 다시 받는다. 신선한 캐시는 그대로 쓴다. (기본 staleTime)
@@ -42,7 +42,7 @@ export const getProductComparison = async (
             queryKey: blockKeys.detail(blockId),
             queryFn: () => getBlockDetail(blockId),
         }),
-        params.type === 'SAVING'
+        type === 'SAVING'
             ? request<ProductComparisonResponse>({
                   method: 'GET',
                   url: `/blocks/${blockId}/products`,
@@ -53,5 +53,5 @@ export const getProductComparison = async (
     if (!detail) {
         throw new Error(`블록 ${blockId}을 찾지 못했어요.`);
     }
-    return toProductComparison(detail.block, response, params);
+    return toProductComparison(detail.block, response);
 };

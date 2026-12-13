@@ -2,7 +2,7 @@ import { findBlock } from '@/features/block/api/blockMockUtils';
 import type {
     FinancialProduct,
     ProductComparison,
-    ProductComparisonParams,
+    ProductType,
 } from '@/features/product/types/product';
 import { formatAmount } from '@/lib/format';
 import { FINLIFE_URL } from './productMapper';
@@ -128,10 +128,7 @@ function summaryOf(blockId: number) {
     return { block, remaining, periodLabel, monthlyAmount };
 }
 
-export function getProductComparisonMock(
-    blockId: number,
-    { type, sort }: ProductComparisonParams,
-): ProductComparison {
+export function getProductComparisonMock(blockId: number, type: ProductType): ProductComparison {
     const { block, remaining, periodLabel, monthlyAmount } = summaryOf(blockId);
     const isSaving = type === 'SAVING';
 
@@ -145,9 +142,6 @@ export function getProductComparisonMock(
                       depositInterest(block.balance, product.maxRate, SAVING_MONTHS)
                 : depositInterest(block.balance, product.maxRate, 1),
         }),
-    );
-    products.sort((a, b) =>
-        sort === 'RATE' ? b.maxRate - a.maxRate : b.expectedInterest - a.expectedInterest,
     );
 
     return {
