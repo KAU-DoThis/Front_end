@@ -69,6 +69,20 @@ const actual = cumulative([20_000, 20_000]);
     );
 }
 
+{
+    // 평균을 하루씩 더하면 3999.99…가 되어 28일 바닥을 놓치던 경우 (1,000원 / 7일 → 28일에 4,000원)
+    const result = projectBurn({
+        actual: [
+            { day: 0, amount: 0 },
+            { day: 7, amount: 1_000 },
+        ],
+        previous: null,
+        totalDays: 28,
+        budget: 4_000,
+    });
+    assert.equal(result.depletionDay, 28);
+}
+
 assert.equal(toPeriodDate('2026-10-25', 1), '2026-10-25');
 assert.equal(toPeriodDate('2026-10-25', 8), '2026-11-01');
 assert.equal(toPeriodDay('2026-10-25', '2026-11-01'), 8);

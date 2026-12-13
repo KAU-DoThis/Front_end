@@ -61,19 +61,27 @@ export function projectBurn({
         previous && previousLastDay > 0
             ? cumulativeAt(previous, previousLastDay) / previousLastDay
             : 0;
-    const currentAverage = today.day > 0 ? today.amount / today.day : 0;
+    const hasPrevious = !!previous && previousLastDay > 0;
 
     // 지난달이 이번 달보다 짧으면(30일 < 31일) 넘치는 날은 지난달 하루 평균으로 채운다.
     const dailyAt = (day: number) =>
-        previous && previousLastDay > 0
-            ? day <= previousLastDay
-                ? cumulativeAt(previous, day) - cumulativeAt(previous, day - 1)
-                : previousAverage
-            : currentAverage;
+        day <= previousLastDay
+            ? cumulativeAt(previous ?? [], day) - cumulativeAt(previous ?? [], day - 1)
+            : previousAverage;
+
+    // 평균을 하루씩 더하면 소수 오차가 쌓여 예산에 딱 닿는 날을 놓친다. 오늘 이후 합을 한 번에 구해 원 단위로 반올림한다.
+    const addedUntil = (day: number) => {
+        if (!hasPrevious) return today.day > 0 ? (today.amount * (day - today.day)) / today.day : 0;
+        const within =
+            cumulativeAt(previous, Math.min(day, previousLastDay)) -
+            cumulativeAt(previous, Math.min(today.day, previousLastDay));
+        const overflowDays = Math.max(0, day - Math.max(previousLastDay, today.day));
+        return within + (overflowDays * cumulativeAt(previous, previousLastDay)) / previousLastDay;
+    };
 
     const projected: DayAmount[] = [today];
     for (let day = today.day + 1; day <= totalDays; day += 1) {
-        projected.push({ day, amount: projected[projected.length - 1].amount + dailyAt(day) });
+        projected.push({ day, amount: Math.round(today.amount + addedUntil(day)) });
     }
 
     const depletionDay =
@@ -83,7 +91,7 @@ export function projectBurn({
             : null;
 
     const bigSpendDays =
-        previous && previousAverage > 0
+        hasPrevious && previousAverage > 0
             ? projected
                   .slice(1)
                   .filter((point) => point.day <= previousLastDay)
