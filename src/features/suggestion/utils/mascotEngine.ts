@@ -29,7 +29,7 @@ export const BASE_ACTION: MascotAction = 'idle_breath';
 /** 방금 재생한 액션의 가중치에 곱한다. (같은 동작이 연달아 나오지 않게) */
 const RECENT_PENALTY = 0.3;
 
-/** 서버 기분 코드 → 기분 5단계. ANGRY는 서버가 아직 주지 않는다. */
+/** 서버 기분 코드 → 기분 5단계 (1:1). ANGRY는 서버가 아직 주지 않는다 (agentRoom.ts TODO). */
 const MOOD_BY_CODE: Record<AgentMoodCode, MascotMood> = {
     HAPPY: 'happy',
     NEUTRAL: 'neutral',
