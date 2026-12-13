@@ -154,6 +154,9 @@ export function getNotificationsMock(tab: NotificationTab, page: number): Notifi
     };
 }
 
+/** 안 읽은 알림 수 (홈 목업의 unreadNotificationCount = 알림함 counts 합) */
+export const countUnreadNotificationsMock = () => MOCK_ITEMS.filter((each) => !each.read).length;
+
 export function markNotificationReadMock(notificationId: number) {
     const target = MOCK_ITEMS.find((each) => each.notificationId === notificationId);
     if (target) target.read = true;
