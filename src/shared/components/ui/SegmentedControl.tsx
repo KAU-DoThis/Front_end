@@ -15,8 +15,11 @@ interface SegmentedControlProps<T extends string> {
     options: SegmentedOption<T>[];
     value: T;
     onChange: (value: T) => void;
-    /** lg: 탭 전환 (48 · 15, 시안 00-4) / md: 값 고르기 (44 · 13, 시안 04 블록 유형) */
-    size?: 'lg' | 'md';
+    /**
+     * lg: 탭 전환 (48 · 15, 시안 00-4) / md: 값 고르기 (44 · 13, 시안 04 블록 유형)
+     * sm: 긴 선택지 셋 고르기 (48 · 13, 시안 14 알림 설정 질문 빈도)
+     */
+    size?: 'lg' | 'md' | 'sm';
     disabled?: boolean;
     className?: string;
 }
@@ -35,6 +38,13 @@ const SIZE_STYLE = {
         text: 'text-13',
         selectedText: 'text-primary-700',
         defaultText: 'text-ink',
+    },
+    sm: {
+        container: 'h-12 rounded-12 bg-surface-neutral',
+        item: 'rounded-8',
+        text: 'text-13',
+        selectedText: 'font-bold text-ink',
+        defaultText: 'text-ink-sub',
     },
 } as const;
 

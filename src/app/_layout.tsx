@@ -73,6 +73,9 @@ export default function RootLayout() {
                                 {/* 금융상품 비교: 목표 달성 시트의 '이 금액에 맞는 예·적금 보기'에서 연다. */}
                                 <Stack.Screen name="product-compare/[blockId]" />
                                 <Stack.Screen name="allocation/[waitingFundId]" />
+                                {/* 마이 · 설정: 홈 상단의 마이 아이콘에서 연다. */}
+                                <Stack.Screen name="mypage" />
+                                <Stack.Screen name="notification-settings" />
                                 {/* 알림함: 홈 종 아이콘에서 연다. 13-1 이상 징후 상세는 소진 속도 알림에서 연다. */}
                                 <Stack.Screen name="notifications/index" />
                                 <Stack.Screen name="notifications/[notificationId]" />
