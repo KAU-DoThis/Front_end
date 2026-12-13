@@ -161,6 +161,20 @@ export function NotificationsScreen() {
                         query.fetchNextPage();
                     }
                 }}
+                // 읽음 처리 뒤 목록을 다시 받다 실패하면 받은 목록은 두고 위에서 다시 받게 한다.
+                ListHeaderComponent={
+                    query.isRefetchError ? (
+                        <Pressable
+                            accessibilityRole="button"
+                            onPress={() => query.refetch()}
+                            className="mt-4 items-center py-2 active:opacity-60"
+                        >
+                            <AppText className="text-12 text-ink-sub">
+                                {`${t('state.error')} · ${tCommon('action.retry')}`}
+                            </AppText>
+                        </Pressable>
+                    ) : null
+                }
                 ListFooterComponent={
                     query.isFetchNextPageError ? (
                         <Pressable
