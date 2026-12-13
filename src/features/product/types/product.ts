@@ -47,8 +47,8 @@ export interface ProductComparison {
     /** 예: 이 블록 기준 만기 이자 · 이 블록 기준 한 달 이자 */
     interestLabel: string;
     products: FinancialProduct[];
-    /** 금리 기준일 (yyyy-MM-dd) */
-    rateBaseDate: string;
+    /** 금리 기준일 (yyyy-MM-dd). 서버를 부르지 않은 파킹통장 탭은 null */
+    rateBaseDate: string | null;
     /** 자세히 보기 주소. 상품별 링크는 쓰지 않고(법적 문제) 금감원 금융상품 한눈에 비교 페이지 하나로 통일한다. */
     sourceUrl: string;
     /** 서버 안내 문구 (정보 제공·세후 이자 기준). null이면 화면 기본 문구 */

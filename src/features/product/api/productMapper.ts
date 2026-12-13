@@ -70,7 +70,8 @@ export function toProductComparison(
             listTitle: '파킹통장',
             interestLabel: '이 블록 기준 한 달 이자',
             products: [],
-            rateBaseDate: new Date().toISOString().slice(0, 10),
+            // 서버를 부르지 않아 공시 기준일이 없다.
+            rateBaseDate: null,
             sourceUrl: FINLIFE_URL,
             notice: null,
             unavailableReason: null,
