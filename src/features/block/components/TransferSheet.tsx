@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Alert, Pressable, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
 import { cn } from '@/lib/cn';
 import { formatAmount, formatWon } from '@/lib/format';
@@ -18,6 +18,7 @@ import { useSimulateTransferQuery } from '@/features/block/api/useSimulateTransf
 import { useTransferBlockMutation } from '@/features/block/api/useTransferBlockMutation';
 import type { HomeBlock } from '@/features/block/types/block';
 import { TRANSFER_ERROR_CODE, type TransferResponse } from '@/features/block/types/blockTransfer';
+import { showDialog } from '@/shared/components/ui/Dialog';
 
 import { TransferBlockCard } from './TransferBlockCard';
 
@@ -195,10 +196,15 @@ export function TransferSheet({
                 .filter((item) => item.severity === 'danger')
                 .map((item) => item.title)
                 .join('\n');
-            Alert.alert('규칙이 깨지는 이동이에요', dangers, [
-                { text: '취소', style: 'cancel' },
-                { text: '그래도 옮기기', style: 'destructive', onPress: () => submit(true) },
-            ]);
+            showDialog({
+                title: '규칙이 깨지는 이동이에요',
+                message: dangers,
+                variant: 'danger',
+                buttons: [
+                    { text: '취소', role: 'cancel' },
+                    { text: '그래도 옮기기', onPress: () => submit(true) },
+                ],
+            });
             return;
         }
         submit(false);

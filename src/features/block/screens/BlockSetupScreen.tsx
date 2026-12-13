@@ -1,6 +1,6 @@
 import { Stack } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Alert, BackHandler, Pressable, ScrollView, View } from 'react-native';
+import { BackHandler, Pressable, ScrollView, View } from 'react-native';
 
 import { useBlockSetupPreviewQuery } from '@/features/block/api/useBlockSetupPreviewQuery';
 import { useBlockSetupProposalQuery } from '@/features/block/api/useBlockSetupProposalQuery';
@@ -24,6 +24,7 @@ import { ONBOARDING_STEP, ONBOARDING_TOTAL_STEPS } from '@/shared/constants/onbo
 import { useDelayedFlag } from '@/shared/hooks/useDelayedFlag';
 import { ApiError } from '@/shared/types/api';
 import { colors } from '@/styles/tokens';
+import { showDialog } from '@/shared/components/ui/Dialog';
 
 /** CODEF 응답이 이보다 오래 걸리면 늦어지고 있다고 알려준다. (디자인 시스템 '화면 상태') */
 const SLOW_RESPONSE_MS = 30_000;
@@ -71,14 +72,14 @@ export function BlockSetupScreen({
     }, [isPending]);
 
     const handleClose = () => {
-        Alert.alert(
-            '블록 구성을 그만둘까요?',
-            '고친 내용은 저장되지 않아요. 로그아웃하고 처음 화면으로 돌아가요.',
-            [
-                { text: '계속 고치기', style: 'cancel' },
-                { text: '로그아웃', style: 'destructive', onPress: onExit },
+        showDialog({
+            title: '블록 구성을 그만둘까요?',
+            message: '고친 내용은 저장되지 않아요. 로그아웃하고 처음 화면으로 돌아가요.',
+            buttons: [
+                { text: '계속 고치기', role: 'cancel' },
+                { text: '로그아웃', onPress: onExit },
             ],
-        );
+        });
     };
 
     const header = (

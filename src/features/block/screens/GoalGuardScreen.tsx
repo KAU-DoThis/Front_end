@@ -1,6 +1,6 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { Alert, Pressable, ScrollView, View } from 'react-native';
+import { Pressable, ScrollView, View } from 'react-native';
 
 import { Screen } from '@/shared/components/layout/Screen';
 import { ScreenHeader } from '@/shared/components/layout/ScreenHeader';
@@ -15,6 +15,7 @@ import { GoalGuardOptionCard } from '@/features/block/components/GoalGuardOption
 import { GoalGuardSummaryCard } from '@/features/block/components/GoalGuardSummaryCard';
 import type { GoalGuard } from '@/features/block/types/goalGuard';
 import { GOAL_GUARD_ERROR_CODE } from '@/features/block/types/goalGuard';
+import { showDialog } from '@/shared/components/ui/Dialog';
 
 /** 16 목표 지키기 (F-08) — 늦어지는 목표형 블록을 맞출 방법을 골라 바로 반영한다. */
 export function GoalGuardScreen() {
@@ -86,13 +87,16 @@ function GoalGuardContent({ guard }: GoalGuardContentProps) {
                         error instanceof ApiError &&
                         error.code === GOAL_GUARD_ERROR_CODE.VERSION_CONFLICT
                     ) {
-                        Alert.alert(
-                            '블록이 바뀌었어요',
-                            '바뀐 값으로 다시 계산했어요. 확인하고 다시 눌러 주세요',
-                        );
+                        showDialog({
+                            title: '블록이 바뀌었어요',
+                            message: '바뀐 값으로 다시 계산했어요. 확인하고 다시 눌러 주세요',
+                        });
                         return;
                     }
-                    Alert.alert('반영하지 못했어요', '잠시 후 다시 시도해 주세요');
+                    showDialog({
+                        title: '반영하지 못했어요',
+                        message: '잠시 후 다시 시도해 주세요',
+                    });
                 },
             },
         );

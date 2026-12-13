@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Alert, View } from 'react-native';
+import { View } from 'react-native';
 
 import { cn } from '@/lib/cn';
 import { AppText } from '@/shared/components/ui/AppText';
@@ -9,6 +9,7 @@ import { ApiError } from '@/shared/types/api';
 import { colors, fontFamily } from '@/styles/tokens';
 
 import { useUpdateBlockMutation } from '@/features/block/api/useUpdateBlockMutation';
+import { showDialog } from '@/shared/components/ui/Dialog';
 
 /** 04 블록 구성의 이름 칸과 같은 길이 제한 */
 const MAX_NAME_LENGTH = 20;
@@ -82,10 +83,10 @@ function RenameBlockForm({ blockId, currentName, version, onSaved }: RenameBlock
                         saveError.code === 'BLOCK_VERSION_CONFLICT'
                     ) {
                         // 상세는 mutation이 다시 불러온다. 시트를 닫아 다음에 새 값으로 열리게 한다.
-                        Alert.alert(
-                            '다른 곳에서 바뀌었어요',
-                            '새로 불러온 내용으로 다시 바꿔 주세요.',
-                        );
+                        showDialog({
+                            title: '다른 곳에서 바뀌었어요',
+                            message: '새로 불러온 내용으로 다시 바꿔 주세요.',
+                        });
                         onSaved();
                     }
                 },

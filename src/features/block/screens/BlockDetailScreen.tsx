@@ -1,6 +1,6 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { ActivityIndicator, Alert, Pressable, ScrollView, View } from 'react-native';
+import { ActivityIndicator, Pressable, ScrollView, View } from 'react-native';
 
 import { formatWon } from '@/lib/format';
 
@@ -24,6 +24,7 @@ import { SpendingDetailContent } from '@/features/block/components/SpendingDetai
 import { TransferSheet } from '@/features/block/components/TransferSheet';
 import { useGoalGuardAutoOpen } from '@/features/block/hooks/useGoalGuardAutoOpen';
 import { useGoalOutcomeAutoOpen } from '@/features/block/hooks/useGoalOutcomeAutoOpen';
+import { showDialog } from '@/shared/components/ui/Dialog';
 import type { BlockDetail } from '@/features/block/types/blockDetail';
 
 /** 02 블록 상세 — 블록 유형(사용형 · 목표형 · 고정지출형)에 맞는 화면을 보여준다. */
@@ -56,29 +57,29 @@ export function BlockDetailScreen() {
     const confirmDelete = () => {
         if (!detail) return;
         const { blockId, balance } = detail.block;
-        Alert.alert(
-            '이 블록을 지울까요?',
-            balance > 0 ? `남은 ${formatWon(balance)}은 나눌 돈으로 돌아가요` : undefined,
-            [
-                { text: '취소', style: 'cancel' },
+        showDialog({
+            title: '이 블록을 지울까요?',
+            message: balance > 0 ? `남은 ${formatWon(balance)}은 나눌 돈으로 돌아가요` : undefined,
+            variant: 'danger',
+            buttons: [
+                { text: '취소', role: 'cancel' },
                 {
                     text: '삭제',
-                    style: 'destructive',
                     onPress: () =>
                         removeBlock(blockId, {
                             onSuccess: () => router.dismissTo('/'),
                             onError: (error) =>
                                 error instanceof ApiError &&
                                 error.code === 'BLOCK_DEFAULT_UNDELETABLE'
-                                    ? Alert.alert('기본 블록은 지울 수 없어요')
-                                    : Alert.alert(
-                                          '블록을 지우지 못했어요',
-                                          '잠시 후 다시 시도해 주세요.',
-                                      ),
+                                    ? showDialog({ title: '기본 블록은 지울 수 없어요' })
+                                    : showDialog({
+                                          title: '블록을 지우지 못했어요',
+                                          message: '잠시 후 다시 시도해 주세요.',
+                                      }),
                         }),
                 },
             ],
-        );
+        });
     };
 
     const menuItems: BlockMenuItem[] = [
