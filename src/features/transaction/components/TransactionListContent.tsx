@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Alert, FlatList, Pressable, View } from 'react-native';
 
 import { AppText } from '@/shared/components/ui/AppText';
@@ -110,6 +111,32 @@ export function TransactionListContent({
         if (isRequestHandled) onQuestionHandled?.();
     }, [isRequestHandled, onQuestionHandled]);
 
+    const { t } = useTranslation('transaction');
+    // 질문 목록을 못 받았으면 아무 반응 없이 넘어가지 않고 다시 받게 한다.
+    const showQuestionLoadError = (onDismiss?: () => void) =>
+        Alert.alert(
+            t('contextQuestion.loadError'),
+            t('error.tryAgainLater', { ns: 'common' }),
+            [
+                { text: t('action.close', { ns: 'common' }), style: 'cancel', onPress: onDismiss },
+                {
+                    text: t('action.retry', { ns: 'common' }),
+                    onPress: () => pendingQuestions.refetch(),
+                },
+            ],
+            { onDismiss },
+        );
+    // 알림으로 왔는데 질문 목록을 못 받았으면 안내한다. 다시 받아 찾으면 위에서 시트를 연다.
+    // 실패할 때마다(errorUpdatedAt) 한 번씩 띄우고, 닫으면 주소 값을 비운다.
+    const requestFailedAt =
+        requestedQuestionId !== null && pendingQuestions.isError
+            ? pendingQuestions.errorUpdatedAt
+            : 0;
+    useEffect(() => {
+        if (requestFailedAt) showQuestionLoadError(onQuestionHandled);
+        // eslint-disable-next-line react-hooks/exhaustive-deps -- 실패 시각이 바뀔 때만 띄운다.
+    }, [requestFailedAt]);
+
     if (query.isPending) {
         return (
             <View className="flex-1 items-center justify-center">
@@ -158,13 +185,8 @@ export function TransactionListContent({
             setOpenSheet('QUESTION');
             return;
         }
-        // 질문 목록을 못 받았으면 아무 반응 없이 넘어가지 않고 다시 받게 한다. (답했거나 만료된 질문은 그대로 무시)
-        if (pendingQuestions.isError) {
-            Alert.alert('질문을 불러오지 못했어요', '잠시 후 다시 시도해 주세요', [
-                { text: '닫기', style: 'cancel' },
-                { text: '다시 시도', onPress: () => pendingQuestions.refetch() },
-            ]);
-        }
+        // 답했거나 만료된 질문은 그대로 무시한다.
+        if (pendingQuestions.isError) showQuestionLoadError();
     };
 
     // 누른 거래의 질문이 아직 답하지 않은 질문이면 시트를 연다.

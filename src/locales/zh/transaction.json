@@ -68,6 +68,7 @@
         }
     },
     "contextQuestion": {
+        "loadError": "无法加载问题",
         "sheetTitle": "助手的提问",
         "answer": "回答",
         "answering": "发送中",
