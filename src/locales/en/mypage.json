@@ -3,7 +3,9 @@
         "title": "My"
     },
     "profile": {
-        "fallbackName": "Member"
+        "fallbackName": "Member",
+        "loading": "Loading profile",
+        "error": "Couldn't load profile"
     },
     "section": {
         "money": "Money",
@@ -17,6 +19,10 @@
         "loading": "Loading",
         "error": "Couldn't load",
         "refresh": "Refresh"
+    },
+    "syncedAt": {
+        "today": "today {{time}}",
+        "yesterday": "yesterday {{time}}"
     },
     "linkedAccountsSheet": {
         "banks": "Accounts",

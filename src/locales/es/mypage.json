@@ -3,7 +3,9 @@
         "title": "Mi cuenta"
     },
     "profile": {
-        "fallbackName": "Miembro"
+        "fallbackName": "Miembro",
+        "loading": "Cargando perfil",
+        "error": "No se pudo cargar el perfil"
     },
     "section": {
         "money": "Dinero",
@@ -17,6 +19,10 @@
         "loading": "Cargando",
         "error": "No se pudo cargar",
         "refresh": "Actualizar"
+    },
+    "syncedAt": {
+        "today": "hoy {{time}}",
+        "yesterday": "ayer {{time}}"
     },
     "linkedAccountsSheet": {
         "banks": "Cuentas",

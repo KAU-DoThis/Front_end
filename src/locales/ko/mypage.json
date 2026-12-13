@@ -3,7 +3,9 @@
         "title": "마이"
     },
     "profile": {
-        "fallbackName": "회원"
+        "fallbackName": "회원",
+        "loading": "프로필을 불러오는 중",
+        "error": "프로필을 불러오지 못했어요"
     },
     "section": {
         "money": "돈 관리",
@@ -17,6 +19,10 @@
         "loading": "불러오는 중",
         "error": "불러오지 못했어요",
         "refresh": "새로 가져오기"
+    },
+    "syncedAt": {
+        "today": "오늘 {{time}}",
+        "yesterday": "어제 {{time}}"
     },
     "linkedAccountsSheet": {
         "banks": "계좌",

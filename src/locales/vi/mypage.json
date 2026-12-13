@@ -3,7 +3,9 @@
         "title": "Của tôi"
     },
     "profile": {
-        "fallbackName": "Thành viên"
+        "fallbackName": "Thành viên",
+        "loading": "Đang tải hồ sơ",
+        "error": "Không tải được hồ sơ"
     },
     "section": {
         "money": "Quản lý tiền",
@@ -17,6 +19,10 @@
         "loading": "Đang tải",
         "error": "Không tải được",
         "refresh": "Cập nhật"
+    },
+    "syncedAt": {
+        "today": "hôm nay {{time}}",
+        "yesterday": "hôm qua {{time}}"
     },
     "linkedAccountsSheet": {
         "banks": "Tài khoản",

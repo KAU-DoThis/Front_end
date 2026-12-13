@@ -3,7 +3,9 @@
         "title": "Mein Konto"
     },
     "profile": {
-        "fallbackName": "Mitglied"
+        "fallbackName": "Mitglied",
+        "loading": "Profil wird geladen",
+        "error": "Profil konnte nicht geladen werden"
     },
     "section": {
         "money": "Geld",
@@ -17,6 +19,10 @@
         "loading": "Wird geladen",
         "error": "Konnte nicht geladen werden",
         "refresh": "Aktualisieren"
+    },
+    "syncedAt": {
+        "today": "heute {{time}}",
+        "yesterday": "gestern {{time}}"
     },
     "linkedAccountsSheet": {
         "banks": "Konten",

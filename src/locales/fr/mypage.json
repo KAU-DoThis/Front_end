@@ -3,7 +3,9 @@
         "title": "Mon compte"
     },
     "profile": {
-        "fallbackName": "Membre"
+        "fallbackName": "Membre",
+        "loading": "Chargement du profil",
+        "error": "Impossible de charger le profil"
     },
     "section": {
         "money": "Argent",
@@ -17,6 +19,10 @@
         "loading": "Chargement",
         "error": "Chargement impossible",
         "refresh": "Actualiser"
+    },
+    "syncedAt": {
+        "today": "aujourd'hui {{time}}",
+        "yesterday": "hier {{time}}"
     },
     "linkedAccountsSheet": {
         "banks": "Comptes",

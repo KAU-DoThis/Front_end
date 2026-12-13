@@ -12,7 +12,7 @@ import { AgentRulesSheet } from '@/features/mypage/components/AgentRulesSheet';
 import { LinkedAccountsSheet } from '@/features/mypage/components/LinkedAccountsSheet';
 import { SettingsRow } from '@/features/mypage/components/SettingsRow';
 import { SettingsSection } from '@/features/mypage/components/SettingsSection';
-import { formatRelativeDateTime } from '@/lib/format';
+import { useFormatSyncedAt } from '@/features/mypage/hooks/useFormatSyncedAt';
 import { Screen } from '@/shared/components/layout/Screen';
 import { ScreenHeader } from '@/shared/components/layout/ScreenHeader';
 import { AppText } from '@/shared/components/ui/AppText';
@@ -107,7 +107,38 @@ function useComingSoonAlert() {
 /** 아바타 + 이름 + 이메일. 들어갈 화면이 없어 누를 수 없고 화살표도 두지 않는다. */
 function ProfileRow() {
     const { t } = useTranslation('mypage');
-    const { data: profile } = useMyProfileQuery();
+    const { t: tCommon } = useTranslation('common');
+    const { data: profile, isError, isFetching, refetch } = useMyProfileQuery();
+
+    const name = (() => {
+        if (profile) {
+            return (
+                <AppText numberOfLines={1} className="font-bold text-17">
+                    {profile.nickname ?? t('profile.fallbackName')}
+                </AppText>
+            );
+        }
+        if (isError) {
+            return (
+                <View className="flex-row items-center gap-3">
+                    <AppText className="text-13 text-ink-sub">{t('profile.error')}</AppText>
+                    <Pressable
+                        accessibilityRole="button"
+                        accessibilityState={{ busy: isFetching }}
+                        disabled={isFetching}
+                        hitSlop={12}
+                        onPress={() => void refetch()}
+                        className="active:opacity-60"
+                    >
+                        <AppText className="font-semibold text-13 text-primary-700">
+                            {tCommon('action.retry')}
+                        </AppText>
+                    </Pressable>
+                </View>
+            );
+        }
+        return <AppText className="text-13 text-ink-sub">{t('profile.loading')}</AppText>;
+    })();
 
     return (
         <View className="mt-4 flex-row items-center gap-3 px-5">
@@ -115,9 +146,7 @@ function ProfileRow() {
                 <Icon name="user" size={24} strokeWidth={1.8} color={colors.ink.sub} />
             </View>
             <View className="flex-1 gap-0.5">
-                <AppText numberOfLines={1} className="font-bold text-17">
-                    {profile ? (profile.nickname ?? t('profile.fallbackName')) : ' '}
-                </AppText>
+                {name}
                 {profile?.email && (
                     <AppText numberOfLines={1} className="text-13 text-ink-sub">
                         {profile.email}
@@ -132,6 +161,7 @@ function ProfileRow() {
 function LinkedAccountsRow() {
     const { t } = useTranslation('mypage');
     const { data, isError, isFetching, refetch } = useLinkedAccountsQuery();
+    const formatSyncedAt = useFormatSyncedAt();
     const [isSheetOpen, setIsSheetOpen] = useState(false);
 
     const subtitle = (() => {
@@ -140,7 +170,7 @@ function LinkedAccountsRow() {
             return data.lastSyncedAt
                 ? t('linkedAccounts.summary', {
                       count,
-                      time: formatRelativeDateTime(data.lastSyncedAt),
+                      time: formatSyncedAt(data.lastSyncedAt),
                   })
                 : t('linkedAccounts.countOnly', { count });
         }

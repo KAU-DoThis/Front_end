@@ -3,7 +3,9 @@
         "title": "我的"
     },
     "profile": {
-        "fallbackName": "会员"
+        "fallbackName": "会员",
+        "loading": "正在加载个人资料",
+        "error": "无法加载个人资料"
     },
     "section": {
         "money": "资金管理",
@@ -17,6 +19,10 @@
         "loading": "加载中",
         "error": "无法加载",
         "refresh": "重新获取"
+    },
+    "syncedAt": {
+        "today": "今天 {{time}}",
+        "yesterday": "昨天 {{time}}"
     },
     "linkedAccountsSheet": {
         "banks": "账户",
