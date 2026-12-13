@@ -37,7 +37,8 @@ export const getProductComparison = async (
         return mockResponse(() => getProductComparisonMock(blockId, params));
     }
     const [detail, response] = await Promise.all([
-        queryClient.ensureQueryData({
+        // 무효화된(갱신 중인) 상세는 다시 받는다. 신선한 캐시는 그대로 쓴다. (기본 staleTime)
+        queryClient.fetchQuery({
             queryKey: blockKeys.detail(blockId),
             queryFn: () => getBlockDetail(blockId),
         }),
