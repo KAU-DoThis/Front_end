@@ -25,6 +25,9 @@ import type {
 
 const TABS: NotificationTab[] = ['ALL', 'WARNING', 'QUESTION', 'NEWS'];
 
+const isExpiredQuestion = (item: NotificationItem) =>
+    item.type === 'CONTEXT_QUESTION' && isAnswerExpired(item.createdAt);
+
 /** 알림을 눌렀을 때 열 화면 (시안 13 규칙 '눌렀을 때') */
 function openNotification({ type, refId, notificationId }: NotificationItem) {
     switch (type) {
@@ -85,7 +88,11 @@ function TabChip({ label, count, isSelected, onPress }: TabChipProps) {
         >
             <AppText className={cn('text-13', isSelected && 'font-bold text-white')}>
                 {label}
-                {count > 0 && <AppText className="font-bold text-13">{` ${count}`}</AppText>}
+                {count > 0 && (
+                    <AppText className={cn('font-bold text-13', isSelected && 'text-white')}>
+                        {` ${count}`}
+                    </AppText>
+                )}
             </AppText>
         </Pressable>
     );
@@ -98,19 +105,22 @@ export function NotificationsScreen() {
     const [tab, setTab] = useState<NotificationTab>('ALL');
     const query = useNotificationListQuery(tab);
     const { mutate: markRead } = useMarkNotificationReadMutation();
-    const firstPage: NotificationListResponse | undefined = query.data?.pages[0];
+    const pages = query.data?.pages ?? [];
+    const firstPage: NotificationListResponse | undefined = pages[0];
 
     // 누르는 순간 읽음 처리하고, 응답을 기다리지 않고 바로 연다.
-    const handlePress = (item: NotificationItem, isExpired: boolean) => {
+    // 화면을 켜 둔 채 7일이 지날 수 있어 만료는 누르는 시각으로 다시 본다.
+    const handlePress = (item: NotificationItem) => {
         if (!item.read) markRead(item.notificationId);
-        if (!isExpired) openNotification(item);
+        if (!isExpiredQuestion(item)) openNotification(item);
     };
 
     const renderContent = () => {
         if (query.isPending) {
             return <ScreenState variant="loading" title={t('state.loading')} />;
         }
-        if (query.isError || !firstPage) {
+        // 다음 쪽만 실패했으면 받은 목록은 두고 맨 아래에서 다시 받게 한다.
+        if (!firstPage) {
             return (
                 <ScreenState
                     variant="error"
@@ -121,7 +131,7 @@ export function NotificationsScreen() {
                 />
             );
         }
-        const groups = mergeNotificationGroups(query.data.pages);
+        const groups = mergeNotificationGroups(pages);
         if (groups.length === 0) {
             return <ScreenState variant="empty" title={t('state.empty')} />;
         }
@@ -135,22 +145,34 @@ export function NotificationsScreen() {
                         {section.label}
                     </AppText>
                 )}
-                renderItem={({ item }) => {
-                    const isExpired =
-                        item.type === 'CONTEXT_QUESTION' && isAnswerExpired(item.createdAt);
-                    return (
-                        <NotificationRow
-                            item={item}
-                            isExpired={isExpired}
-                            onPress={() => handlePress(item, isExpired)}
-                        />
-                    );
-                }}
+                renderItem={({ item }) => (
+                    <NotificationRow
+                        item={item}
+                        isExpired={isExpiredQuestion(item)}
+                        onPress={() => handlePress(item)}
+                    />
+                )}
                 onEndReached={() => {
-                    if (query.hasNextPage && !query.isFetchingNextPage) query.fetchNextPage();
+                    if (
+                        query.hasNextPage &&
+                        !query.isFetchingNextPage &&
+                        !query.isFetchNextPageError
+                    ) {
+                        query.fetchNextPage();
+                    }
                 }}
                 ListFooterComponent={
-                    query.hasNextPage ? (
+                    query.isFetchNextPageError ? (
+                        <Pressable
+                            accessibilityRole="button"
+                            onPress={() => query.fetchNextPage()}
+                            className="mt-4 items-center py-2 active:opacity-60"
+                        >
+                            <AppText className="text-12 text-ink-sub">
+                                {`${t('state.moreError')} · ${tCommon('action.retry')}`}
+                            </AppText>
+                        </Pressable>
+                    ) : query.hasNextPage ? (
                         <ActivityIndicator className="mt-4" color={colors.primary[700]} />
                     ) : (
                         <AppText className="mt-6 text-center text-12 text-ink-sub">

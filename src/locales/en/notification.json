@@ -24,6 +24,7 @@
     "state": {
         "loading": "Loading notifications",
         "error": "Couldn't load notifications",
-        "empty": "No notifications yet"
+        "empty": "No notifications yet",
+        "moreError": "Couldn't load more notifications"
     }
 }

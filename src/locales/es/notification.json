@@ -24,6 +24,7 @@
     "state": {
         "loading": "Cargando notificaciones",
         "error": "No se pudieron cargar las notificaciones",
-        "empty": "Aún no tienes notificaciones"
+        "empty": "Aún no tienes notificaciones",
+        "moreError": "No se pudieron cargar más notificaciones"
     }
 }

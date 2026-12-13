@@ -24,6 +24,7 @@
     "state": {
         "loading": "Benachrichtigungen werden geladen",
         "error": "Benachrichtigungen konnten nicht geladen werden",
-        "empty": "Noch keine Benachrichtigungen"
+        "empty": "Noch keine Benachrichtigungen",
+        "moreError": "Weitere Benachrichtigungen konnten nicht geladen werden"
     }
 }

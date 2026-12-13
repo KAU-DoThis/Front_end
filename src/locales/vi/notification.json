@@ -24,6 +24,7 @@
     "state": {
         "loading": "Đang tải thông báo",
         "error": "Không thể tải thông báo",
-        "empty": "Chưa có thông báo nào"
+        "empty": "Chưa có thông báo nào",
+        "moreError": "Không thể tải thêm thông báo"
     }
 }

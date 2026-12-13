@@ -24,6 +24,7 @@
     "state": {
         "loading": "Chargement des notifications",
         "error": "Impossible de charger les notifications",
-        "empty": "Aucune notification pour l'instant"
+        "empty": "Aucune notification pour l'instant",
+        "moreError": "Impossible de charger plus de notifications"
     }
 }

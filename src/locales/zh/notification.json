@@ -24,6 +24,7 @@
     "state": {
         "loading": "正在加载通知",
         "error": "无法加载通知",
-        "empty": "还没有通知"
+        "empty": "还没有通知",
+        "moreError": "无法加载更多通知"
     }
 }
