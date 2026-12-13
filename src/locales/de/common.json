@@ -9,6 +9,11 @@
     "error": {
         "tryAgainLater": "Bitte versuche es gleich noch einmal"
     },
+    "tabBar": {
+        "agent": "Chobuls Zimmer öffnen",
+        "agentWithQuestions_one": "Chobuls Zimmer öffnen, {{count}} offene Frage",
+        "agentWithQuestions_other": "Chobuls Zimmer öffnen, {{count}} offene Fragen"
+    },
     "push": {
         "prompt": {
             "title": "Wir melden uns, wenn Chobul eine Frage zu einer Zahlung hat",

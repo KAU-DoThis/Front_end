@@ -1,0 +1,30 @@
+{
+    "header": {
+        "title": "Benachrichtigungen"
+    },
+    "tab": {
+        "ALL": "Alle",
+        "WARNING": "Warnungen",
+        "QUESTION": "Fragen",
+        "NEWS": "Neuigkeiten",
+        "a11y": "{{label}}, {{count}} ungelesen"
+    },
+    "chip": {
+        "caution": "Achtung",
+        "danger": "Risiko",
+        "question": "Prüfen",
+        "expired": "Abgelaufen"
+    },
+    "item": {
+        "monthDay": "{{day}}.{{month}}.",
+        "unread": "Ungelesen",
+        "expiredBody": "Mehr als 7 Tage sind vergangen, du kannst nicht mehr antworten"
+    },
+    "retention": "Benachrichtigungen, die älter als {{days}} Tage sind, werden automatisch gelöscht",
+    "state": {
+        "loading": "Benachrichtigungen werden geladen",
+        "error": "Benachrichtigungen konnten nicht geladen werden",
+        "empty": "Noch keine Benachrichtigungen",
+        "moreError": "Weitere Benachrichtigungen konnten nicht geladen werden"
+    }
+}

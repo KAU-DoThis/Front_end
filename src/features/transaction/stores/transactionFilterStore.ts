@@ -14,7 +14,8 @@ interface TransactionFilterState {
     tab: TransactionTab;
     params: TransactionListParams;
     setTab: (tab: TransactionTab) => void;
-    setMonth: (month: string) => void;
+    /** null이면 이번 달 (서버 기본값) */
+    setMonth: (month: string | null) => void;
     setStatus: (status: TransactionStatusFilter) => void;
     setBlockId: (blockId: number | null) => void;
     setAccountId: (accountId: number | null) => void;

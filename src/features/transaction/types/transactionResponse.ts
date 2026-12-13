@@ -1,3 +1,5 @@
+import type { ContextQuestion } from '@/features/transaction/types/transaction';
+
 /**
  * 거래 API 서버 응답·요청 모양 (Back_end dev DTO 기준, API 명세 v4 4장)
  * 화면은 이 타입을 바로 쓰지 않고 transactionMapper로 transaction.ts 모양으로 바꿔서 쓴다.
@@ -184,3 +186,17 @@ export const TRANSACTION_ERROR_CODE = {
     /** 확인 필요 상태가 아닌 거래를 유지·삭제하려 함 */
     NOT_REVIEWABLE: 'TRANSACTION_NOT_REVIEWABLE',
 } as const;
+
+/** GET /context-questions 응답 (백엔드 PR #96 ContextQuestionListResponse). 최근 거래 순 */
+export interface ContextQuestionListResponse {
+    questions: ContextQuestion[];
+}
+
+/** POST /context-questions/{questionId}/answer 응답 (백엔드 PR #96 ContextAnswerResponse) */
+export interface ContextAnswerResponse {
+    questionId: number;
+    tag: string;
+    resultText: string;
+    transaction: TransactionResponse;
+    suggestRule: { message: string } | null;
+}

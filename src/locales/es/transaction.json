@@ -66,5 +66,25 @@
             "invalidMyShare": "Tu parte supera lo que pagaste, no se guardó",
             "alreadyLinked": "Algunas transacciones ya están en otra división"
         }
+    },
+    "contextQuestion": {
+        "loadError": "No se pudo cargar la pregunta",
+        "sheetTitle": "Pregunta de tu agente",
+        "answer": "Responder",
+        "answering": "Enviando",
+        "done": "Aceptar",
+        "answerError": "No se pudo enviar la respuesta. Inténtalo más tarde",
+        "closed": "Esta pregunta ya se respondió o se cerró",
+        "rule": {
+            "accept": "Aplicar automáticamente",
+            "decline": "No, gracias",
+            "error": "No se pudo guardar la regla. Inténtalo más tarde"
+        },
+        "agent": {
+            "subtitle": "Respondiendo preguntas",
+            "remaining": "{{count}} más",
+            "later": "Más tarde",
+            "optionHint": "Responde con esta opción al instante"
+        }
     }
 }

@@ -1,0 +1,30 @@
+{
+    "header": {
+        "title": "お知らせ"
+    },
+    "tab": {
+        "ALL": "すべて",
+        "WARNING": "警告",
+        "QUESTION": "質問",
+        "NEWS": "お知らせ",
+        "a11y": "{{label}}、未読 {{count}}件"
+    },
+    "chip": {
+        "caution": "注意",
+        "danger": "危険",
+        "question": "要確認",
+        "expired": "回答期限切れ"
+    },
+    "item": {
+        "monthDay": "{{month}}月{{day}}日",
+        "unread": "未読",
+        "expiredBody": "7日が過ぎたため、回答できなくなりました"
+    },
+    "retention": "{{days}}日を過ぎたお知らせは自動で削除されます",
+    "state": {
+        "loading": "お知らせを読み込んでいます",
+        "error": "お知らせを読み込めませんでした",
+        "empty": "まだお知らせはありません",
+        "moreError": "お知らせをこれ以上読み込めませんでした"
+    }
+}

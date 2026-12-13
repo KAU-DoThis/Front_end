@@ -1,0 +1,30 @@
+{
+    "header": {
+        "title": "Thông báo"
+    },
+    "tab": {
+        "ALL": "Tất cả",
+        "WARNING": "Cảnh báo",
+        "QUESTION": "Câu hỏi",
+        "NEWS": "Tin mới",
+        "a11y": "{{label}}, {{count}} chưa đọc"
+    },
+    "chip": {
+        "caution": "Chú ý",
+        "danger": "Nguy hiểm",
+        "question": "Cần xác nhận",
+        "expired": "Hết hạn trả lời"
+    },
+    "item": {
+        "monthDay": "{{day}}/{{month}}",
+        "unread": "Chưa đọc",
+        "expiredBody": "Đã quá 7 ngày nên bạn không thể trả lời nữa"
+    },
+    "retention": "Thông báo quá {{days}} ngày sẽ tự động bị xóa",
+    "state": {
+        "loading": "Đang tải thông báo",
+        "error": "Không thể tải thông báo",
+        "empty": "Chưa có thông báo nào",
+        "moreError": "Không thể tải thêm thông báo"
+    }
+}

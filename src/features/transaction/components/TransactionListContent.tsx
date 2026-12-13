@@ -1,4 +1,5 @@
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Alert, FlatList, Pressable, View } from 'react-native';
 
 import { AppText } from '@/shared/components/ui/AppText';
@@ -8,6 +9,7 @@ import { MonthNavigator } from '@/shared/components/ui/MonthNavigator';
 import { colors } from '@/styles/tokens';
 
 import { mergeTransactionDays } from '@/features/transaction/api/transactionMapper';
+import { usePendingQuestionsQuery } from '@/features/transaction/api/usePendingQuestionsQuery';
 import { useReviewTransactionMutation } from '@/features/transaction/api/useReviewTransactionMutation';
 import { useTransactionListQuery } from '@/features/transaction/api/useTransactionListQuery';
 import { AgentQuestionBanner } from '@/features/transaction/components/AgentQuestionBanner';
@@ -22,6 +24,7 @@ import { TransactionFilterBar } from '@/features/transaction/components/Transact
 import type { SwipeControl } from '@/features/transaction/components/TransactionRow';
 import { TransactionSummaryCard } from '@/features/transaction/components/TransactionSummaryCard';
 import type {
+    ContextQuestion,
     TransactionItem,
     TransactionListParams,
     TransactionStatusFilter,
@@ -35,6 +38,10 @@ interface TransactionListContentProps {
     onChangeStatus: (status: TransactionStatusFilter) => void;
     onChangeBlock: (blockId: number | null) => void;
     onChangeAccount: (accountId: number | null) => void;
+    /** 알림함에서 열어 달라고 한 질문 (없으면 null) */
+    requestedQuestionId?: number | null;
+    /** requestedQuestionId를 한 번 처리했을 때 (주소 값을 비워 다음에 같은 질문으로 와도 다시 열리게) */
+    onQuestionHandled?: () => void;
 }
 
 /** 09 거래 목록 (계좌를 고르면 09-2 계좌별 내역) */
@@ -44,6 +51,8 @@ export function TransactionListContent({
     onChangeStatus,
     onChangeBlock,
     onChangeAccount,
+    requestedQuestionId = null,
+    onQuestionHandled,
 }: TransactionListContentProps) {
     const query = useTransactionListQuery(params);
     const review = useReviewTransactionMutation();
@@ -81,6 +90,52 @@ export function TransactionListContent({
         }),
         [],
     );
+
+    // 질문 시트는 답하지 않은 질문 목록에서 찾아 연다. 알림의 질문이 이미 답했거나 7일이 지났으면 목록만 보여준다.
+    // 연 질문은 객체째 붙잡아 둔다. 답하면 목록을 다시 받아 그 질문이 빠져도 시트가 결과·규칙 제안을 보여줘야 한다.
+    const pendingQuestions = usePendingQuestionsQuery();
+    const [pickedQuestion, setPickedQuestion] = useState<ContextQuestion | null>(null);
+    const findPendingQuestion = (questionId: number) =>
+        pendingQuestions.data?.find((question) => question.questionId === questionId) ?? null;
+
+    // 알림으로 온 질문은 찾으면 손으로 연 질문처럼 붙잡아 연다. (렌더 중에 상태를 맞춘다)
+    const requestedQuestion =
+        requestedQuestionId === null ? null : findPendingQuestion(requestedQuestionId);
+    if (requestedQuestion && (openSheet !== 'QUESTION' || requestedQuestion !== pickedQuestion)) {
+        setPickedQuestion(requestedQuestion);
+        setOpenSheet('QUESTION');
+    }
+    // 목록을 받았으면 (열었든, 이미 답했거나 7일이 지나 못 열었든) 주소 값을 비운다.
+    const isRequestHandled = requestedQuestionId !== null && pendingQuestions.isSuccess;
+    useEffect(() => {
+        if (isRequestHandled) onQuestionHandled?.();
+    }, [isRequestHandled, onQuestionHandled]);
+
+    const { t } = useTranslation('transaction');
+    // 질문 목록을 못 받았으면 아무 반응 없이 넘어가지 않고 다시 받게 한다.
+    const showQuestionLoadError = (onDismiss?: () => void) =>
+        Alert.alert(
+            t('contextQuestion.loadError'),
+            t('error.tryAgainLater', { ns: 'common' }),
+            [
+                { text: t('action.close', { ns: 'common' }), style: 'cancel', onPress: onDismiss },
+                {
+                    text: t('action.retry', { ns: 'common' }),
+                    onPress: () => pendingQuestions.refetch(),
+                },
+            ],
+            { onDismiss },
+        );
+    // 알림으로 왔는데 질문 목록을 못 받았으면 안내한다. 다시 받아 찾으면 위에서 시트를 연다.
+    // 실패할 때마다(errorUpdatedAt) 한 번씩 띄우고, 닫으면 주소 값을 비운다.
+    const requestFailedAt =
+        requestedQuestionId !== null && pendingQuestions.isError
+            ? pendingQuestions.errorUpdatedAt
+            : 0;
+    useEffect(() => {
+        if (requestFailedAt) showQuestionLoadError(onQuestionHandled);
+        // eslint-disable-next-line react-hooks/exhaustive-deps -- 실패 시각이 바뀔 때만 띄운다.
+    }, [requestFailedAt]);
 
     if (query.isPending) {
         return (
@@ -123,36 +178,27 @@ export function TransactionListContent({
         ? `${summary.nextExpectedIncome.label} ${Number(summary.nextExpectedIncome.expectedDate.slice(8, 10))}일 예정`
         : null;
 
-    // 질문 시트는 지금 물어볼 질문(agentQuestion) 하나만 연다. 누른 거래의 질문이 그것일 때만 연다.
-    const handlePressTransaction = (transaction: TransactionItem) => {
-        if (
-            agentQuestion &&
-            transaction.review?.type === 'CATEGORY_QUESTION' &&
-            transaction.review.questionId === agentQuestion.questionId
-        ) {
+    const openQuestion = (questionId: number) => {
+        const question = findPendingQuestion(questionId);
+        if (question) {
+            setPickedQuestion(question);
             setOpenSheet('QUESTION');
+            return;
+        }
+        // 답했거나 만료된 질문은 그대로 무시한다.
+        if (pendingQuestions.isError) showQuestionLoadError();
+    };
+
+    // 누른 거래의 질문이 아직 답하지 않은 질문이면 시트를 연다.
+    const handlePressTransaction = (transaction: TransactionItem) => {
+        if (transaction.review?.type === 'CATEGORY_QUESTION') {
+            openQuestion(transaction.review.questionId);
         }
     };
 
     const openDutchPay = (target: DutchPayTarget) => {
         setDutchPayTarget(target);
         setOpenSheet('DUTCH_PAY');
-    };
-
-    // 09-1 '나눠서 냄': 질문의 결제를 목록에서 찾아 더치페이 시트를 연다.
-    const handleSplitFromQuestion = (transactionId: number) => {
-        const payment = days
-            .flatMap((day) => day.transactions)
-            .find((item) => item.transactionId === transactionId);
-        if (payment) {
-            openDutchPay({ mode: 'CREATE', payment });
-            return;
-        }
-        // 필터나 첫 쪽 밖이라 목록에 없으면 아무 일 없이 닫히지 않게 알려준다.
-        Alert.alert(
-            '거래를 찾지 못했어요',
-            '필터를 풀거나 목록을 더 불러온 뒤 다시 시도해 주세요.',
-        );
     };
 
     const handleReview = (transactionId: number, action: 'KEEP' | 'DELETE') => {
@@ -199,8 +245,8 @@ export function TransactionListContent({
             {agentQuestion && (
                 <View className="mt-3">
                     <AgentQuestionBanner
-                        message={agentQuestion.bannerMessage}
-                        onPress={() => setOpenSheet('QUESTION')}
+                        question={agentQuestion}
+                        onPress={() => openQuestion(agentQuestion.questionId)}
                     />
                 </View>
             )}
@@ -271,10 +317,11 @@ export function TransactionListContent({
             />
 
             <ContextQuestionSheet
-                question={agentQuestion}
+                question={pickedQuestion}
                 isOpen={openSheet === 'QUESTION'}
                 onClose={() => setOpenSheet(null)}
-                onSplit={handleSplitFromQuestion}
+                // 09-1에서 더치페이로 답하면 그 결제로 더치페이 시트를 연다.
+                onSplit={(payment) => openDutchPay({ mode: 'CREATE', payment })}
             />
             <DutchPaySheet
                 target={dutchPayTarget}

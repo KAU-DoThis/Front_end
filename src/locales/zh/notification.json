@@ -1,0 +1,30 @@
+{
+    "header": {
+        "title": "通知"
+    },
+    "tab": {
+        "ALL": "全部",
+        "WARNING": "警告",
+        "QUESTION": "提问",
+        "NEWS": "动态",
+        "a11y": "{{label}}，{{count}} 条未读"
+    },
+    "chip": {
+        "caution": "注意",
+        "danger": "危险",
+        "question": "待确认",
+        "expired": "已过回答期限"
+    },
+    "item": {
+        "monthDay": "{{month}}月{{day}}日",
+        "unread": "未读",
+        "expiredBody": "已超过 7 天，无法再回答"
+    },
+    "retention": "超过 {{days}} 天的通知会自动删除",
+    "state": {
+        "loading": "正在加载通知",
+        "error": "无法加载通知",
+        "empty": "还没有通知",
+        "moreError": "无法加载更多通知"
+    }
+}
