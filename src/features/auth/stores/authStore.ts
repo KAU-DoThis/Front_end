@@ -5,6 +5,7 @@ import {
     getUserSettings,
     logout as logoutApi,
 } from '@/features/auth/api/authApi';
+import { removePushToken } from '@/features/notification/lib/pushToken';
 import { closeSession, setSessionExpiredHandler } from '@/lib/apiClient';
 import { USE_MOCK } from '@/lib/mock';
 import { queryClient } from '@/lib/queryClient';
@@ -48,7 +49,7 @@ async function clearSession() {
 
 /**
  * 서버 온보딩 상태(GET /users/me/settings)로 온보딩을 거쳐야 하는지 정한다.
- * 서버 단계는 동의 → 연동 → 튜토리얼 → 블록 확정 순으로 계산되는데, 앱에는 튜토리얼 화면이 없다.
+ * 서버 단계는 동의 → 연동 → 튜토리얼 → 블록 확정 순으로 계산되는데, 튜토리얼은 건너뛸 수 있다.
  * 그래서 블록을 이미 확정했으면 튜토리얼 여부와 상관없이 홈으로 보낸다. (다시 확정하면 서버가 거절한다)
  * TODO: 동의(CONSENT) 단계면 동의 화면으로 보낸다. 지금은 연결 화면부터 시작한다.
  */
@@ -131,6 +132,9 @@ export const useAuthStore = create<AuthState>((set) => ({
     },
 
     async logout() {
+        // 이 기기로 푸시가 가지 않게 토큰을 먼저 지운다. 인증이 필요해 access 토큰을 지우기 전에 보낸다.
+        // closeSession 안에서는 재발급이 막혀 만료된 토큰이면 실패하므로 그 전에 보낸다. 실패해도 로그아웃은 이어 간다.
+        await removePushToken();
         await closeSession(async () => {
             // 토큰을 읽지 못해도 앱에서는 로그아웃한다.
             const refreshToken = await tokenStorage.getRefreshToken().catch(() => null);
