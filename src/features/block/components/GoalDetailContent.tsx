@@ -1,8 +1,12 @@
-import { View } from 'react-native';
+import { router } from 'expo-router';
+import { Pressable, View } from 'react-native';
 
 import { formatAmount, formatMonthDay } from '@/lib/format';
+import { AppText } from '@/shared/components/ui/AppText';
+import { Icon } from '@/shared/components/ui/Icon';
 import { ListRow } from '@/shared/components/ui/ListRow';
 import { SuggestionCard } from '@/shared/components/ui/SuggestionCard';
+import { colors } from '@/styles/tokens';
 
 import type { GoalBlockDetail } from '@/features/block/types/blockDetail';
 
@@ -75,8 +79,33 @@ export function GoalDetailContent({ detail, onPostponeDueDate }: GoalDetailConte
                     ]}
                 />
             )}
+            {/*
+              금융상품 비교(19)로 한 번에 간다. 서버가 목표형만 항상 결과를 준다.
+              눌러서 다른 화면으로 가는 카드라 홈 AgentBanner와 같은 연초록 카드로 그리고, 위쪽 카드들과 묶어 정보 줄(규칙·들어온 돈)과 나눈다.
+            */}
+            <Pressable
+                accessibilityRole="button"
+                accessibilityHint="이 목표에 맞는 적금 비교 화면으로 가요"
+                onPress={() =>
+                    router.push({
+                        pathname: '/product-compare/[blockId]',
+                        params: { blockId: String(block.blockId) },
+                    })
+                }
+                className="mt-3 flex-row items-center gap-3 rounded-16 border border-primary-100 bg-primary-50 py-3.5 pl-4 pr-3 active:opacity-80"
+            >
+                <View className="flex-1 gap-0.5">
+                    <AppText className="font-bold text-15 leading-[21px]">
+                        이 목표에 맞는 적금 비교
+                    </AppText>
+                    <AppText className="text-13 leading-[19px] text-ink-sub">
+                        목표일 안에 만기가 오는 적금을 모아 봤어요
+                    </AppText>
+                </View>
+                <Icon name="chevron-right" size={18} color={colors.primary[700]} />
+            </Pressable>
             {detail.ruleText && (
-                <View className="mt-4">
+                <View className="mt-5">
                     <InfoLine title="규칙" value={detail.ruleText} />
                 </View>
             )}
