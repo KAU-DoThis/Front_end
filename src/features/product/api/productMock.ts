@@ -155,5 +155,7 @@ export function getProductComparisonMock(
         interestLabel: isSaving ? '이 블록 기준 만기 이자' : '이 블록 기준 한 달 이자',
         products,
         rateBaseDate: '2026-10-14',
+        notice: null,
+        unavailableReason: null,
     };
 }

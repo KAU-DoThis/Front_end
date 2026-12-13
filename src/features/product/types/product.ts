@@ -1,8 +1,7 @@
 import type { HomeBlock } from '@/features/block/types/block';
 
 // 19 금융상품 비교 (F-24) 화면 모양. 블록 하나에 맞는 적금·파킹통장을 비교만 하고, 가입은 금융사에서 한다.
-// 문장·이자·정렬은 모두 서버가 정해 준다. 화면은 받은 그대로 그린다.
-// TODO: 명세에 없는 API라 경로와 응답을 가정했다. 백엔드와 맞춘 뒤 고친다.
+// 서버 응답(productResponse.ts)을 productMapper가 이 모양으로 바꾼다. 서버는 적금만 주고, 정렬은 앱이 한다.
 
 /** SAVING 적금 · PARKING 파킹통장 */
 export type ProductType = 'SAVING' | 'PARKING';
@@ -26,9 +25,9 @@ export interface FinancialProduct {
     baseRate: number;
     /** 우대 조건 (예: 급여 이체하면 +0.5%p, 자동이체 +0.2%p). 없으면 null */
     conditionText: string | null;
-    /** 이 블록 기준 예상 이자 (원, 세전) */
+    /** 이 블록 기준 예상 이자 (원). 서버 모드는 세후, 목업은 세전 */
     expectedInterest: number;
-    /** 금융사 상품 안내 페이지 */
+    /** 자세히 보기 주소. 상품별 링크는 쓰지 않고 금감원 금융상품 한눈에 비교 페이지로 통일한다. */
     detailUrl: string;
 }
 
@@ -48,6 +47,10 @@ export interface ProductComparison {
     products: FinancialProduct[];
     /** 금리 기준일 (yyyy-MM-dd) */
     rateBaseDate: string;
+    /** 서버 안내 문구 (정보 제공·세후 이자 기준). null이면 화면 기본 문구 */
+    notice: string | null;
+    /** 보여줄 상품이 없는 이유. null이면 화면 기본 문구 */
+    unavailableReason: string | null;
 }
 
 export interface ProductComparisonParams {

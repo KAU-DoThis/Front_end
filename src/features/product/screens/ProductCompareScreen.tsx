@@ -91,7 +91,8 @@ function ProductCompareContent({
     onChangeSort,
 }: ProductCompareContentProps) {
     const [isSortOpen, setIsSortOpen] = useState(false);
-    const { products, listTitle, interestLabel, rateBaseDate } = comparison;
+    const { products, listTitle, interestLabel, rateBaseDate, notice, unavailableReason } =
+        comparison;
 
     const openUrl = async (url: string) => {
         try {
@@ -136,7 +137,7 @@ function ProductCompareContent({
                 <View className={cn('mt-3 border-t border-line-soft', isUpdating && 'opacity-50')}>
                     {products.length === 0 ? (
                         <AppText className="py-10 text-center text-15 text-ink-sub">
-                            이 블록에 맞는 상품이 아직 없어요
+                            {unavailableReason ?? '이 블록에 맞는 상품이 아직 없어요'}
                         </AppText>
                     ) : (
                         products.map((product, index) => (
@@ -153,7 +154,9 @@ function ProductCompareContent({
 
                 <View className="mt-4 rounded-16 bg-surface-neutral p-4">
                     <AppText className="text-12 leading-[18px] text-ink-sub">
-                        {`금리와 이자는 ${formatMonthDay(rateBaseDate)} 기준 세전 예상치예요. 핀트리스는 상품을 비교만 하고, 가입은 금융사에서 직접 해요. 제휴 상품에는 '제휴' 표시를 붙여요.`}
+                        {notice
+                            ? `${notice} 금리는 ${formatMonthDay(rateBaseDate)} 공시 기준이에요.`
+                            : `금리와 이자는 ${formatMonthDay(rateBaseDate)} 기준 세전 예상치예요. 핀트리스는 상품을 비교만 하고, 가입은 금융사에서 직접 해요. 제휴 상품에는 '제휴' 표시를 붙여요.`}
                     </AppText>
                 </View>
             </ScrollView>
