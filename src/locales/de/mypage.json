@@ -66,7 +66,12 @@
         "loading": "Benachrichtigungseinstellungen werden geladen",
         "push": {
             "title": "Push-Benachrichtigungen",
-            "caption": "Auch ausgeschaltet landen sie weiter im Posteingang"
+            "caption": "Auch ausgeschaltet landen sie weiter im Posteingang",
+            "permission": {
+                "title": "Benachrichtigungen sind deaktiviert",
+                "message": "Aktiviere Benachrichtigungen für FINTRIS in den Einstellungen deines Handys",
+                "openSettings": "Einstellungen öffnen"
+            }
         },
         "question": {
             "section": "Fragen des Agenten",

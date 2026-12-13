@@ -66,7 +66,12 @@
         "loading": "通知設定を読み込んでいます",
         "push": {
             "title": "プッシュ通知を受け取る",
-            "caption": "オフにしても通知ボックスにはたまります"
+            "caption": "オフにしても通知ボックスにはたまります",
+            "permission": {
+                "title": "通知がオフになっています",
+                "message": "スマートフォンの設定でFINTRISの通知をオンにしてください",
+                "openSettings": "設定を開く"
+            }
         },
         "question": {
             "section": "エージェントの質問",

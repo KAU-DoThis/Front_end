@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Alert, ScrollView, View } from 'react-native';
+import { Alert, Linking, ScrollView, View } from 'react-native';
 
 import { useNotificationSettingsQuery } from '@/features/mypage/api/useNotificationSettingsQuery';
 import { useUpdateNotificationSettingsMutation } from '@/features/mypage/api/useUpdateNotificationSettingsMutation';
@@ -13,6 +13,7 @@ import type {
     QuestionFrequency,
 } from '@/features/mypage/types/mypage';
 import { formatHourMinute } from '@/features/mypage/utils/quietHours';
+import { ensurePushPermission } from '@/features/notification/lib/pushToken';
 import { Screen } from '@/shared/components/layout/Screen';
 import { ScreenHeader } from '@/shared/components/layout/ScreenHeader';
 import { AppText } from '@/shared/components/ui/AppText';
@@ -106,7 +107,31 @@ function SettingsContent({ settings }: SettingsContentProps) {
                 </View>
                 <Toggle
                     value={settings.pushEnabled}
-                    onValueChange={(value) => update({ pushEnabled: value })}
+                    onValueChange={(value) => {
+                        if (!value) {
+                            update({ pushEnabled: false });
+                            return;
+                        }
+                        // 권한이 끝내 없으면 켜진 채 알림이 안 오지 않게 저장하지 않는다.
+                        ensurePushPermission()
+                            .then((permission) => {
+                                if (permission === 'granted') update({ pushEnabled: true });
+                                if (permission === 'blocked') {
+                                    Alert.alert(
+                                        t('notificationSettingsScreen.push.permission.title'),
+                                        t('notificationSettingsScreen.push.permission.message'),
+                                        [
+                                            { text: tCommon('action.cancel'), style: 'cancel' },
+                                            {
+                                                text: t('notificationSettingsScreen.push.permission.openSettings'),
+                                                onPress: () => void Linking.openSettings(),
+                                            },
+                                        ],
+                                    );
+                                }
+                            })
+                            .catch(() => Alert.alert(tCommon('error.tryAgainLater')));
+                    }}
                     accessibilityLabel={t('notificationSettingsScreen.push.title')}
                 />
             </View>

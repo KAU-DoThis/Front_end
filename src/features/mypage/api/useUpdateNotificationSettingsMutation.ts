@@ -15,6 +15,8 @@ export function useUpdateNotificationSettingsMutation() {
     const queryKey = mypageKeys.notificationSettings();
 
     return useMutation({
+        // 저장은 GET 뒤 바뀐 값만 덮어 PUT 한다. 연달아 바꾸면 앞 저장이 끝난 뒤에 돌게 해 앞 변경이 되돌아가지 않게 한다.
+        scope: { id: 'notification-settings' },
         mutationFn: (patch: NotificationSettingsPatch) => updateNotificationSettings(patch),
         onMutate: async (patch) => {
             // 진행 중인 조회가 바꾼 값을 덮어쓰지 않게 멈춘다.

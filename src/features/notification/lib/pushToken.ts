@@ -7,16 +7,26 @@ import i18n from '@/lib/i18n';
 import { USE_MOCK } from '@/lib/mock';
 
 import { deletePushToken, registerPushToken } from '@/features/notification/api/pushTokenApi';
+import type { NotificationType } from '@/features/notification/types/notification';
 
-/**
- * 푸시 data (백엔드 PR #98 PushDispatcher). type은 NotificationType 이름 그대로다.
- * TODO: #91 머지 후 type을 notification 타입의 NotificationType으로 좁힌다.
- */
+/** 푸시 data (백엔드 PR #98 PushDispatcher). type은 NotificationType 이름 그대로다. */
 export interface PushData {
     notificationId: number;
-    type: string;
+    type: NotificationType;
     /** CONTEXT_QUESTION이면 questionId. 알림에 refId가 없으면 오지 않는다. */
     refId?: number;
+}
+
+/** 푸시 data는 밖에서 오는 값이라 꼴을 확인한다. 모르는 type은 openNotification이 아무 데도 열지 않는다. */
+export function parsePushData(data: Record<string, unknown> | null | undefined): PushData | null {
+    const notificationId = Number(data?.notificationId);
+    if (!Number.isInteger(notificationId) || typeof data?.type !== 'string') return null;
+    const refId = Number(data.refId);
+    return {
+        notificationId,
+        type: data.type as NotificationType,
+        refId: data.refId == null || !Number.isInteger(refId) ? undefined : refId,
+    };
 }
 
 /** 서버에 등록한 Expo 토큰 (로그아웃 때 지우려고 기억한다. AsyncStorage 사용 금지 → expo-secure-store) */
@@ -57,6 +67,19 @@ export async function syncPushToken() {
     } catch {
         // 다음 실행 때 다시 시도한다.
     }
+}
+
+/**
+ * 푸시를 켤 때 권한을 확인한다. 아직 물을 수 있으면 OS 권한 창을 띄우고, 권한이 생기면 바로 토큰을 등록한다.
+ * blocked: 전에 거절해서 다시 물을 수 없다 → 휴대폰 설정으로 안내한다.
+ */
+export async function ensurePushPermission(): Promise<'granted' | 'denied' | 'blocked'> {
+    const current = await Notifications.getPermissionsAsync();
+    if (!current.granted && !current.canAskAgain) return 'blocked';
+    const { granted } = current.granted ? current : await Notifications.requestPermissionsAsync();
+    if (!granted) return 'denied';
+    await syncPushToken();
+    return 'granted';
 }
 
 /** 로그아웃 때 등록한 토큰을 서버에서 지운다. 실패해도 로그아웃은 이어 간다. */

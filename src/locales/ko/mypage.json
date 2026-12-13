@@ -66,7 +66,12 @@
         "loading": "알림 설정을 불러오고 있어요",
         "push": {
             "title": "푸시 알림 받기",
-            "caption": "꺼도 알림함에는 그대로 쌓여요"
+            "caption": "꺼도 알림함에는 그대로 쌓여요",
+            "permission": {
+                "title": "알림 권한이 꺼져 있어요",
+                "message": "휴대폰 설정에서 FINTRIS 알림을 켜 주세요",
+                "openSettings": "설정 열기"
+            }
         },
         "question": {
             "section": "에이전트 질문",
