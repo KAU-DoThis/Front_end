@@ -1,5 +1,11 @@
 import type { RefObject } from 'react';
-import { Image, ScrollView, View } from 'react-native';
+import {
+    Image,
+    ScrollView,
+    View,
+    type NativeScrollEvent,
+    type NativeSyntheticEvent,
+} from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { cn } from '@/lib/cn';
@@ -26,6 +32,9 @@ const SAMPLE_TABS = [
 
 interface TutorialHomeSampleProps {
     home: BlockHome;
+    /** 예시 홈 스크롤. 사용자는 못 움직이고, 설명할 블록이 가려질 때만 코드로 내린다. */
+    scrollRef: RefObject<ScrollView | null>;
+    onScroll: (event: NativeSyntheticEvent<NativeScrollEvent>) => void;
     /** 내 블록 영역 (기능 1 · 블록 1/3 스포트라이트) */
     gridRef: RefObject<View | null>;
     /** 나눌 돈 영역 (기능 2) */
@@ -44,6 +53,8 @@ interface TutorialHomeSampleProps {
  */
 export function TutorialHomeSample({
     home,
+    scrollRef,
+    onScroll,
     gridRef,
     pendingRef,
     agentRef,
@@ -57,7 +68,14 @@ export function TutorialHomeSample({
 
     return (
         <View className="flex-1 bg-white">
-            <ScrollView scrollEnabled={false} className="flex-1" contentContainerClassName="pb-6">
+            <ScrollView
+                ref={scrollRef}
+                scrollEnabled={false}
+                onScroll={onScroll}
+                scrollEventThrottle={16}
+                className="flex-1"
+                contentContainerClassName="pb-6"
+            >
                 <View pointerEvents="none" className={dimClass}>
                     <HomeHeader />
                 </View>

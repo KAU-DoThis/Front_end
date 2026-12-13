@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 
 import { formatAmount, formatWon } from '@/lib/format';
@@ -19,25 +18,29 @@ export interface TutorialMoveResult {
 }
 
 interface TutorialSuccessSheetProps {
+    isOpen: boolean;
+    /** 닫히는 동안에도 내용이 남아 있게, 시트가 다 내려간 뒤(onClosed)에 비운다. */
     result: TutorialMoveResult | null;
-    /** 다음 기능 보기 (시트를 내려도 같다) */
+    /** 다음 기능 보기 */
     onNext: () => void;
     onRetry: () => void;
+    /** 시트가 다 내려간 뒤 */
+    onClosed: () => void;
 }
 
 /** 00-5-6 체험 성공 시트 */
-export function TutorialSuccessSheet({ result, onNext, onRetry }: TutorialSuccessSheetProps) {
-    // 닫히는 동안에도 내용이 사라지지 않게 마지막 결과를 들고 있는다.
-    const [shownResult, setShownResult] = useState(result);
-    if (result && result !== shownResult) {
-        setShownResult(result);
-    }
-
+export function TutorialSuccessSheet({
+    isOpen,
+    result,
+    onNext,
+    onRetry,
+    onClosed,
+}: TutorialSuccessSheetProps) {
     return (
         // 배경을 눌러 닫지 않는다. 시트 배경이 위쪽 완료 칩을 덮어서, 칩을 누르면 '다음 기능 보기'로 넘어가 버린다.
         // 다음 기능 보기 · 한 번 더 해보기 중 하나를 골라야 닫힌다.
-        <BottomSheet isOpen={result !== null} onClose={onNext} isDismissible={false}>
-            {shownResult && (
+        <BottomSheet isOpen={isOpen} onClose={onNext} onClosed={onClosed} isDismissible={false}>
+            {result && (
                 <View className="gap-3">
                     <View className="flex-row items-center gap-3">
                         <TutorialMascot pose="yay" width={53} height={72} isCropped />
@@ -46,13 +49,13 @@ export function TutorialSuccessSheet({ result, onNext, onRetry }: TutorialSucces
                                 잘했어요! 물방울이 옮겨졌어요
                             </AppText>
                             <AppText className="text-13 text-ink-sub">
-                                {`${shownResult.from.before.name}에서 ${shownResult.to.before.name}로 ${formatWon(shownResult.amount)} 옮겼어요`}
+                                {`${result.from.before.name}에서 ${result.to.before.name}로 ${formatWon(result.amount)} 옮겼어요`}
                             </AppText>
                         </View>
                     </View>
                     <View className="gap-2 rounded-16 bg-surface-app px-3.5 py-3">
-                        <ChangeRow {...shownResult.from} />
-                        <ChangeRow {...shownResult.to} />
+                        <ChangeRow {...result.from} />
+                        <ChangeRow {...result.to} />
                     </View>
                     <AppText className="text-center text-12 leading-[18px] text-ink-sub">
                         {
