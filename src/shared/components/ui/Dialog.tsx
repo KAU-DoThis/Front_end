@@ -104,17 +104,21 @@ export function Dialog({ options, onClosed }: DialogProps) {
     const press = async (button: DialogButton, index: number) => {
         if (isClosing.current) return;
         isClosing.current = true;
-        const result = button.onPress?.();
-        if (result instanceof Promise) {
-            setLoadingIndex(index);
-            // shortcut: 실패해도 닫는다. 실패 안내는 부른 쪽이 한다 (다시 묻는 팝업이 필요해지면 옵션 추가).
-            await result.catch(() => undefined);
+        try {
+            const result = button.onPress?.();
+            if (result instanceof Promise) {
+                setLoadingIndex(index);
+                await result;
+            }
+        } catch {
+            // shortcut: 바로 던진 에러든 Promise 실패든 팝업은 닫는다. 실패 안내는 부른 쪽이 한다 (다시 묻는 팝업이 필요해지면 옵션 추가).
+        } finally {
+            progress.set(
+                withTiming(0, { duration: CLOSE_MS }, (finished) => {
+                    if (finished) runOnJS(onClosed)();
+                }),
+            );
         }
-        progress.set(
-            withTiming(0, { duration: CLOSE_MS }, (finished) => {
-                if (finished) runOnJS(onClosed)();
-            }),
-        );
     };
 
     const dismiss = () => {
