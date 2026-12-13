@@ -101,14 +101,17 @@ export function TransactionsScreen() {
         router.setParams({ tab: '' });
     }, [tabParam, setTab]);
 
-    // 알림함에서 질문을 열러 오면 목록 탭 · 이번 달(month null)로 바꾼다. 질문 배너는 이번 달 목록에만 온다.
+    // 알림함에서 질문을 열러 오면 목록 탭 · 이번 달(month null)로 바꾸고 계좌·블록·상태 필터도 푼다.
+    // 들어올 때 한 번만 바꾼다. (질문을 못 열어 주소 값이 남아도 사용자가 고른 달을 되돌리지 않게)
     // 시트는 이번 달로 바꾼 뒤 연다.
     const isQuestionMonth = params.month === null;
     useEffect(() => {
         if (requestedQuestionId === null) return;
         setTab('LIST');
-        if (!isQuestionMonth) setMonth(null);
-    }, [requestedQuestionId, isQuestionMonth, setTab, setMonth]);
+        applyRouteFilter({ blockId: null, accountId: null });
+        setMonth(null);
+        router.setParams({ blockId: '', accountId: '' });
+    }, [requestedQuestionId, setTab, applyRouteFilter, setMonth]);
 
     const handleChangeBlock = (id: number | null) => {
         setBlockId(id);

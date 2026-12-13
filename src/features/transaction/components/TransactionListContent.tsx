@@ -23,6 +23,7 @@ import { TransactionFilterBar } from '@/features/transaction/components/Transact
 import type { SwipeControl } from '@/features/transaction/components/TransactionRow';
 import { TransactionSummaryCard } from '@/features/transaction/components/TransactionSummaryCard';
 import type {
+    ContextQuestion,
     TransactionItem,
     TransactionListParams,
     TransactionStatusFilter,
@@ -90,18 +91,24 @@ export function TransactionListContent({
     );
 
     // 질문 시트는 답하지 않은 질문 목록에서 찾아 연다. 알림의 질문이 이미 답했거나 7일이 지났으면 목록만 보여준다.
-    // 연 시트는 닫을 때 주소 값을 비우고, 열 수 없는 질문이면 바로 비운다.
+    // 연 질문은 객체째 붙잡아 둔다. 답하면 목록을 다시 받아 그 질문이 빠져도 시트가 결과·규칙 제안을 보여줘야 한다.
     const pendingQuestions = usePendingQuestionsQuery();
-    const [pickedQuestionId, setPickedQuestionId] = useState<number | null>(null);
-    const findPendingQuestion = (questionId: number | null) =>
+    const [pickedQuestion, setPickedQuestion] = useState<ContextQuestion | null>(null);
+    const findPendingQuestion = (questionId: number) =>
         pendingQuestions.data?.find((question) => question.questionId === questionId) ?? null;
-    const isRequestedQuestion =
-        requestedQuestionId !== null && findPendingQuestion(requestedQuestionId) !== null;
-    const shouldSkipRequest =
-        requestedQuestionId !== null && pendingQuestions.isSuccess && !isRequestedQuestion;
+
+    // 알림으로 온 질문은 찾으면 손으로 연 질문처럼 붙잡아 연다. (렌더 중에 상태를 맞춘다)
+    const requestedQuestion =
+        requestedQuestionId === null ? null : findPendingQuestion(requestedQuestionId);
+    if (requestedQuestion && (openSheet !== 'QUESTION' || requestedQuestion !== pickedQuestion)) {
+        setPickedQuestion(requestedQuestion);
+        setOpenSheet('QUESTION');
+    }
+    // 목록을 받았으면 (열었든, 이미 답했거나 7일이 지나 못 열었든) 주소 값을 비운다.
+    const isRequestHandled = requestedQuestionId !== null && pendingQuestions.isSuccess;
     useEffect(() => {
-        if (shouldSkipRequest) onQuestionHandled?.();
-    }, [shouldSkipRequest, onQuestionHandled]);
+        if (isRequestHandled) onQuestionHandled?.();
+    }, [isRequestHandled, onQuestionHandled]);
 
     if (query.isPending) {
         return (
@@ -145,7 +152,9 @@ export function TransactionListContent({
         : null;
 
     const openQuestion = (questionId: number) => {
-        setPickedQuestionId(questionId);
+        const question = findPendingQuestion(questionId);
+        if (!question) return;
+        setPickedQuestion(question);
         setOpenSheet('QUESTION');
     };
 
@@ -280,14 +289,9 @@ export function TransactionListContent({
             />
 
             <ContextQuestionSheet
-                question={findPendingQuestion(
-                    isRequestedQuestion ? requestedQuestionId : pickedQuestionId,
-                )}
-                isOpen={openSheet === 'QUESTION' || isRequestedQuestion}
-                onClose={() => {
-                    setOpenSheet(null);
-                    if (requestedQuestionId !== null) onQuestionHandled?.();
-                }}
+                question={pickedQuestion}
+                isOpen={openSheet === 'QUESTION'}
+                onClose={() => setOpenSheet(null)}
                 // 09-1에서 더치페이로 답하면 그 결제로 더치페이 시트를 연다.
                 onSplit={(payment) => openDutchPay({ mode: 'CREATE', payment })}
             />
