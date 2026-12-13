@@ -16,6 +16,7 @@
     "push": {
         "prompt": {
             "title": "Chúng tôi sẽ báo khi Chobul có câu hỏi về một khoản thanh toán",
+            "message": "Khi có khoản thanh toán lạ, Chobul sẽ hỏi bạn. Bạn có thể trả lời ngay từ thông báo.",
             "later": "Để sau",
             "allow": "Bật thông báo"
         },

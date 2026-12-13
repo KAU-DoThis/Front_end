@@ -17,6 +17,7 @@
     "push": {
         "prompt": {
             "title": "On te prévient quand Chobul a une question sur un paiement",
+            "message": "Si un paiement inconnu apparaît, Chobul vous posera la question. Vous pouvez répondre directement depuis la notification.",
             "later": "Plus tard",
             "allow": "Activer"
         },

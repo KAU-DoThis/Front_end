@@ -17,6 +17,7 @@
     "push": {
         "prompt": {
             "title": "We'll let you know when Chobul has a question about a payment",
+            "message": "When there's a payment Chobul doesn't recognize, it'll ask you. You can answer right from the notification.",
             "later": "Later",
             "allow": "Turn on"
         },

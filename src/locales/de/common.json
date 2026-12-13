@@ -17,6 +17,7 @@
     "push": {
         "prompt": {
             "title": "Wir melden uns, wenn Chobul eine Frage zu einer Zahlung hat",
+            "message": "Wenn eine unbekannte Zahlung auftaucht, fragt Chobul nach. Du kannst direkt in der Benachrichtigung antworten.",
             "later": "Später",
             "allow": "Aktivieren"
         },
