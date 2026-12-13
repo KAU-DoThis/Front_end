@@ -12,6 +12,7 @@ import {
     COACH_MESSAGE_MOCK,
     COACH_ROOM_MOCK,
     coachAcceptMock,
+    coachChoicesMock,
     coachTextMock,
     coachUndoMock,
 } from './coachMock';
@@ -41,11 +42,13 @@ export const sendCoachMessage = (
     signal?: AbortSignal,
 ): Promise<CoachMessageResponse> => {
     if (USE_MOCK) {
-        // 목업: "옮겨"가 들어가면 제안 카드, 아니면 문장만
-        return mockResponse(
-            body.text.includes('옮겨') ? COACH_MESSAGE_MOCK : coachTextMock,
-            signal,
-        );
+        // 목업: "옮겨"가 들어가면 제안 카드, "나눠"면 되묻기, 아니면 문장만
+        const response = body.text.includes('옮겨')
+            ? COACH_MESSAGE_MOCK
+            : body.text.includes('나눠')
+              ? coachChoicesMock
+              : coachTextMock;
+        return mockResponse(response, signal);
     }
     return request<CoachMessageResponse>({
         method: 'POST',

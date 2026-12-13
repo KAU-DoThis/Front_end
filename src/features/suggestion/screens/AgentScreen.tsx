@@ -1,6 +1,7 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
     ActivityIndicator,
     BackHandler,
@@ -142,6 +143,13 @@ function AgentRoomContent({ room }: { room: AgentRoom }) {
     const [undoTarget, setUndoTarget] = useState<CoachMove | null>(null);
     /** 한 번이라도 말을 보냈으면 추천 질문 칩을 숨긴다. */
     const [hasSent, setHasSent] = useState(false);
+    /** 초불이가 되물은 답 (다음 말을 보내면 지운다) */
+    const [choices, setChoices] = useState<{ items: string[]; allowFreeText: boolean } | null>(
+        null,
+    );
+    /** 말할 때마다 서버가 다시 정해 주는 기분 (없으면 방 입장 기분) */
+    const [replyMood, setReplyMood] = useState<AgentMoodCode | null>(null);
+    const { t } = useTranslation('suggestion');
 
     const { data: coachRoom } = useCoachRoomQuery();
     const sendMessage = useSendCoachMessageMutation();
@@ -153,7 +161,12 @@ function AgentRoomContent({ room }: { room: AgentRoom }) {
         panel.kind === 'result'
             ? (moves.find((move) => move.proposalId === panel.proposalId) ?? null)
             : null;
-    const mood = devMood && devMood !== 'OFFLINE' ? devMood : resultMove ? 'HAPPY' : room.mood.code;
+    const mood =
+        devMood && devMood !== 'OFFLINE'
+            ? devMood
+            : resultMove
+              ? 'HAPPY'
+              : (replyMood ?? coachRoom?.mood ?? room.mood.code);
     const offline = devMood ? devMood === 'OFFLINE' : !room.aiAvailable;
     // 결과를 찾지 못하면(앱을 다시 켜 기록이 사라짐) 기본 패널을 보여준다.
     const isHomePanel =
@@ -224,6 +237,7 @@ function AgentRoomContent({ room }: { room: AgentRoom }) {
         const controller = new AbortController();
         abortRef.current = controller;
         setHasSent(true);
+        setChoices(null);
         setPanel({ kind: 'thinking', text });
         // 말풍선 없이 초불이 고민 동작(thinking)으로만 기다리는 중임을 보여준다.
         setBubble(null);
@@ -233,6 +247,12 @@ function AgentRoomContent({ room }: { room: AgentRoom }) {
                 onSuccess: (response) => {
                     if (controller.signal.aborted) return;
                     setBubble(response.text);
+                    if (response.mood) setReplyMood(response.mood);
+                    setChoices(
+                        response.choices.length > 0
+                            ? { items: response.choices, allowFreeText: response.allowFreeText }
+                            : null,
+                    );
                     // 카드 없이 문장만 오면(일반 질문 · AI가 답하지 못함) 말풍선으로만 답한다.
                     setPanel(
                         response.card?.type === 'TRANSFER_PROPOSAL'
@@ -360,7 +380,11 @@ function AgentRoomContent({ room }: { room: AgentRoom }) {
         return (
             <AgentHomePanel
                 room={room}
-                suggestions={hasSent ? [] : (coachRoom?.suggestions ?? [])}
+                suggestions={choices?.items ?? (hasSent ? [] : (coachRoom?.suggestions ?? []))}
+                suggestionsTitle={choices ? t('home.choicesTitle') : undefined}
+                chatDisabledPlaceholder={
+                    choices && !choices.allowFreeText ? t('chatInput.choiceOnly') : undefined
+                }
                 onCommand={handleCommand}
             />
         );
@@ -473,7 +497,7 @@ function getObjectLabels(room: AgentRoom): RoomObjectLabel[] {
 }
 
 type DevMood = AgentMoodCode | 'OFFLINE';
-const DEV_MOODS: DevMood[] = ['HAPPY', 'PROUD', 'WORRIED', 'SAD', 'ALERT', 'OFFLINE'];
+const DEV_MOODS: DevMood[] = ['HAPPY', 'NEUTRAL', 'WORRIED', 'SAD', 'ANGRY', 'OFFLINE'];
 
 /** 개발 빌드에서만: 초불이 기분 6가지를 눌러 바꿔 본다. */
 function MoodDevChips({

@@ -29,17 +29,13 @@ export const BASE_ACTION: MascotAction = 'idle_breath';
 /** 방금 재생한 액션의 가중치에 곱한다. (같은 동작이 연달아 나오지 않게) */
 const RECENT_PENALTY = 0.3;
 
-/**
- * 서버 기분 코드 → 기분 5단계
- * HAPPY는 서버에서 '문제 없음' 기본값이라 중간으로 보고, PROUD를 행복으로 본다.
- * TODO: 가정 — 백엔드에 기분 코드가 아직 없어서(명세 초안 기준) ALERT를 분노로 둔다. 서버 확정되면 맞춘다.
- */
+/** 서버 기분 코드 → 기분 5단계. ANGRY는 서버가 아직 주지 않는다. */
 const MOOD_BY_CODE: Record<AgentMoodCode, MascotMood> = {
-    PROUD: 'happy',
-    HAPPY: 'neutral',
+    HAPPY: 'happy',
+    NEUTRAL: 'neutral',
     WORRIED: 'worried',
     SAD: 'sad',
-    ALERT: 'angry',
+    ANGRY: 'angry',
 };
 
 export const toMascotMood = (code: AgentMoodCode): MascotMood => MOOD_BY_CODE[code];

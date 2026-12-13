@@ -1,26 +1,34 @@
 import deCommon from './de/common.json';
 import deReport from './de/report.json';
+import deSuggestion from './de/suggestion.json';
 import deTransaction from './de/transaction.json';
 import enCommon from './en/common.json';
 import enReport from './en/report.json';
+import enSuggestion from './en/suggestion.json';
 import enTransaction from './en/transaction.json';
 import esCommon from './es/common.json';
 import esReport from './es/report.json';
+import esSuggestion from './es/suggestion.json';
 import esTransaction from './es/transaction.json';
 import frCommon from './fr/common.json';
 import frReport from './fr/report.json';
+import frSuggestion from './fr/suggestion.json';
 import frTransaction from './fr/transaction.json';
 import jaCommon from './ja/common.json';
 import jaReport from './ja/report.json';
+import jaSuggestion from './ja/suggestion.json';
 import jaTransaction from './ja/transaction.json';
 import koCommon from './ko/common.json';
 import koReport from './ko/report.json';
+import koSuggestion from './ko/suggestion.json';
 import koTransaction from './ko/transaction.json';
 import viCommon from './vi/common.json';
 import viReport from './vi/report.json';
+import viSuggestion from './vi/suggestion.json';
 import viTransaction from './vi/transaction.json';
 import zhCommon from './zh/common.json';
 import zhReport from './zh/report.json';
+import zhSuggestion from './zh/suggestion.json';
 import zhTransaction from './zh/transaction.json';
 
 /** 앱에서 고를 수 있는 언어 (첫 번째가 기본값). 서버에는 Accept-Language로 이 코드를 그대로 보낸다. */
@@ -47,14 +55,54 @@ export const LANGUAGE_NAMES: Record<Language, string> = {
  * 새 네임스페이스를 만들면 모든 언어에 등록한다. (ko가 기준, 나머지는 ko를 번역해 채운다)
  */
 export const resources = {
-    ko: { common: koCommon, report: koReport, transaction: koTransaction },
-    en: { common: enCommon, report: enReport, transaction: enTransaction },
-    ja: { common: jaCommon, report: jaReport, transaction: jaTransaction },
-    zh: { common: zhCommon, report: zhReport, transaction: zhTransaction },
-    es: { common: esCommon, report: esReport, transaction: esTransaction },
-    fr: { common: frCommon, report: frReport, transaction: frTransaction },
-    de: { common: deCommon, report: deReport, transaction: deTransaction },
-    vi: { common: viCommon, report: viReport, transaction: viTransaction },
+    ko: {
+        common: koCommon,
+        report: koReport,
+        suggestion: koSuggestion,
+        transaction: koTransaction,
+    },
+    en: {
+        common: enCommon,
+        report: enReport,
+        suggestion: enSuggestion,
+        transaction: enTransaction,
+    },
+    ja: {
+        common: jaCommon,
+        report: jaReport,
+        suggestion: jaSuggestion,
+        transaction: jaTransaction,
+    },
+    zh: {
+        common: zhCommon,
+        report: zhReport,
+        suggestion: zhSuggestion,
+        transaction: zhTransaction,
+    },
+    es: {
+        common: esCommon,
+        report: esReport,
+        suggestion: esSuggestion,
+        transaction: esTransaction,
+    },
+    fr: {
+        common: frCommon,
+        report: frReport,
+        suggestion: frSuggestion,
+        transaction: frTransaction,
+    },
+    de: {
+        common: deCommon,
+        report: deReport,
+        suggestion: deSuggestion,
+        transaction: deTransaction,
+    },
+    vi: {
+        common: viCommon,
+        report: viReport,
+        suggestion: viSuggestion,
+        transaction: viTransaction,
+    },
 } as const;
 
 export const DEFAULT_NAMESPACE = 'common';

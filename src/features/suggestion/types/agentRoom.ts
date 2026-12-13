@@ -28,8 +28,8 @@ export interface AgentRoom {
     aiAvailable: boolean;
 }
 
-/** 위에서부터 먼저 맞는 하나를 서버가 고른다. */
-export type AgentMoodCode = 'ALERT' | 'SAD' | 'WORRIED' | 'PROUD' | 'HAPPY';
+/** 서버 기분 코드 (Back_end Mood). ANGRY는 서버가 나중에 추가할 예정이라 미리 둔다. */
+export type AgentMoodCode = 'HAPPY' | 'NEUTRAL' | 'WORRIED' | 'SAD' | 'ANGRY';
 
 export interface AgentMood {
     code: AgentMoodCode;

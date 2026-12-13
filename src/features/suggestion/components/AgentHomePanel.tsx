@@ -12,14 +12,24 @@ import { PressableScale } from './PressableScale';
 
 interface AgentHomePanelProps {
     room: AgentRoom;
-    /** 바로 시키기 칩 (방 입장 추천 질문, 비면 숨김) */
+    /** 바로 시키기 칩 (방 입장 추천 질문 또는 되묻기 답, 비면 숨김) */
     suggestions: string[];
+    /** 칩 위 제목. 없으면 '바로 시키기' */
+    suggestionsTitle?: string;
+    /** 있으면 채팅바를 막고 이 안내를 보여준다. (고를 답만 받을 때) */
+    chatDisabledPlaceholder?: string;
     /** 칩을 누르거나 채팅바로 보낸 명령 */
     onCommand: (text: string) => void;
 }
 
 /** 방 아래 패널 (시안 1): 오늘 쓸 수 있는 돈 · 바로 시키기 · 초불이가 한 일 · 채팅바 */
-export function AgentHomePanel({ room, suggestions, onCommand }: AgentHomePanelProps) {
+export function AgentHomePanel({
+    room,
+    suggestions,
+    suggestionsTitle = '바로 시키기',
+    chatDisabledPlaceholder,
+    onCommand,
+}: AgentHomePanelProps) {
     return (
         <View className="gap-4.5">
             <View className="flex-row items-center gap-3">
@@ -36,7 +46,9 @@ export function AgentHomePanel({ room, suggestions, onCommand }: AgentHomePanelP
 
             {suggestions.length > 0 && (
                 <View className="gap-2.5">
-                    <AppText className="font-semibold text-13 text-ink-sub">바로 시키기</AppText>
+                    <AppText className="font-semibold text-13 text-ink-sub">
+                        {suggestionsTitle}
+                    </AppText>
                     <View className="flex-row flex-wrap gap-2">
                         {suggestions.map((command) => (
                             <PressableScale
@@ -72,7 +84,7 @@ export function AgentHomePanel({ room, suggestions, onCommand }: AgentHomePanelP
                 </View>
             )}
 
-            <ChatInput onSubmit={onCommand} />
+            <ChatInput onSubmit={onCommand} disabledPlaceholder={chatDisabledPlaceholder} />
         </View>
     );
 }
