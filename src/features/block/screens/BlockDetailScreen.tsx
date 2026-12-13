@@ -84,6 +84,19 @@ export function BlockDetailScreen() {
     const menuItems: BlockMenuItem[] = [
         { label: '이름 바꾸기', onPress: () => openForm('rename') },
         { label: '블록 수정', onPress: () => openForm('edit') },
+        // 금융상품 비교(19)는 서버가 목표형만 항상 결과를 준다. (고정지출형은 400)
+        ...(detail?.block.type === 'GOAL'
+            ? [
+                  {
+                      label: '맞는 적금 보기',
+                      onPress: () =>
+                          router.push({
+                              pathname: '/product-compare/[blockId]',
+                              params: { blockId: String(detail.block.blockId) },
+                          }),
+                  },
+              ]
+            : []),
         // 기본 블록(기본 생활비)은 서버가 지우지 못하게 막아서 메뉴에서 뺀다.
         ...(detail && !detail.block.isDefault
             ? [{ label: '블록 삭제', onPress: confirmDelete, isDanger: true }]
