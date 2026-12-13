@@ -55,18 +55,21 @@ function TransactionsHeader({ onPressQuickInput }: TransactionsHeaderProps) {
 /**
  * 09 내역 · 11 소비 분석 (하단 탭 '내역')
  * 주소 값으로 필터를 받는다. 홈 계좌 카드 → accountId(09-2), 블록 상세 → blockId
- * 절약 탭 '소비 분석' → tab=ANALYSIS
+ * 절약 탭 '소비 분석' → tab=ANALYSIS, 알림함 맥락 질문 알림 → questionId(09-1 시트)
  */
 export function TransactionsScreen() {
     const {
         accountId,
         blockId,
         tab: tabParam,
+        questionId: questionParam,
     } = useLocalSearchParams<{
         accountId?: string;
         blockId?: string;
         tab?: string;
+        questionId?: string;
     }>();
+    const requestedQuestionId = toId(questionParam);
     const [isQuickInputOpen, setIsQuickInputOpen] = useState(false);
     const tab = useTransactionFilterStore((state) => state.tab);
     const params = useTransactionFilterStore((state) => state.params);
@@ -98,6 +101,18 @@ export function TransactionsScreen() {
         router.setParams({ tab: '' });
     }, [tabParam, setTab]);
 
+    // 알림함에서 질문을 열러 오면 목록 탭 · 이번 달(month null)로 바꾸고 계좌·블록·상태 필터도 푼다.
+    // 들어올 때 한 번만 바꾼다. (질문을 못 열어 주소 값이 남아도 사용자가 고른 달을 되돌리지 않게)
+    // 시트는 이번 달로 바꾼 뒤 연다.
+    const isQuestionMonth = params.month === null;
+    useEffect(() => {
+        if (requestedQuestionId === null) return;
+        setTab('LIST');
+        applyRouteFilter({ blockId: null, accountId: null });
+        setMonth(null);
+        router.setParams({ blockId: '', accountId: '' });
+    }, [requestedQuestionId, setTab, applyRouteFilter, setMonth]);
+
     const handleChangeBlock = (id: number | null) => {
         setBlockId(id);
         router.setParams({ blockId: toParam(id) });
@@ -121,6 +136,9 @@ export function TransactionsScreen() {
                     onChangeStatus={setStatus}
                     onChangeBlock={handleChangeBlock}
                     onChangeAccount={handleChangeAccount}
+                    // 이번 달로 바꾸기 전에 지난달 목록으로 판단해 요청을 지우지 않게 한다.
+                    requestedQuestionId={isQuestionMonth ? requestedQuestionId : null}
+                    onQuestionHandled={() => router.setParams({ questionId: '' })}
                 />
             ) : (
                 <SpendingAnalysisContent month={params.month} onChangeMonth={setMonth} />

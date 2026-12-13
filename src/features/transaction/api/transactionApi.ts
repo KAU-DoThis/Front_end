@@ -6,7 +6,8 @@ import { USE_MOCK } from '@/lib/mock';
 import { blockKeys } from '@/features/block/api/blockKeys';
 
 import type {
-    AnswerQuestionRequest,
+    ContextAnswerResult,
+    ContextQuestion,
     CreateQuickInputRequest,
     QuickInputPreview,
     TransactionListPage,
@@ -15,6 +16,8 @@ import type {
 import {
     TRANSACTION_ERROR_CODE,
     type CategoryResponse,
+    type ContextAnswerResponse,
+    type ContextQuestionListResponse,
     type ManualPreviewResponse,
     type ManualSaveRequest,
     type TransactionBlockSourceResponse,
@@ -25,14 +28,18 @@ import {
 } from '@/features/transaction/types/transactionResponse';
 
 import {
+    toBlockLookup,
     toQuickInputPreview,
+    toSingleTransactionItem,
     toTransactionListPage,
     toTransactionListQuery,
 } from './transactionMapper';
 import {
     answerQuestionMock,
+    createContextRuleMock,
     createQuickInputMock,
     deleteTransactionMock,
+    getPendingQuestionsMock,
     getTransactionListMock,
     keepTransactionMock,
     previewQuickInputMock,
@@ -120,14 +127,54 @@ export const updateTransactionCategory = (
 export const getCategories = (type?: CategoryResponse['type']) =>
     request<CategoryResponse[]>({ method: 'GET', url: '/categories', params: { type } });
 
-// TODO: 맥락 질문은 서버에 아직 없어 목업만 쓴다.
+// 맥락 질문 (백엔드 PR #96). TODO: dev에 머지되면 목업 분기를 지운다.
+
+/** 답하지 않은 맥락 질문 (최근 거래 순). 푸시를 보낸 질문도 들어 있고, 7일이 지난 질문은 서버가 뺀다. */
+export const getPendingQuestions = async (): Promise<ContextQuestion[]> => {
+    const { questions } = USE_MOCK
+        ? await mockResponse(getPendingQuestionsMock)
+        : await request<ContextQuestionListResponse>({
+              method: 'GET',
+              url: '/context-questions',
+              params: { status: 'PENDING' },
+          });
+    return questions;
+};
 
 /**
- * 에이전트 질문에 답한다. (09-1)
- * request<null>({ method: 'POST', url: `/transactions/questions/${questionId}/answer`, data })
+ * 맥락 질문에 답한다. tag는 선택지 중 하나.
+ * 이미 답했거나 닫힌 질문이면 CONTEXT_QUESTION_CLOSED(409)
  */
-export const answerQuestion = (body: AnswerQuestionRequest): Promise<null> =>
-    mockResponse(() => answerQuestionMock(body));
+export const answerQuestion = async ({
+    questionId,
+    tag,
+}: {
+    questionId: number;
+    tag: string;
+}): Promise<ContextAnswerResult> => {
+    if (USE_MOCK) {
+        return mockResponse(() => answerQuestionMock(questionId, tag));
+    }
+    const [response, blocks] = await Promise.all([
+        request<ContextAnswerResponse>({
+            method: 'POST',
+            url: `/context-questions/${questionId}/answer`,
+            data: { tag },
+        }),
+        // 블록 목록은 점 색에만 쓴다. 받지 못해도 답은 끝난다.
+        getBlocksForTransactions().catch(() => []),
+    ]);
+    return {
+        ...response,
+        transaction: toSingleTransactionItem(response.transaction, toBlockLookup(blocks)),
+    };
+};
+
+/** 답한 질문으로 규칙을 저장한다. (답변 결과의 suggestRule을 수락했을 때) 같은 규칙이 있으면 CONTEXT_RULE_DUPLICATE(409) */
+export const createContextRule = (questionId: number): Promise<unknown> =>
+    USE_MOCK
+        ? mockResponse(() => createContextRuleMock(questionId))
+        : request<unknown>({ method: 'POST', url: '/context-rules', data: { questionId } });
 
 // 아래는 서버에 있는 API다. 목업 모드(USE_MOCK)에서는 목업을 쓴다.
 

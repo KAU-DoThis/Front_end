@@ -9,6 +9,10 @@
     "error": {
         "tryAgainLater": "しばらくしてからもう一度お試しください"
     },
+    "tabBar": {
+        "agent": "チョブルの部屋を開く",
+        "agentWithQuestions": "チョブルの部屋を開く、答える質問{{count}}件"
+    },
     "push": {
         "prompt": {
             "title": "チョブルがわからない支払いについて質問するとき、お知らせします",

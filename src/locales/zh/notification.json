@@ -1,0 +1,64 @@
+{
+    "header": {
+        "title": "通知"
+    },
+    "tab": {
+        "ALL": "全部",
+        "WARNING": "警告",
+        "QUESTION": "提问",
+        "NEWS": "动态",
+        "a11y": "{{label}}，{{count}} 条未读"
+    },
+    "chip": {
+        "caution": "注意",
+        "danger": "危险",
+        "question": "待确认",
+        "expired": "已过回答期限"
+    },
+    "item": {
+        "monthDay": "{{month}}月{{day}}日",
+        "unread": "未读",
+        "expiredBody": "已超过 7 天，无法再回答"
+    },
+    "retention": "超过 {{days}} 天的通知会自动删除",
+    "state": {
+        "loading": "正在加载通知",
+        "error": "无法加载通知",
+        "empty": "还没有通知",
+        "moreError": "无法加载更多通知"
+    },
+    "detail": {
+        "header": "消耗速度提醒",
+        "remaining": "剩余{{balance}}  还剩{{days}}天",
+        "chart": {
+            "title": "最近7天支出",
+            "dailyAvg": "日均",
+            "day": "{{day}}日",
+            "usual": "平时每天{{amount}}",
+            "above": "比平时花得多的日子",
+            "a11y": "{{day}}日 {{amount}}"
+        },
+        "depletion": {
+            "title": "按此速度用完的日子",
+            "short": "距期末还差{{days}}天",
+            "none": "本期内不会用完"
+        },
+        "safe": {
+            "title": "为了安全，每天",
+            "sub": "从今天起只花这么多"
+        },
+        "increases": {
+            "title": "比平时花得多的地方"
+        },
+        "action": {
+            "fill": "从其他区块补充",
+            "savingGoal": "设定节约目标"
+        },
+        "state": {
+            "loading": "正在计算消耗速度",
+            "error": "无法加载消耗速度",
+            "noDetail": "此通知没有详情",
+            "blockGone": "区块已删除，无法查看"
+        }
+    }
+}

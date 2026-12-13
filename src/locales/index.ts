@@ -1,32 +1,40 @@
 import deCommon from './de/common.json';
+import deNotification from './de/notification.json';
 import deReport from './de/report.json';
 import deSuggestion from './de/suggestion.json';
 import deTransaction from './de/transaction.json';
 import enCommon from './en/common.json';
+import enNotification from './en/notification.json';
 import enReport from './en/report.json';
 import enSuggestion from './en/suggestion.json';
 import enTransaction from './en/transaction.json';
 import esCommon from './es/common.json';
+import esNotification from './es/notification.json';
 import esReport from './es/report.json';
 import esSuggestion from './es/suggestion.json';
 import esTransaction from './es/transaction.json';
 import frCommon from './fr/common.json';
+import frNotification from './fr/notification.json';
 import frReport from './fr/report.json';
 import frSuggestion from './fr/suggestion.json';
 import frTransaction from './fr/transaction.json';
 import jaCommon from './ja/common.json';
+import jaNotification from './ja/notification.json';
 import jaReport from './ja/report.json';
 import jaSuggestion from './ja/suggestion.json';
 import jaTransaction from './ja/transaction.json';
 import koCommon from './ko/common.json';
+import koNotification from './ko/notification.json';
 import koReport from './ko/report.json';
 import koSuggestion from './ko/suggestion.json';
 import koTransaction from './ko/transaction.json';
 import viCommon from './vi/common.json';
+import viNotification from './vi/notification.json';
 import viReport from './vi/report.json';
 import viSuggestion from './vi/suggestion.json';
 import viTransaction from './vi/transaction.json';
 import zhCommon from './zh/common.json';
+import zhNotification from './zh/notification.json';
 import zhReport from './zh/report.json';
 import zhSuggestion from './zh/suggestion.json';
 import zhTransaction from './zh/transaction.json';
@@ -57,48 +65,56 @@ export const LANGUAGE_NAMES: Record<Language, string> = {
 export const resources = {
     ko: {
         common: koCommon,
+        notification: koNotification,
         report: koReport,
         suggestion: koSuggestion,
         transaction: koTransaction,
     },
     en: {
         common: enCommon,
+        notification: enNotification,
         report: enReport,
         suggestion: enSuggestion,
         transaction: enTransaction,
     },
     ja: {
         common: jaCommon,
+        notification: jaNotification,
         report: jaReport,
         suggestion: jaSuggestion,
         transaction: jaTransaction,
     },
     zh: {
         common: zhCommon,
+        notification: zhNotification,
         report: zhReport,
         suggestion: zhSuggestion,
         transaction: zhTransaction,
     },
     es: {
         common: esCommon,
+        notification: esNotification,
         report: esReport,
         suggestion: esSuggestion,
         transaction: esTransaction,
     },
     fr: {
         common: frCommon,
+        notification: frNotification,
         report: frReport,
         suggestion: frSuggestion,
         transaction: frTransaction,
     },
     de: {
         common: deCommon,
+        notification: deNotification,
         report: deReport,
         suggestion: deSuggestion,
         transaction: deTransaction,
     },
     vi: {
         common: viCommon,
+        notification: viNotification,
         report: viReport,
         suggestion: viSuggestion,
         transaction: viTransaction,

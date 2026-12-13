@@ -12,7 +12,6 @@ import { ApiError } from '@/shared/types/api';
 import { useApplyGoalGuardMutation } from '@/features/block/api/useApplyGoalGuardMutation';
 import { useGoalGuardQuery } from '@/features/block/api/useGoalGuardQuery';
 import { GoalGuardOptionCard } from '@/features/block/components/GoalGuardOptionCard';
-import { GoalGuardPremiumCard } from '@/features/block/components/GoalGuardPremiumCard';
 import { GoalGuardSummaryCard } from '@/features/block/components/GoalGuardSummaryCard';
 import type { GoalGuard } from '@/features/block/types/goalGuard';
 import { GOAL_GUARD_ERROR_CODE } from '@/features/block/types/goalGuard';
@@ -119,10 +118,6 @@ function GoalGuardContent({ guard }: GoalGuardContentProps) {
                             onPress={() => setSelectedId(option.optionId)}
                         />
                     ))}
-                </View>
-
-                <View className="mt-4">
-                    <GoalGuardPremiumCard />
                 </View>
             </ScrollView>
 

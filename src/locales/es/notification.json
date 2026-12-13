@@ -1,0 +1,64 @@
+{
+    "header": {
+        "title": "Notificaciones"
+    },
+    "tab": {
+        "ALL": "Todas",
+        "WARNING": "Alertas",
+        "QUESTION": "Preguntas",
+        "NEWS": "Novedades",
+        "a11y": "{{label}}, {{count}} sin leer"
+    },
+    "chip": {
+        "caution": "Atención",
+        "danger": "Riesgo",
+        "question": "Por revisar",
+        "expired": "Plazo vencido"
+    },
+    "item": {
+        "monthDay": "{{day}}/{{month}}",
+        "unread": "Sin leer",
+        "expiredBody": "Han pasado más de 7 días y ya no puedes responder"
+    },
+    "retention": "Las notificaciones de más de {{days}} días se eliminan automáticamente",
+    "state": {
+        "loading": "Cargando notificaciones",
+        "error": "No se pudieron cargar las notificaciones",
+        "empty": "Aún no tienes notificaciones",
+        "moreError": "No se pudieron cargar más notificaciones"
+    },
+    "detail": {
+        "header": "Alerta de ritmo de gasto",
+        "remaining": "Quedan {{balance}} · {{days}} días",
+        "chart": {
+            "title": "Gastado en los últimos 7 días",
+            "dailyAvg": "Media diaria",
+            "day": "{{day}}",
+            "usual": "Habitual {{amount}}/día",
+            "above": "Más de lo habitual",
+            "a11y": "Día {{day}}: {{amount}}"
+        },
+        "depletion": {
+            "title": "A este ritmo se agota el",
+            "short": "Faltan {{days}} días para el fin del periodo",
+            "none": "No se agota en este periodo"
+        },
+        "safe": {
+            "title": "Para ir seguro, al día",
+            "sub": "Desde hoy, solo esto"
+        },
+        "increases": {
+            "title": "Gastaste más de lo habitual en"
+        },
+        "action": {
+            "fill": "Rellenar desde otro bloque",
+            "savingGoal": "Crear meta de ahorro"
+        },
+        "state": {
+            "loading": "Calculando el ritmo de gasto",
+            "error": "No se pudo cargar el ritmo de gasto",
+            "noDetail": "Esta notificación no tiene detalles",
+            "blockGone": "El bloque fue eliminado"
+        }
+    }
+}
