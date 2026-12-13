@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, Alert, FlatList, Pressable, View } from 'react-native';
+import { ActivityIndicator, FlatList, Pressable, View } from 'react-native';
 
 import { AppText } from '@/shared/components/ui/AppText';
 import { getWaterColor } from '@/shared/components/ui/BlockBeaker';
@@ -29,6 +29,7 @@ import type {
     TransactionListParams,
     TransactionStatusFilter,
 } from '@/features/transaction/types/transaction';
+import { showDialog } from '@/shared/components/ui/Dialog';
 
 type OpenSheet = 'QUESTION' | 'BLOCK' | 'ACCOUNT' | 'DUTCH_PAY' | null;
 
@@ -114,18 +115,17 @@ export function TransactionListContent({
     const { t } = useTranslation('transaction');
     // 질문 목록을 못 받았으면 아무 반응 없이 넘어가지 않고 다시 받게 한다.
     const showQuestionLoadError = (onDismiss?: () => void) =>
-        Alert.alert(
-            t('contextQuestion.loadError'),
-            t('error.tryAgainLater', { ns: 'common' }),
-            [
-                { text: t('action.close', { ns: 'common' }), style: 'cancel', onPress: onDismiss },
+        showDialog({
+            title: t('contextQuestion.loadError'),
+            message: t('error.tryAgainLater', { ns: 'common' }),
+            buttons: [
+                { text: t('action.close', { ns: 'common' }), role: 'cancel', onPress: onDismiss },
                 {
                     text: t('action.retry', { ns: 'common' }),
                     onPress: () => pendingQuestions.refetch(),
                 },
             ],
-            { onDismiss },
-        );
+        });
     // 알림으로 왔는데 질문 목록을 못 받았으면 안내한다. 다시 받아 찾으면 위에서 시트를 연다.
     // 실패할 때마다(errorUpdatedAt) 한 번씩 띄우고, 닫으면 주소 값을 비운다.
     const requestFailedAt =
@@ -207,10 +207,10 @@ export function TransactionListContent({
                 { transactionId, action },
                 {
                     onError: () =>
-                        Alert.alert(
-                            action === 'KEEP' ? '유지하지 못했어요' : '지우지 못했어요',
-                            '잠시 후 다시 시도해 주세요.',
-                        ),
+                        showDialog({
+                            title: action === 'KEEP' ? '유지하지 못했어요' : '지우지 못했어요',
+                            message: '잠시 후 다시 시도해 주세요.',
+                        }),
                 },
             );
 
@@ -218,10 +218,15 @@ export function TransactionListContent({
             submit();
             return;
         }
-        Alert.alert('이 거래를 지울까요?', '쓴 돈과 블록 잔액에서도 빠져요.', [
-            { text: '취소', style: 'cancel' },
-            { text: '삭제', style: 'destructive', onPress: submit },
-        ]);
+        showDialog({
+            title: '이 거래를 지울까요?',
+            message: '쓴 돈과 블록 잔액에서도 빠져요.',
+            variant: 'danger',
+            buttons: [
+                { text: '취소', role: 'cancel' },
+                { text: '삭제', onPress: submit },
+            ],
+        });
     };
 
     const header = (
