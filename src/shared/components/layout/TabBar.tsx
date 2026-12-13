@@ -1,5 +1,6 @@
 import { router, type Tabs } from 'expo-router';
 import type { ComponentProps } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Image, Pressable, View, type ImageSourcePropType } from 'react-native';
 
 import { cn } from '@/lib/cn';
@@ -10,7 +11,7 @@ import { colors } from '@/styles/tokens';
 type TabBarProps = Parameters<NonNullable<ComponentProps<typeof Tabs>['tabBar']>>[0];
 
 interface CustomTabBarProps extends TabBarProps {
-    /** 에이전트 버튼 위 배지 숫자 (0이면 숨김) */
+    /** 에이전트 버튼 위 배지 숫자 (0이면 숨김, 10 이상은 9+) */
     agentBadgeCount?: number;
 }
 
@@ -88,10 +89,15 @@ export function TabBar({ state, navigation, insets, agentBadgeCount = 0 }: Custo
 }
 
 function AgentButton({ badgeCount }: { badgeCount: number }) {
+    const { t } = useTranslation('common');
     return (
         <Pressable
             accessibilityRole="button"
-            accessibilityLabel="초불이의 방 열기"
+            accessibilityLabel={
+                badgeCount > 0
+                    ? t('tabBar.agentWithQuestions', { count: badgeCount })
+                    : t('tabBar.agent')
+            }
             className="h-17 flex-1 items-center justify-end pb-1.5 active:opacity-80"
             onPress={() => router.push('/agent')}
         >
@@ -100,7 +106,9 @@ function AgentButton({ badgeCount }: { badgeCount: number }) {
             </View>
             {badgeCount > 0 && (
                 <View className="absolute -top-7 left-1/2 ml-3 h-5 min-w-5 items-center justify-center rounded-full border-2 border-white bg-primary-700 px-1">
-                    <AppText className="font-bold text-11 text-white">{badgeCount}</AppText>
+                    <AppText className="font-bold text-11 text-white">
+                        {badgeCount > 9 ? '9+' : badgeCount}
+                    </AppText>
                 </View>
             )}
             <AppText className="font-bold text-12 text-primary-700">초불이의 방</AppText>

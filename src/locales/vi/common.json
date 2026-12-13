@@ -8,5 +8,9 @@
     },
     "error": {
         "tryAgainLater": "Vui lòng thử lại sau giây lát"
+    },
+    "tabBar": {
+        "agent": "Mở phòng của Chobul",
+        "agentWithQuestions": "Mở phòng của Chobul, {{count}} câu hỏi cần trả lời"
     }
 }

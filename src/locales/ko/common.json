@@ -8,5 +8,9 @@
     },
     "error": {
         "tryAgainLater": "잠시 후 다시 시도해 주세요"
+    },
+    "tabBar": {
+        "agent": "초불이의 방 열기",
+        "agentWithQuestions": "초불이의 방 열기, 답할 질문 {{count}}개"
     }
 }

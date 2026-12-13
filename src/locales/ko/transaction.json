@@ -66,5 +66,24 @@
             "invalidMyShare": "내 몫이 결제한 돈보다 커서 저장하지 못했어요",
             "alreadyLinked": "이미 다른 더치페이에 들어간 거래가 있어요"
         }
+    },
+    "contextQuestion": {
+        "sheetTitle": "에이전트의 질문",
+        "answer": "답하기",
+        "answering": "보내는 중",
+        "done": "확인",
+        "answerError": "답을 보내지 못했어요. 잠시 후 다시 시도해 주세요",
+        "closed": "이미 답했거나 닫힌 질문이에요",
+        "rule": {
+            "accept": "자동 적용하기",
+            "decline": "괜찮아요",
+            "error": "규칙을 저장하지 못했어요. 잠시 후 다시 시도해 주세요"
+        },
+        "agent": {
+            "subtitle": "질문에 답하는 중",
+            "remaining": "나머지 {{count}}개",
+            "later": "나중에",
+            "optionHint": "이 답으로 바로 답해요"
+        }
     }
 }

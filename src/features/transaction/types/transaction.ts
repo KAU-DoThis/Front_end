@@ -110,35 +110,48 @@ export interface TransactionSummary {
     nextExpectedIncome: { label: string; expectedDate: string } | null;
 }
 
-/** 에이전트가 거래 맥락을 묻는 질문 (09 배너 · 09-1 시트) */
+/**
+ * 에이전트가 거래 맥락을 묻는 질문 (백엔드 PR #96 ContextQuestionResponse)
+ * 09-1 시트 · 초불이의 방에서 쓴다. 문장(text · meta)은 서버가 만든 그대로 보여준다.
+ */
 export interface ContextQuestion {
     questionId: number;
     transactionId: number;
-    /** 배너 첫 줄 (예: 네이버페이 38,000원(굵게), 무엇을 샀는지 알려줄래요?) */
-    bannerMessage: RichText;
-    /** 시트 말풍선 (예: 어제 결제한 네이버페이 38,000원(굵게), 무엇을 샀어요?) */
-    sheetMessage: RichText;
-    /** ISO 8601 */
-    occurredAt: string;
-    /** 예: 신한카드 ••12 */
-    accountLabel: string;
-    options: ContextAnswerOption[];
+    type: 'UNKNOWN_ITEM' | 'PERSONAL_TRANSFER' | 'LOW_CONFIDENCE' | 'LATE_NIGHT_FOOD';
+    /** 답하지 않은 질문은 PENDING(발송 전) · SENT(푸시 보냄) */
+    status: 'PENDING' | 'SENT' | 'ANSWERED' | 'EXPIRED';
+    /** 예: 어제 결제한 네이버페이 38,000원, 무엇을 샀어요? */
+    text: string;
+    /** 예: 10월 13일 화 19:22 · 신한카드 ••12 */
+    meta: string;
+    /** 맨 앞이 가장 그럴듯한 답 */
+    options: { tag: string; label: string }[];
+    /** 직접 적기를 받을 수 있는지 (지금 서버는 항상 false) */
+    allowFreeText: boolean;
+    freeTextNotice: string;
 }
 
-export interface ContextAnswerOption {
-    /** 서버에 보내는 값 */
-    code: string;
-    /** 예: 생필품 · 나눠서 냄 (더치페이) */
-    label: string;
-    /** 한 줄을 다 쓰는 선택지 (나눠서 냄) */
-    isWide: boolean;
-    /** 확정 버튼 문구 (예: 생필품으로 답하기) */
-    buttonTitle: string;
-    /** 이 답을 고르면 어떻게 바뀌는지 (예: 생활/생필품(굵게)으로 바꾸고 / 생활비 블록에 그대로 둬요) */
-    result: { message: RichText; block: TransactionBlock & { fillRate: number } };
-    /** 같은 답을 전에도 했으면 규칙으로 저장할지 묻는다. (없으면 null) */
-    ruleSuggestion: RichText | null;
+/** 거래 목록에 같이 오는 가장 최근 미답변 질문 (09 배너) */
+export interface AgentQuestionPreview {
+    questionId: number;
+    text: string;
+    /** 예: 답해주면 소비 분석이 정확해져요 */
+    subText: string | null;
 }
+
+/** 질문에 답한 결과 (POST /context-questions/{questionId}/answer). 거래는 화면 모양으로 바꿔 둔다. */
+export interface ContextAnswerResult {
+    questionId: number;
+    tag: string;
+    /** 예: 생활/생필품으로 바꾸고 생활비 블록에 그대로 둬요 */
+    resultText: string;
+    transaction: TransactionItem;
+    /** 같은 답이 두 번째면 규칙 저장을 권한다. 수락하면 POST /context-rules */
+    suggestRule: { message: string } | null;
+}
+
+/** 더치페이로 답하는 선택지. 답한 뒤 더치페이 만들기로 이어 준다. */
+export const DUTCH_PAY_TAG = 'DUTCH_PAY';
 
 /** 필터로 고를 수 있는 블록 · 계좌 */
 export interface TransactionFilterOptions {
@@ -166,7 +179,7 @@ export interface TransactionListPage {
     /** 확인 필요 · 임시 건수 (칩 숫자) */
     counts: { needsReview: number; pending: number };
     /** 지금 물어볼 질문 (없으면 null) */
-    agentQuestion: ContextQuestion | null;
+    agentQuestion: AgentQuestionPreview | null;
     /**
      * 블록·계좌 고르기에 쓰는 목록.
      * TODO: 거래 목록 API에는 없다. 블록 목록 · GET /linked-accounts에서 받을지 백엔드와 정한다. (지금은 빈 목록)
@@ -175,16 +188,6 @@ export interface TransactionListPage {
     days: TransactionDay[];
     /** 다음 쪽이 있으면 true */
     hasNext: boolean;
-}
-
-export interface AnswerQuestionRequest {
-    questionId: number;
-    /** 고른 선택지 (직접 적었으면 null) */
-    optionCode: string | null;
-    /** 직접 적은 내용 — 분류에만 쓰고 저장하지 않는다. */
-    freeText: string | null;
-    /** 다음부터 같은 답을 자동으로 적용 */
-    saveRule: boolean;
 }
 
 /** 빠른 입력에서 고를 수 있는 블록 */

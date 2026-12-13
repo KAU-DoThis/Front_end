@@ -8,5 +8,10 @@
     },
     "error": {
         "tryAgainLater": "Inténtalo de nuevo en un momento"
+    },
+    "tabBar": {
+        "agent": "Abrir la habitación de Chobul",
+        "agentWithQuestions_one": "Abrir la habitación de Chobul, {{count}} pregunta por responder",
+        "agentWithQuestions_other": "Abrir la habitación de Chobul, {{count}} preguntas por responder"
     }
 }

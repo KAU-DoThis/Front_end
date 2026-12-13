@@ -66,5 +66,24 @@
             "invalidMyShare": "Ta part dépasse ce que tu as payé, rien n'a été enregistré",
             "alreadyLinked": "Certaines transactions sont déjà dans un autre partage"
         }
+    },
+    "contextQuestion": {
+        "sheetTitle": "Question de ton agent",
+        "answer": "Répondre",
+        "answering": "Envoi",
+        "done": "OK",
+        "answerError": "Impossible d'envoyer la réponse. Réessaie plus tard",
+        "closed": "Cette question a déjà reçu une réponse ou est fermée",
+        "rule": {
+            "accept": "Appliquer automatiquement",
+            "decline": "Non merci",
+            "error": "Impossible d'enregistrer la règle. Réessaie plus tard"
+        },
+        "agent": {
+            "subtitle": "Réponses aux questions",
+            "remaining": "Encore {{count}}",
+            "later": "Plus tard",
+            "optionHint": "Répond avec cette option tout de suite"
+        }
     }
 }
