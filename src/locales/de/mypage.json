@@ -40,7 +40,14 @@
     },
     "agentRulesSheet": {
         "description": "Der Agent folgt diesen Regeln beim Einordnen deiner Ausgaben",
-        "empty": "Noch keine Regeln gespeichert"
+        "empty": "Noch keine Regeln gespeichert",
+        "delete": "Regel löschen",
+        "deleteConfirm": {
+            "title": "Diese Regel löschen?",
+            "message": "Der Agent fragt bei diesen Umsätzen wieder nach.",
+            "confirm": "Löschen"
+        },
+        "deleteError": "Regel konnte nicht gelöscht werden"
     },
     "notificationSettings": "Benachrichtigungseinstellungen",
     "faq": "Häufige Fragen",

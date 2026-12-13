@@ -40,7 +40,14 @@
     },
     "agentRulesSheet": {
         "description": "代理在分类消费时会遵循这些规则",
-        "empty": "还没有记住的规则"
+        "empty": "还没有记住的规则",
+        "delete": "删除规则",
+        "deleteConfirm": {
+            "title": "要删除这条规则吗？",
+            "message": "删除后，代理会再次询问这类交易。",
+            "confirm": "删除"
+        },
+        "deleteError": "无法删除规则"
     },
     "notificationSettings": "通知设置",
     "faq": "常见问题",

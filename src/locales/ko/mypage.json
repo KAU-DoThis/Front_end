@@ -40,7 +40,14 @@
     },
     "agentRulesSheet": {
         "description": "에이전트가 소비를 나눌 때 이 규칙을 따라요",
-        "empty": "아직 기억한 규칙이 없어요"
+        "empty": "아직 기억한 규칙이 없어요",
+        "delete": "규칙 지우기",
+        "deleteConfirm": {
+            "title": "이 규칙을 지울까요?",
+            "message": "지우면 이 거래를 다시 물어봐요.",
+            "confirm": "지우기"
+        },
+        "deleteError": "규칙을 지우지 못했어요"
     },
     "notificationSettings": "알림 설정",
     "faq": "자주 묻는 질문",

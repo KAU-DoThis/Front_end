@@ -1,6 +1,7 @@
 import type { LinkedAccountListResponse } from '@/features/connection/types/connection';
 import type {
     AgentRule,
+    AgentRuleListResponse,
     MyProfile,
     NotificationSettings,
     NotificationSettingsPatch,
@@ -95,12 +96,38 @@ export const getLinkedAccounts = async (): Promise<LinkedAccountListResponse> =>
     };
 };
 
-/**
- * 에이전트가 기억한 규칙.
- * TODO: 규칙 목록 API가 나오면 서버 모드에서 연결한다. 지금은 시안의 예시 문장 하나만 목업으로 보여준다.
- */
-export const getAgentRules = (): Promise<AgentRule[]> =>
-    delay(() => [{ ruleId: 1, text: '밤 9시 이후 배달은 야근 식대로 분류' }]);
+/** 목업 규칙 (시안 예시 문장). 메모리에만 두므로 앱을 끄면 처음 값으로 돌아간다. */
+let mockAgentRules: AgentRule[] = [
+    {
+        ruleId: 1,
+        questionType: 'CATEGORY',
+        target: '배달 · 밤 9시 이후',
+        answer: '야근 식대',
+        createdAt: '2026-12-01T21:30:00',
+    },
+];
+
+/** 에이전트가 기억한 규칙 목록 (GET /context-rules) */
+export const getAgentRules = async (): Promise<AgentRule[]> => {
+    if (USE_MOCK) {
+        return delay(() => [...mockAgentRules]);
+    }
+    const { rules } = await request<AgentRuleListResponse>({
+        method: 'GET',
+        url: '/context-rules',
+    });
+    return rules;
+};
+
+/** 규칙 삭제 (DELETE /context-rules/{ruleId}). 지우면 그 거래도 다시 물어본다. */
+export const deleteAgentRule = async (ruleId: number): Promise<void> => {
+    if (USE_MOCK) {
+        return delay(() => {
+            mockAgentRules = mockAgentRules.filter((rule) => rule.ruleId !== ruleId);
+        });
+    }
+    await request<unknown>({ method: 'DELETE', url: `/context-rules/${ruleId}` });
+};
 
 /** 목업 알림 설정 (시안 기본값). 메모리에만 두므로 앱을 끄면 처음 값으로 돌아간다. */
 let mockNotificationSettings: NotificationSettings = {

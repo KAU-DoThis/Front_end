@@ -10,11 +10,25 @@ export interface UserSettingsResponse {
     nickname: string | null;
 }
 
-/** 에이전트가 대화하며 기억한 소비 분류 규칙 한 개 */
+/**
+ * 에이전트가 기억한 규칙 한 개 (Back_end ContextRuleResponse).
+ * 같은 질문에 같은 답을 반복하면 규칙으로 저장하고, 그 뒤로는 묻지 않고 자동으로 적용한다.
+ * target · answer는 서버가 만든 문구라 앱에서 번역하지 않는다.
+ */
 export interface AgentRule {
     ruleId: number;
-    /** 서버(에이전트)가 만든 문장이라 앱에서 번역하지 않는다. */
-    text: string;
+    /** 어떤 질문에서 만든 규칙인지 (화면에는 쓰지 않는다) */
+    questionType: string;
+    /** 어떤 거래에 적용하는지 (예: "네이버페이 · 저녁 15~22시") */
+    target: string;
+    /** 적용할 답 (예: "생활/생필품") */
+    answer: string;
+    createdAt: string;
+}
+
+/** GET /context-rules */
+export interface AgentRuleListResponse {
+    rules: AgentRule[];
 }
 
 /** 에이전트 질문을 얼마나 자주 받을지: 가져올 때마다 / 하루 3번까지 / 하루 1번 모아서(저녁 9시) */

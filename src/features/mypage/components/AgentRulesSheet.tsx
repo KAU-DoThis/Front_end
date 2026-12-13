@@ -1,11 +1,13 @@
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, View } from 'react-native';
+import { ActivityIndicator, Alert, Pressable, View } from 'react-native';
 
+import { useDeleteAgentRuleMutation } from '@/features/mypage/api/useDeleteAgentRuleMutation';
 import type { AgentRule } from '@/features/mypage/types/mypage';
 import { cn } from '@/lib/cn';
 import { AppText } from '@/shared/components/ui/AppText';
 import { BottomSheet } from '@/shared/components/ui/BottomSheet';
 import { Button } from '@/shared/components/ui/Button';
+import { Icon } from '@/shared/components/ui/Icon';
 import { colors } from '@/styles/tokens';
 
 interface AgentRulesSheetProps {
@@ -19,7 +21,7 @@ interface AgentRulesSheetProps {
 
 /**
  * 에이전트가 기억한 규칙 목록 (마이 화면 '에이전트가 기억한 규칙' 줄을 누르면 열린다).
- * 시안이 없어 마이 화면 설정 줄처럼 구분선으로 나눈 문장 목록으로 그린다.
+ * 시안이 없어 마이 화면 설정 줄처럼 구분선으로 나눈 목록으로 그린다. (어떤 거래 → 적용할 답 · 지우기)
  */
 export function AgentRulesSheet({
     isOpen,
@@ -41,15 +43,7 @@ export function AgentRulesSheet({
                 );
             }
             return rules.map((rule, index) => (
-                <View
-                    key={rule.ruleId}
-                    className={cn(
-                        'min-h-[52px] justify-center py-3',
-                        index < rules.length - 1 && 'border-b border-line-soft',
-                    )}
-                >
-                    <AppText>{rule.text}</AppText>
-                </View>
+                <RuleRow key={rule.ruleId} rule={rule} isLast={index === rules.length - 1} />
             ));
         }
         if (isError) {
@@ -83,5 +77,63 @@ export function AgentRulesSheet({
         >
             <View className="pb-6">{content}</View>
         </BottomSheet>
+    );
+}
+
+interface RuleRowProps {
+    rule: AgentRule;
+    isLast: boolean;
+}
+
+/** 어떤 거래(target) + 적용할 답(answer) + 지우기. 지우기 전에 한 번 더 묻는다. */
+function RuleRow({ rule, isLast }: RuleRowProps) {
+    const { t } = useTranslation('mypage');
+    const { t: tCommon } = useTranslation('common');
+    const { mutate: deleteRule, isPending } = useDeleteAgentRuleMutation();
+
+    const handleDelete = () => {
+        Alert.alert(
+            t('agentRulesSheet.deleteConfirm.title'),
+            t('agentRulesSheet.deleteConfirm.message'),
+            [
+                { text: tCommon('action.cancel'), style: 'cancel' },
+                {
+                    text: t('agentRulesSheet.deleteConfirm.confirm'),
+                    style: 'destructive',
+                    onPress: () =>
+                        deleteRule(rule.ruleId, {
+                            onError: () => Alert.alert(t('agentRulesSheet.deleteError')),
+                        }),
+                },
+            ],
+        );
+    };
+
+    return (
+        <View
+            className={cn(
+                'min-h-[60px] flex-row items-center gap-3 py-3',
+                !isLast && 'border-b border-line-soft',
+                isPending && 'opacity-40',
+            )}
+        >
+            <View className="flex-1 gap-0.5">
+                <AppText>{rule.target}</AppText>
+                <AppText className="text-13 text-primary-700">{`→ ${rule.answer}`}</AppText>
+            </View>
+            {isPending ? (
+                <ActivityIndicator size="small" color={colors.ink.sub} />
+            ) : (
+                <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel={`${t('agentRulesSheet.delete')} ${rule.target}`}
+                    hitSlop={12}
+                    onPress={handleDelete}
+                    className="active:opacity-60"
+                >
+                    <Icon name="trash" size={18} color={colors.ink.sub} />
+                </Pressable>
+            )}
+        </View>
     );
 }

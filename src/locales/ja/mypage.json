@@ -40,7 +40,14 @@
     },
     "agentRulesSheet": {
         "description": "エージェントは支出を分類するときにこのルールに従います",
-        "empty": "まだ覚えたルールはありません"
+        "empty": "まだ覚えたルールはありません",
+        "delete": "ルールを削除",
+        "deleteConfirm": {
+            "title": "このルールを削除しますか？",
+            "message": "削除すると、この取引についてまた質問します。",
+            "confirm": "削除"
+        },
+        "deleteError": "ルールを削除できませんでした"
     },
     "notificationSettings": "通知設定",
     "faq": "よくある質問",

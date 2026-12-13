@@ -40,7 +40,14 @@
     },
     "agentRulesSheet": {
         "description": "El agente sigue estas reglas al clasificar tus gastos",
-        "empty": "Aún no hay reglas guardadas"
+        "empty": "Aún no hay reglas guardadas",
+        "delete": "Eliminar regla",
+        "deleteConfirm": {
+            "title": "¿Eliminar esta regla?",
+            "message": "El agente volverá a preguntar por estas transacciones.",
+            "confirm": "Eliminar"
+        },
+        "deleteError": "No se pudo eliminar la regla"
     },
     "notificationSettings": "Ajustes de notificaciones",
     "faq": "Preguntas frecuentes",

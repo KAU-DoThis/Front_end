@@ -40,7 +40,14 @@
     },
     "agentRulesSheet": {
         "description": "The agent follows these rules when sorting your spending",
-        "empty": "No rules remembered yet"
+        "empty": "No rules remembered yet",
+        "delete": "Delete rule",
+        "deleteConfirm": {
+            "title": "Delete this rule?",
+            "message": "The agent will ask about these transactions again.",
+            "confirm": "Delete"
+        },
+        "deleteError": "Couldn't delete the rule"
     },
     "notificationSettings": "Notification settings",
     "faq": "FAQ",

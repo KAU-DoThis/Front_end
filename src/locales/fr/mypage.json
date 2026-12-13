@@ -40,7 +40,14 @@
     },
     "agentRulesSheet": {
         "description": "L'agent suit ces règles pour classer vos dépenses",
-        "empty": "Aucune règle retenue pour l'instant"
+        "empty": "Aucune règle retenue pour l'instant",
+        "delete": "Supprimer la règle",
+        "deleteConfirm": {
+            "title": "Supprimer cette règle ?",
+            "message": "L'agent vous reposera la question pour ces transactions.",
+            "confirm": "Supprimer"
+        },
+        "deleteError": "Impossible de supprimer la règle"
     },
     "notificationSettings": "Réglages des notifications",
     "faq": "Questions fréquentes",

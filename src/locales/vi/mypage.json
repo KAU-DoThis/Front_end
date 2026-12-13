@@ -40,7 +40,14 @@
     },
     "agentRulesSheet": {
         "description": "Trợ lý dùng các quy tắc này khi phân loại chi tiêu của bạn",
-        "empty": "Chưa có quy tắc nào được ghi nhớ"
+        "empty": "Chưa có quy tắc nào được ghi nhớ",
+        "delete": "Xóa quy tắc",
+        "deleteConfirm": {
+            "title": "Xóa quy tắc này?",
+            "message": "Trợ lý sẽ hỏi lại về các giao dịch này.",
+            "confirm": "Xóa"
+        },
+        "deleteError": "Không xóa được quy tắc"
     },
     "notificationSettings": "Cài đặt thông báo",
     "faq": "Câu hỏi thường gặp",
