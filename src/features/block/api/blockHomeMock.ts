@@ -1,4 +1,5 @@
 import type { BlockHome } from '@/features/block/types/blockHome';
+import { countUnreadNotificationsMock } from '@/features/notification/api/notificationMock';
 
 /**
  * 홈 목업 (시안 v2 01 홈 · 01-1 값 + DB 스키마 모양)
@@ -7,7 +8,10 @@ import type { BlockHome } from '@/features/block/types/blockHome';
  */
 export const BLOCK_HOME_MOCK: BlockHome = {
     totalAssets: 4_577_000,
-    unreadNotificationCount: 1,
+    // 서버처럼 알림함 목업의 안 읽은 수를 그대로 쓴다. (읽으면 홈 점도 같이 사라진다)
+    get unreadNotificationCount() {
+        return countUnreadNotificationsMock();
+    },
     balanceUpdatedAt: '2026-10-14T09:00:00',
     todayGuide: { available: 52_700, blockName: '생활비', balance: 950_000, remainingDays: 18 },
     accounts: [

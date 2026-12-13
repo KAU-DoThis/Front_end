@@ -31,11 +31,14 @@ function chipOf(item: NotificationItem, isExpired: boolean): ChipKind | null {
 }
 
 /**
- * 블록 알림 비커.
- * TODO: 가정 — 응답에 블록 정보가 없어 청록 블록 색에 상태만 바꿔 그린다.
- * 백엔드에 blockId와 함께 블록 색·상태·물 높이를 요청하고, 받으면 그 블록의 비커로 바꾼다.
+ * 블록 알림 비커. 서버가 준 그 블록의 색·상태·물 높이로 그린다.
+ * 블록 정보가 없으면(지운 블록, 서버 반영 전) 청록 블록 색에 상태만 바꿔 그린다.
  */
 function BlockAlertBeaker({ item }: { item: NotificationItem }) {
+    if (item.block) {
+        const { color, status, fillRate } = item.block;
+        return <MiniBeaker size="list" color={color} status={status} fillRate={fillRate} />;
+    }
     const status = item.urgent ? 'DANGER' : item.category === 'WARNING' ? 'CAUTION' : 'SAFE';
     return <MiniBeaker size="list" color="i" status={status} fillRate={60} />;
 }

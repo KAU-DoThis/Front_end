@@ -20,10 +20,12 @@ export function mergeNotificationGroups(pages: NotificationListResponse[]): Noti
 }
 
 /**
- * 답하기 기간(7일)이 지난 질문. 지나면 서버가 답을 막는다. (백엔드 #96)
- * TODO: 가정 — 응답에 판단 필드가 없어 createdAt 기준 7일로 정했다. 서버가 필드를 주면 그 값으로 바꾼다.
+ * 답하기 기간(7일)이 지난 질문. 지나면 서버가 답을 막는다(409). (백엔드 #96)
+ * 서버가 준 expiresAt(답할 수 있는 마지막 시각)을 쓰고, 없으면(서버 반영 전) createdAt 기준 7일로 본다.
  */
 const ANSWER_LIMIT_MS = 7 * 24 * 60 * 60 * 1000;
 
-export const isAnswerExpired = (createdAt: string, now = Date.now()) =>
-    now - Date.parse(`${createdAt}+09:00`) > ANSWER_LIMIT_MS;
+export const isAnswerExpired = (createdAt: string, expiresAt?: string | null, now = Date.now()) =>
+    expiresAt
+        ? now > Date.parse(`${expiresAt}+09:00`)
+        : now - Date.parse(`${createdAt}+09:00`) > ANSWER_LIMIT_MS;

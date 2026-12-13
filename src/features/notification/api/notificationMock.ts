@@ -1,13 +1,15 @@
+import { BLOCK_HOME_MOCK } from '@/features/block/api/blockHomeMock';
+import {
+    BLOCK_NOTIFICATION_TYPES,
+    type BurnRateDetailResponse,
+    type NotificationBlock,
+    type NotificationGroup,
+    type NotificationItem,
+    type NotificationListResponse,
+    type NotificationTab,
+} from '@/features/notification/types/notification';
 import { todayInKorea } from '@/lib/date';
 import { ApiError } from '@/shared/types/api';
-import type {
-    BurnRateDetailResponse,
-    NotificationCategory,
-    NotificationGroup,
-    NotificationItem,
-    NotificationListResponse,
-    NotificationTab,
-} from '@/features/notification/types/notification';
 
 /** 목업 한 쪽 크기. 실제(20)보다 작게 두어 같은 묶음이 두 쪽에 걸치는 경우를 확인한다. */
 export const MOCK_PAGE_SIZE = 5;
@@ -24,11 +26,13 @@ type MockItem = NotificationItem & { daysAgo: number };
 const item = (
     days: number,
     time: string,
-    fields: Omit<NotificationItem, 'createdAt' | 'badge'>,
+    fields: Omit<NotificationItem, 'createdAt' | 'badge' | 'expiresAt' | 'block'>,
 ): MockItem => ({
     ...fields,
     badge: fields.category === 'WARNING' ? '확인 필요' : null,
     createdAt: daysAgo(days, time),
+    // 서버처럼 질문만 답할 수 있는 마지막 시각(생성 후 7일)을 준다.
+    expiresAt: fields.type === 'CONTEXT_QUESTION' ? daysAgo(days - 7, time) : null,
     daysAgo: days,
 });
 
@@ -41,7 +45,7 @@ const MOCK_ITEMS: MockItem[] = [
         urgent: true,
         title: '월세 낼 돈이 150,000원 모자라요',
         body: '16일 납부 전에 다른 블록에서 채워주세요',
-        refId: null,
+        refId: 4,
         read: false,
     }),
     item(0, '09:00:00', {
@@ -51,7 +55,7 @@ const MOCK_ITEMS: MockItem[] = [
         urgent: false,
         title: '생활비가 평소보다 17% 빨리 줄고 있어요',
         body: '최근 7일 하루 평균 68,000원. 이 속도면 28일쯤 바닥나요',
-        refId: null,
+        refId: 1,
         read: false,
     }),
     item(0, '08:12:00', {
@@ -71,7 +75,7 @@ const MOCK_ITEMS: MockItem[] = [
         urgent: false,
         title: '여행 목표가 2주쯤 늦어질 것 같아요',
         body: '이번 달 확보 금액이 120,000원 모자라요. 맞출 방법을 골라보세요',
-        refId: null,
+        refId: 3,
         read: true,
     }),
     item(3, '14:05:00', {
@@ -130,22 +134,38 @@ const MOCK_ITEMS: MockItem[] = [
 // shortcut: 오늘 · 최근 3일 · 그 전으로 나눈다. 서버는 이번 주 월요일 기준이지만 목업은 요일과 관계없이 세 묶음이 다 보이게 했다.
 const labelOf = (days: number) => (days === 0 ? '오늘' : days <= 3 ? '이번 주' : '이전');
 
+/**
+ * 블록 알림이면 홈 목업에서 그 블록의 비커 값을 붙인다. (지운 블록·블록 알림이 아니면 null)
+ * 응답을 만들 때 찾는다. 홈 목업이 이 파일을 불러서, 모듈을 읽을 때 찾으면 순환 참조로 비어 있다.
+ */
+function blockOf({ type, refId }: NotificationItem): NotificationBlock | null {
+    const block = BLOCK_NOTIFICATION_TYPES.includes(type)
+        ? BLOCK_HOME_MOCK.blocks.find((each) => each.blockId === refId)
+        : undefined;
+    if (!block) return null;
+    const { blockId, color, status, fillRate } = block;
+    return { blockId, color, status, fillRate };
+}
+
 /** 서버처럼 분류로 거르고, 한 쪽만 잘라 묶음으로 나눈다. */
 export function getNotificationsMock(tab: NotificationTab, page: number): NotificationListResponse {
     const filtered = MOCK_ITEMS.filter((each) => tab === 'ALL' || each.category === tab);
     const slice = filtered.slice(page * MOCK_PAGE_SIZE, (page + 1) * MOCK_PAGE_SIZE);
 
     const groups: NotificationGroup[] = [];
-    slice.forEach(({ daysAgo: days, ...notification }) => {
+    slice.forEach(({ daysAgo: days, ...rest }) => {
+        const notification = { ...rest, block: blockOf(rest) };
         const label = labelOf(days);
         const last = groups.at(-1);
         if (last?.label === label) last.items.push(notification);
         else groups.push({ label, items: [notification] });
     });
 
-    const counts: Record<NotificationCategory, number> = { WARNING: 0, QUESTION: 0, NEWS: 0 };
+    const counts: Record<NotificationTab, number> = { ALL: 0, WARNING: 0, QUESTION: 0, NEWS: 0 };
     MOCK_ITEMS.forEach((each) => {
-        if (!each.read) counts[each.category] += 1;
+        if (each.read) return;
+        counts[each.category] += 1;
+        counts.ALL += 1;
     });
 
     return {
@@ -155,6 +175,9 @@ export function getNotificationsMock(tab: NotificationTab, page: number): Notifi
         hasNext: filtered.length > (page + 1) * MOCK_PAGE_SIZE,
     };
 }
+
+/** 안 읽은 알림 수 (홈 목업의 unreadNotificationCount = 알림함 counts 합) */
+export const countUnreadNotificationsMock = () => MOCK_ITEMS.filter((each) => !each.read).length;
 
 export function markNotificationReadMock(notificationId: number) {
     const target = MOCK_ITEMS.find((each) => each.notificationId === notificationId);
