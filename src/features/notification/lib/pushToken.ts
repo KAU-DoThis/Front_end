@@ -69,6 +69,19 @@ export async function syncPushToken() {
     }
 }
 
+/**
+ * 푸시를 켤 때 권한을 확인한다. 아직 물을 수 있으면 OS 권한 창을 띄우고, 권한이 생기면 바로 토큰을 등록한다.
+ * blocked: 전에 거절해서 다시 물을 수 없다 → 휴대폰 설정으로 안내한다.
+ */
+export async function ensurePushPermission(): Promise<'granted' | 'denied' | 'blocked'> {
+    const current = await Notifications.getPermissionsAsync();
+    if (!current.granted && !current.canAskAgain) return 'blocked';
+    const { granted } = current.granted ? current : await Notifications.requestPermissionsAsync();
+    if (!granted) return 'denied';
+    await syncPushToken();
+    return 'granted';
+}
+
 /** 로그아웃 때 등록한 토큰을 서버에서 지운다. 실패해도 로그아웃은 이어 간다. */
 export async function removePushToken() {
     try {

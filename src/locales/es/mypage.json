@@ -66,7 +66,12 @@
         "loading": "Cargando ajustes de notificaciones",
         "push": {
             "title": "Notificaciones push",
-            "caption": "Aunque las desactives, seguirán llegando a tu bandeja"
+            "caption": "Aunque las desactives, seguirán llegando a tu bandeja",
+            "permission": {
+                "title": "Las notificaciones están desactivadas",
+                "message": "Activa las notificaciones de FINTRIS en los ajustes del teléfono",
+                "openSettings": "Abrir ajustes"
+            }
         },
         "question": {
             "section": "Preguntas del agente",
