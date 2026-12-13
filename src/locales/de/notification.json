@@ -26,5 +26,39 @@
         "error": "Benachrichtigungen konnten nicht geladen werden",
         "empty": "Noch keine Benachrichtigungen",
         "moreError": "Weitere Benachrichtigungen konnten nicht geladen werden"
+    },
+    "detail": {
+        "header": "Warnung: Ausgabentempo",
+        "remaining": "{{balance}} übrig · noch {{days}} Tage",
+        "chart": {
+            "title": "Ausgaben der letzten 7 Tage",
+            "dailyAvg": "Ø pro Tag",
+            "day": "{{day}}.",
+            "usual": "Üblich {{amount}}/Tag",
+            "above": "Mehr als üblich",
+            "a11y": "{{day}}.: {{amount}}"
+        },
+        "depletion": {
+            "title": "Leer bei diesem Tempo am",
+            "short": "{{days}} Tage bis Monatsende fehlen",
+            "none": "Reicht bis Periodenende"
+        },
+        "safe": {
+            "title": "Sicher bleiben: pro Tag",
+            "sub": "Ab heute nur so viel"
+        },
+        "increases": {
+            "title": "Mehr als üblich ausgegeben für"
+        },
+        "action": {
+            "fill": "Aus anderem Block auffüllen",
+            "savingGoal": "Sparziel festlegen"
+        },
+        "state": {
+            "loading": "Ausgabentempo wird berechnet",
+            "error": "Ausgabentempo konnte nicht geladen werden",
+            "noDetail": "Für diese Benachrichtigung gibt es keine Details",
+            "blockGone": "Der Block wurde gelöscht"
+        }
     }
 }

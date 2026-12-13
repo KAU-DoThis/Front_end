@@ -26,5 +26,39 @@
         "error": "알림을 불러오지 못했어요",
         "empty": "아직 받은 알림이 없어요",
         "moreError": "알림을 더 불러오지 못했어요"
+    },
+    "detail": {
+        "header": "소진 속도 경고",
+        "remaining": "{{balance}} 남음  남은 {{days}}일",
+        "chart": {
+            "title": "최근 7일 쓴 돈",
+            "dailyAvg": "하루 평균",
+            "day": "{{day}}일",
+            "usual": "평소 하루 {{amount}}",
+            "above": "평소보다 많이 쓴 날",
+            "a11y": "{{day}}일 {{amount}}"
+        },
+        "depletion": {
+            "title": "이 속도면 바닥나는 날",
+            "short": "월말까지 {{days}}일 모자람",
+            "none": "기간 안에 바닥나지 않아요"
+        },
+        "safe": {
+            "title": "안전하려면 하루",
+            "sub": "오늘부터 이만큼만"
+        },
+        "increases": {
+            "title": "평소보다 많이 쓴 곳"
+        },
+        "action": {
+            "fill": "다른 블록에서 채우기",
+            "savingGoal": "절약 목표 만들기"
+        },
+        "state": {
+            "loading": "소진 속도를 계산하는 중이에요",
+            "error": "소진 속도를 불러오지 못했어요",
+            "noDetail": "상세 내용을 볼 수 없는 알림이에요",
+            "blockGone": "블록이 삭제돼서 볼 수 없어요"
+        }
     }
 }
