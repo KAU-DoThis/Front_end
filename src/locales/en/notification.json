@@ -40,7 +40,7 @@
         },
         "depletion": {
             "title": "Runs out at this pace",
-            "short": "{{days}} days short of month-end",
+            "short": "{{days}} days short of the period end",
             "none": "Won't run out this period"
         },
         "safe": {

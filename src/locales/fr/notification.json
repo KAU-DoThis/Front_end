@@ -40,7 +40,7 @@
         },
         "depletion": {
             "title": "À ce rythme, épuisé le",
-            "short": "Il manque {{days}} jours avant la fin du mois",
+            "short": "Il manque {{days}} jours avant la fin de la période",
             "none": "Pas épuisé sur la période"
         },
         "safe": {

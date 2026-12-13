@@ -40,7 +40,7 @@
         },
         "depletion": {
             "title": "Leer bei diesem Tempo am",
-            "short": "{{days}} Tage bis Monatsende fehlen",
+            "short": "{{days}} Tage bis Periodenende fehlen",
             "none": "Reicht bis Periodenende"
         },
         "safe": {

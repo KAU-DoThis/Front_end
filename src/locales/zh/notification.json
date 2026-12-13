@@ -40,7 +40,7 @@
         },
         "depletion": {
             "title": "按此速度用完的日子",
-            "short": "距月底还差{{days}}天",
+            "short": "距期末还差{{days}}天",
             "none": "本期内不会用完"
         },
         "safe": {

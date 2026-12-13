@@ -40,7 +40,7 @@
         },
         "depletion": {
             "title": "A este ritmo se agota el",
-            "short": "Faltan {{days}} días para fin de mes",
+            "short": "Faltan {{days}} días para el fin del periodo",
             "none": "No se agota en este periodo"
         },
         "safe": {

@@ -40,7 +40,7 @@
         },
         "depletion": {
             "title": "Với tốc độ này sẽ hết vào",
-            "short": "Thiếu {{days}} ngày đến cuối tháng",
+            "short": "Thiếu {{days}} ngày đến cuối kỳ",
             "none": "Không hết trong kỳ này"
         },
         "safe": {
