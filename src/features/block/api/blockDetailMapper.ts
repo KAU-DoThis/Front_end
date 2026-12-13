@@ -64,6 +64,8 @@ function toSpendingDetail(
             spentAmount: burn.actualSpent,
             plannedAmount:
                 block.rule?.monthlyAmount ?? burn.series[burn.series.length - 1]?.planned ?? 0,
+            depletionDate: burn.expectedDepletionDate,
+            cashRatio: burn.cashRatio,
             totalDays: daysBetween(period.from, period.to) + 1,
             actual: [
                 { day: 0, amount: 0 },

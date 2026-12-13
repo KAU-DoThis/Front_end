@@ -60,6 +60,8 @@ export interface SpendingDetailResponse {
         /** 지난 기간 하루 한 점 (day: 기간 시작일 = 1, actual: 그날까지의 누적). 지난 기간 기록이 없으면 null */
         previousSeries?: { day: number; actual: number }[] | null;
         expectedDepletionDate: string | null;
+        /** 현금 지출 비율 0~100. TODO: 백엔드에 요청한 필드 (아직 없음) */
+        cashRatio?: number | null;
     } | null;
     /** 최대 5건, 최신순 */
     recentTransactions: BlockTransactionResponse[];

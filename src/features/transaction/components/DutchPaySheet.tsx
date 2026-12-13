@@ -1,5 +1,5 @@
 import { useRef, useState, type ComponentRef } from 'react';
-import { ActivityIndicator, Alert, Pressable, View } from 'react-native';
+import { ActivityIndicator, Pressable, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { cn } from '@/lib/cn';
@@ -22,6 +22,7 @@ import { DutchPayPicker } from '@/features/transaction/components/DutchPayPicker
 import { DutchPayTransactionRow } from '@/features/transaction/components/DutchPayTransactionRow';
 import type { TransactionItem } from '@/features/transaction/types/transaction';
 import { DUTCH_PAY_ERROR_CODE } from '@/features/transaction/types/dutchPayResponse';
+import { showDialog } from '@/shared/components/ui/Dialog';
 
 /** 금액 입력 최대 자릿수 (999억 원) */
 const MAX_AMOUNT_DIGITS = 11;
@@ -163,18 +164,22 @@ export function DutchPaySheet({ target, isOpen, onClose }: DutchPaySheetProps) {
         if (editId === null) {
             return;
         }
-        Alert.alert(t('dutchPay.releaseTitle'), t('dutchPay.releaseMessage'), [
-            { text: t('action.cancel', { ns: 'common' }), style: 'cancel' },
-            {
-                text: t('dutchPay.release'),
-                style: 'destructive',
-                onPress: () =>
-                    release.mutate(editId, {
-                        onSuccess: onClose,
-                        onError: () => setErrorMessage(t('dutchPay.error.release')),
-                    }),
-            },
-        ]);
+        showDialog({
+            title: t('dutchPay.releaseTitle'),
+            message: t('dutchPay.releaseMessage'),
+            variant: 'danger',
+            buttons: [
+                { text: t('action.cancel', { ns: 'common' }), role: 'cancel' },
+                {
+                    text: t('dutchPay.release'),
+                    onPress: () =>
+                        release.mutate(editId, {
+                            onSuccess: onClose,
+                            onError: () => setErrorMessage(t('dutchPay.error.release')),
+                        }),
+                },
+            ],
+        });
     };
 
     const isBusy = save.isPending || release.isPending;

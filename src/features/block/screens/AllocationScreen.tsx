@@ -1,6 +1,6 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { Alert, KeyboardAvoidingView, Platform, ScrollView, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, ScrollView, View } from 'react-native';
 
 import { cn } from '@/lib/cn';
 import { formatWon } from '@/lib/format';
@@ -23,6 +23,7 @@ import { AllocationSummaryCard } from '@/features/block/components/AllocationSum
 import { AllocationTargetRow } from '@/features/block/components/AllocationTargetRow';
 import type { AllocationDraft, AllocationTarget } from '@/features/block/types/waitingFund';
 import { WAITING_FUND_ERROR_CODE } from '@/features/block/types/waitingFund';
+import { showDialog } from '@/shared/components/ui/Dialog';
 
 type AllocationMode = 'MANUAL' | 'AI';
 
@@ -151,24 +152,29 @@ function AllocationContent({ draft }: AllocationContentProps) {
                 onSuccess: () => router.back(),
                 onError: (error) => {
                     if (!(error instanceof ApiError)) {
-                        Alert.alert('나누지 못했어요', '잠시 후 다시 시도해 주세요');
+                        showDialog({
+                            title: '나누지 못했어요',
+                            message: '잠시 후 다시 시도해 주세요',
+                        });
                         return;
                     }
                     switch (error.code) {
                         case WAITING_FUND_ERROR_CODE.VERSION_CONFLICT:
-                            Alert.alert(
-                                '블록 잔액이 바뀌었어요',
-                                '바뀐 잔액으로 다시 계산했어요. 확인하고 다시 눌러 주세요',
-                            );
+                            showDialog({
+                                title: '블록 잔액이 바뀌었어요',
+                                message: '바뀐 잔액으로 다시 계산했어요. 확인하고 다시 눌러 주세요',
+                            });
                             simulation.refetch();
                             return;
                         case WAITING_FUND_ERROR_CODE.NOT_FOUND:
-                            Alert.alert('나눌 돈이 없어요', '이미 다 나눴을 수 있어요', [
-                                { text: '확인', onPress: router.back },
-                            ]);
+                            showDialog({
+                                title: '나눌 돈이 없어요',
+                                message: '이미 다 나눴을 수 있어요',
+                                buttons: [{ text: '확인', onPress: router.back }],
+                            });
                             return;
                         default:
-                            Alert.alert('나누지 못했어요', error.message);
+                            showDialog({ title: '나누지 못했어요', message: error.message });
                     }
                 },
             },

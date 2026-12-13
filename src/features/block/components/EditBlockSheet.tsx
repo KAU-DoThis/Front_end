@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Alert, View } from 'react-native';
+import { View } from 'react-native';
 
 import { AmountInput } from '@/shared/components/ui/AmountInput';
 import { AppText } from '@/shared/components/ui/AppText';
@@ -17,6 +17,7 @@ import {
     lastDayOfMonth,
 } from '@/features/block/utils/blockDate';
 import { formatPayDay, formatSpendingPeriod } from '@/features/block/utils/blockSetupText';
+import { showDialog } from '@/shared/components/ui/Dialog';
 
 import { DayPickerSheet } from './DayPickerSheet';
 import { MonthPickerSheet } from './MonthPickerSheet';
@@ -166,10 +167,10 @@ function EditBlockForm({ detail, initialPicker, onDone }: EditBlockFormProps) {
                         saveError.code === 'BLOCK_VERSION_CONFLICT'
                     ) {
                         // 상세는 mutation이 다시 불러온다. 시트를 닫아 다음에 새 값으로 열리게 한다.
-                        Alert.alert(
-                            '다른 곳에서 바뀌었어요',
-                            '새로 불러온 내용으로 다시 고쳐 주세요.',
-                        );
+                        showDialog({
+                            title: '다른 곳에서 바뀌었어요',
+                            message: '새로 불러온 내용으로 다시 고쳐 주세요.',
+                        });
                         onDone();
                     }
                 },

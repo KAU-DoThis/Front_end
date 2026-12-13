@@ -1,6 +1,5 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Alert } from 'react-native';
 
 import { formatMonthDay, formatWon } from '@/lib/format';
 import { BottomSheet } from '@/shared/components/ui/BottomSheet';
@@ -18,6 +17,7 @@ import {
     remindGoalOutcomeLater,
     type GoalOutcomeTarget,
 } from '@/features/block/utils/goalOutcomeDismissal';
+import { showDialog } from '@/shared/components/ui/Dialog';
 
 import { GoalAchievedContent } from './GoalAchievedContent';
 import { GoalOverdueContent } from './GoalOverdueContent';
@@ -74,18 +74,24 @@ export function GoalOutcomeSheet({
                 onError: (error) => {
                     if (error instanceof ApiError) {
                         if (error.code === GOAL_OUTCOME_ERROR_CODE.VERSION_CONFLICT) {
-                            Alert.alert(
-                                '블록이 바뀌었어요',
-                                '바뀐 값으로 다시 불러왔어요. 확인하고 다시 눌러 주세요',
-                            );
+                            showDialog({
+                                title: '블록이 바뀌었어요',
+                                message: '바뀐 값으로 다시 불러왔어요. 확인하고 다시 눌러 주세요',
+                            });
                             return;
                         }
                         if (error.code === GOAL_OUTCOME_ERROR_CODE.NOTHING_SAVED) {
-                            Alert.alert('모은 돈이 없어요', '다른 방법을 골라 주세요');
+                            showDialog({
+                                title: '모은 돈이 없어요',
+                                message: '다른 방법을 골라 주세요',
+                            });
                             return;
                         }
                     }
-                    Alert.alert('반영하지 못했어요', '잠시 후 다시 시도해 주세요');
+                    showDialog({
+                        title: '반영하지 못했어요',
+                        message: '잠시 후 다시 시도해 주세요',
+                    });
                 },
             },
         );
@@ -103,14 +109,14 @@ export function GoalOutcomeSheet({
     };
 
     const confirmCleanup = () => {
-        Alert.alert(
-            `${name} 블록을 정리할까요?`,
-            balance > 0 ? `모은 ${formatWon(balance)}은 나눌 돈으로 돌아가요` : undefined,
-            [
-                { text: '취소', style: 'cancel' },
+        showDialog({
+            title: `${name} 블록을 정리할까요?`,
+            message: balance > 0 ? `모은 ${formatWon(balance)}은 나눌 돈으로 돌아가요` : undefined,
+            variant: 'danger',
+            buttons: [
+                { text: '취소', role: 'cancel' },
                 {
                     text: '정리하기',
-                    style: 'destructive',
                     onPress: () =>
                         apply(
                             'CLEANUP',
@@ -124,7 +130,7 @@ export function GoalOutcomeSheet({
                         ),
                 },
             ],
-        );
+        });
     };
 
     /**

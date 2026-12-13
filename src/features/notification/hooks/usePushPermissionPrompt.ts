@@ -2,9 +2,9 @@ import * as Notifications from 'expo-notifications';
 import * as SecureStore from 'expo-secure-store';
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Alert } from 'react-native';
 
 import { syncPushToken } from '@/features/notification/lib/pushToken';
+import { showDialog } from '@/shared/components/ui/Dialog';
 
 /** 알림 권한을 한 번 물어봤는지 (AsyncStorage 사용 금지 → expo-secure-store) */
 const ASKED_KEY = 'pushPermissionAsked';
@@ -25,16 +25,21 @@ export function usePushPermissionPrompt() {
             if (!isActive) return;
             await SecureStore.setItemAsync(ASKED_KEY, 'true');
             if (status !== 'undetermined' || !canAskAgain) return;
-            Alert.alert(t('push.prompt.title'), undefined, [
-                { text: t('push.prompt.later'), style: 'cancel' },
-                {
-                    text: t('push.prompt.allow'),
-                    onPress: async () => {
-                        const { granted } = await Notifications.requestPermissionsAsync();
-                        if (granted) await syncPushToken();
+            showDialog({
+                title: t('push.prompt.title'),
+                message: t('push.prompt.message'),
+                buttons: [
+                    { text: t('push.prompt.later'), role: 'cancel' },
+                    {
+                        text: t('push.prompt.allow'),
+                        onPress: async () => {
+                            const { granted } = await Notifications.requestPermissionsAsync();
+                            if (granted) await syncPushToken();
+                        },
                     },
-                },
-            ]);
+                ],
+                mascot: true,
+            });
         })().catch(() => undefined);
         return () => {
             isActive = false;

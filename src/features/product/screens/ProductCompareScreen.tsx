@@ -1,6 +1,6 @@
 import { useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { Alert, Linking, Pressable, ScrollView, View } from 'react-native';
+import { Linking, Pressable, ScrollView, View } from 'react-native';
 
 import { cn } from '@/lib/cn';
 import { formatMonthDay } from '@/lib/format';
@@ -20,6 +20,7 @@ import {
     PRODUCT_SORT_LABEL,
     ProductSortSheet,
 } from '@/features/product/components/ProductSortSheet';
+import { showDialog } from '@/shared/components/ui/Dialog';
 import type { ProductComparison, ProductSort, ProductType } from '@/features/product/types/product';
 
 const TYPE_OPTIONS: SegmentedOption<ProductType>[] = [
@@ -105,7 +106,7 @@ function ProductCompareContent({
         try {
             await Linking.openURL(url);
         } catch {
-            Alert.alert('페이지를 열지 못했어요', '잠시 후 다시 시도해 주세요');
+            showDialog({ title: '페이지를 열지 못했어요', message: '잠시 후 다시 시도해 주세요' });
         }
     };
 

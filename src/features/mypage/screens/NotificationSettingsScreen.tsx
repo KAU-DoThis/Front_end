@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Alert, Linking, ScrollView, View } from 'react-native';
+import { Linking, ScrollView, View } from 'react-native';
 
 import { useNotificationSettingsQuery } from '@/features/mypage/api/useNotificationSettingsQuery';
 import { useUpdateNotificationSettingsMutation } from '@/features/mypage/api/useUpdateNotificationSettingsMutation';
@@ -20,6 +20,7 @@ import { AppText } from '@/shared/components/ui/AppText';
 import { ScreenState } from '@/shared/components/ui/ScreenState';
 import { SegmentedControl } from '@/shared/components/ui/SegmentedControl';
 import { Toggle } from '@/shared/components/ui/Toggle';
+import { showDialog } from '@/shared/components/ui/Dialog';
 
 const QUESTION_FREQUENCIES: QuestionFrequency[] = ['EVERY_SYNC', 'UP_TO_3', 'DAILY_DIGEST'];
 
@@ -74,7 +75,7 @@ function SettingsContent({ settings }: SettingsContentProps) {
     const update = (patch: NotificationSettingsPatch) => {
         mutate(patch, {
             // 화면 값은 이전으로 돌아가므로 실패만 알린다.
-            onError: () => Alert.alert(tCommon('error.tryAgainLater')),
+            onError: () => showDialog({ title: tCommon('error.tryAgainLater') }),
         });
     };
 
@@ -117,20 +118,26 @@ function SettingsContent({ settings }: SettingsContentProps) {
                             .then((permission) => {
                                 if (permission === 'granted') update({ pushEnabled: true });
                                 if (permission === 'blocked') {
-                                    Alert.alert(
-                                        t('notificationSettingsScreen.push.permission.title'),
-                                        t('notificationSettingsScreen.push.permission.message'),
-                                        [
-                                            { text: tCommon('action.cancel'), style: 'cancel' },
+                                    showDialog({
+                                        title: t(
+                                            'notificationSettingsScreen.push.permission.title',
+                                        ),
+                                        message: t(
+                                            'notificationSettingsScreen.push.permission.message',
+                                        ),
+                                        buttons: [
+                                            { text: tCommon('action.cancel'), role: 'cancel' },
                                             {
-                                                text: t('notificationSettingsScreen.push.permission.openSettings'),
+                                                text: t(
+                                                    'notificationSettingsScreen.push.permission.openSettings',
+                                                ),
                                                 onPress: () => void Linking.openSettings(),
                                             },
                                         ],
-                                    );
+                                    });
                                 }
                             })
-                            .catch(() => Alert.alert(tCommon('error.tryAgainLater')));
+                            .catch(() => showDialog({ title: tCommon('error.tryAgainLater') }));
                     }}
                     accessibilityLabel={t('notificationSettingsScreen.push.title')}
                 />

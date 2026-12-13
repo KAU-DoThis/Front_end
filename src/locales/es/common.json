@@ -17,6 +17,7 @@
     "push": {
         "prompt": {
             "title": "Te avisaremos cuando Chobul tenga una pregunta sobre un pago",
+            "message": "Si aparece un pago que Chobul no reconoce, te preguntará. Puedes responder desde la notificación.",
             "later": "Más tarde",
             "allow": "Activar"
         },

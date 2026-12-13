@@ -2,7 +2,7 @@ import Constants from 'expo-constants';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, Alert, Pressable, ScrollView, View } from 'react-native';
+import { ActivityIndicator, Pressable, ScrollView, View } from 'react-native';
 
 import { useAuthStore } from '@/features/auth/stores/authStore';
 import { useAgentRulesQuery } from '@/features/mypage/api/useAgentRulesQuery';
@@ -18,6 +18,7 @@ import { ScreenHeader } from '@/shared/components/layout/ScreenHeader';
 import { AppText } from '@/shared/components/ui/AppText';
 import { Icon } from '@/shared/components/ui/Icon';
 import { colors } from '@/styles/tokens';
+import { showDialog } from '@/shared/components/ui/Dialog';
 
 const APP_VERSION = Constants.expoConfig?.version ?? '-';
 
@@ -33,15 +34,18 @@ export function MyPageScreen() {
     const showComingSoon = useComingSoonAlert();
 
     const handleLogout = () => {
-        Alert.alert(t('logoutConfirm.title'), t('logoutConfirm.message'), [
-            { text: tCommon('action.cancel'), style: 'cancel' },
-            {
-                text: t('logoutConfirm.confirm'),
-                style: 'destructive',
-                // 로그아웃하면 루트 레이아웃이 로그인 화면으로 보낸다.
-                onPress: () => void logout(),
-            },
-        ]);
+        showDialog({
+            title: t('logoutConfirm.title'),
+            message: t('logoutConfirm.message'),
+            buttons: [
+                { text: tCommon('action.cancel'), role: 'cancel' },
+                {
+                    text: t('logoutConfirm.confirm'),
+                    // 로그아웃하면 루트 레이아웃이 로그인 화면으로 보낸다.
+                    onPress: logout,
+                },
+            ],
+        });
     };
 
     return (
@@ -101,7 +105,7 @@ export function MyPageScreen() {
 /** 아직 화면이 없는 줄을 눌렀을 때 '준비 중이에요'를 띄운다. */
 function useComingSoonAlert() {
     const { t } = useTranslation('mypage');
-    return () => Alert.alert(t('comingSoon'));
+    return () => showDialog({ title: t('comingSoon') });
 }
 
 /** 아바타 + 이름 + 이메일. 들어갈 화면이 없어 누를 수 없고 화살표도 두지 않는다. */

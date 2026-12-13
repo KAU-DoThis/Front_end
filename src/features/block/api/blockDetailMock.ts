@@ -11,6 +11,18 @@ function homeBlock(blockId: number) {
     return block;
 }
 
+/** 하루 사용액(천 원) → 소진 속도 누적 점 (0일째 = 0) */
+function toCumulative(dailyThousands: number[]) {
+    let amount = 0;
+    return [
+        { day: 0, amount: 0 },
+        ...dailyThousands.map((daily, index) => ({
+            day: index + 1,
+            amount: (amount += daily * 1000),
+        })),
+    ];
+}
+
 const KST_OFFSET_MS = 9 * 60 * 60 * 1000;
 
 /**
@@ -26,9 +38,9 @@ function daysAgo(days: number, hour: number, minute: number) {
 
 /**
  * 블록 상세 목업 (시안 v2 02 · 02-1 · 02-2 값, 저축·저금통은 시안에 없어 임의 값)
- * 소진 속도 차트: 시안 숫자끼리 서로 맞지 않아(배분 1,500,000 · 사용 550,000 · 17% 빠름)
- * y축 기준을 1,000,000으로 두고 시안 그림 모양에 맞췄다. 실제 값은 서버가 계산해 준다.
- * 지난 기간(9월, 30일)은 총액은 비슷하고 초반에 덜 쓰다 월말에 몰아 쓴 모양이라, 14일째 기준 이번 달이 12% 더 썼다.
+ * 소진 속도 차트(시안 02 예상선): 예산 1,500,000 · 오늘(14일째) 550,000 · 17일 큰 지출 · 28일쯤 바닥
+ * 지난 기간(9월, 30일)은 초반에 덜 쓰다 중순 이후 몰아 쓴 모양이라, 14일째 기준 이번 달이 12% 더 썼다.
+ * 서버처럼 하루 한 점(그날까지 누적)으로 둔다.
  */
 export const BLOCK_DETAIL_MOCK: Record<number, BlockDetail> = {
     1: {
@@ -51,30 +63,17 @@ export const BLOCK_DETAIL_MOCK: Record<number, BlockDetail> = {
             diffPercent: 12,
             paceText: '같은 날 기준 지난달보다 12% 더 씀',
             spentAmount: 550_000,
-            plannedAmount: 1_000_000,
+            plannedAmount: 1_500_000,
+            depletionDate: '2026-10-28',
+            cashRatio: 12,
             totalDays: 31,
-            actual: [
-                { day: 0, amount: 0 },
-                { day: 3, amount: 100_000 },
-                { day: 6, amount: 225_000 },
-                { day: 9, amount: 300_000 },
-                { day: 12, amount: 450_000 },
-                { day: 13, amount: 512_000 },
-                { day: 14, amount: 550_000 },
-            ],
-            previous: [
-                { day: 0, amount: 0 },
-                { day: 3, amount: 70_000 },
-                { day: 6, amount: 160_000 },
-                { day: 9, amount: 250_000 },
-                { day: 12, amount: 380_000 },
-                { day: 14, amount: 490_000 },
-                { day: 18, amount: 600_000 },
-                { day: 21, amount: 690_000 },
-                { day: 24, amount: 790_000 },
-                { day: 27, amount: 900_000 },
-                { day: 30, amount: 980_000 },
-            ],
+            // 14일째(오늘)까지 550,000
+            actual: toCumulative([30, 45, 25, 40, 55, 30, 35, 20, 45, 40, 60, 38, 50, 37]),
+            // 9월(30일): 14일째 490,000 → 17일 장보기 175,000 → 28일에 이번 달 예산을 넘는 속도
+            previous: toCumulative([
+                25, 30, 40, 35, 30, 45, 30, 25, 40, 35, 50, 30, 40, 35, 55, 60, 175, 65, 60, 55, 70,
+                60, 65, 55, 60, 65, 55, 60, 60, 60,
+            ]),
         },
         recentTransactions: [
             {

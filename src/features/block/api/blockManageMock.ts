@@ -99,6 +99,11 @@ export function updateBlockMock(blockId: number, patch: BlockPatch, version?: nu
         if (patch.monthlyAmount !== undefined) {
             detail.monthlyAmount = patch.monthlyAmount;
             detail.allocatedAmount = patch.monthlyAmount;
+            // 예산선도 새 예산으로. 서버 바닥 날짜는 이전 예산 기준이라 지워서 앱이 다시 계산하게 한다.
+            if (detail.burnRate) {
+                detail.burnRate.plannedAmount = patch.monthlyAmount;
+                detail.burnRate.depletionDate = null;
+            }
         }
         if (patch.startDay !== undefined) detail.startDay = patch.startDay;
         if (patch.monthlyAmount !== undefined || patch.startDay !== undefined) {

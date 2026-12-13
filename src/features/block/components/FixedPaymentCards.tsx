@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Alert, Pressable, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
 import { cn } from '@/lib/cn';
 import { AppText } from '@/shared/components/ui/AppText';
@@ -7,6 +7,7 @@ import { Card } from '@/shared/components/ui/Card';
 import { Toggle } from '@/shared/components/ui/Toggle';
 
 import { useUpdateBlockMutation } from '@/features/block/api/useUpdateBlockMutation';
+import { showDialog } from '@/shared/components/ui/Dialog';
 import type { FixedBlockDetail } from '@/features/block/types/blockDetail';
 
 interface RuleRowProps {
@@ -122,7 +123,10 @@ export function PaymentAlertCard({ blockId, alerts }: PaymentAlertCardProps) {
                 if (latestRequestRef.current[key] === requestId) {
                     setValues((prev) => ({ ...prev, [key]: !value }));
                 }
-                Alert.alert('알림 설정을 바꾸지 못했어요', '잠시 후 다시 시도해 주세요.');
+                showDialog({
+                    title: '알림 설정을 바꾸지 못했어요',
+                    message: '잠시 후 다시 시도해 주세요.',
+                });
             })
             .finally(() => {
                 pendingCountRef.current -= 1;
