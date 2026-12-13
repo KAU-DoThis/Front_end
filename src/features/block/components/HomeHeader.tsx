@@ -23,10 +23,14 @@ export function HomeHeader({ hasUnreadNotification = false, onPressQuickInput }:
                 <Logo />
             </Pressable>
             <View className="ml-auto flex-row items-center gap-[22px]">
-                {/* 알림 · 마이 화면은 각 작업에서 연결한다. */}
+                {/* 마이 화면은 그 작업에서 연결한다. */}
                 <HeaderButton icon="plus" label="빠른 입력" onPress={onPressQuickInput} />
                 <View>
-                    <HeaderButton icon="bell" label="알림" />
+                    <HeaderButton
+                        icon="bell"
+                        label="알림"
+                        onPress={() => router.push('/notifications')}
+                    />
                     {hasUnreadNotification && (
                         <View
                             pointerEvents="none"
