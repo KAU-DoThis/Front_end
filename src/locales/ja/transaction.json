@@ -68,6 +68,7 @@
         }
     },
     "contextQuestion": {
+        "loadError": "質問を読み込めませんでした",
         "sheetTitle": "エージェントからの質問",
         "answer": "答える",
         "answering": "送信中",

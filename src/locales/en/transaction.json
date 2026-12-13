@@ -68,6 +68,7 @@
         }
     },
     "contextQuestion": {
+        "loadError": "Couldn't load the question",
         "sheetTitle": "Question from your agent",
         "answer": "Answer",
         "answering": "Sending",
