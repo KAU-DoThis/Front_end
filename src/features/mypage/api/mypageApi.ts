@@ -4,9 +4,12 @@ import type {
     AgentRuleListResponse,
     MyProfile,
     NotificationSettings,
+    NotificationSettingsBody,
     NotificationSettingsPatch,
+    QuestionFrequency,
     UserSettingsResponse,
 } from '@/features/mypage/types/mypage';
+import { changeConsent, getConsentItems } from '@/features/auth/api/authApi';
 import { request } from '@/lib/apiClient';
 import { USE_MOCK } from '@/lib/mock';
 
@@ -142,19 +145,92 @@ let mockNotificationSettings: NotificationSettings = {
     marketingAlert: false,
 };
 
-/**
- * 알림 설정.
- * TODO: 알림 설정 API가 나오면 서버 모드에서 연결한다. 지금은 서버 모드도 목업을 쓴다.
- * TODO: 혜택·소식(marketingAlert)은 가입 때 선택 동의 MARKETING과 같은 값이라, 동의 API와 같이 읽고 쓴다.
- */
-export const getNotificationSettings = (): Promise<NotificationSettings> =>
-    delay(() => ({ ...mockNotificationSettings }));
+const FREQUENCY_FROM_SERVER = {
+    EACH_SYNC: 'EVERY_SYNC',
+    MAX_3_PER_DAY: 'UP_TO_3',
+    DAILY_DIGEST: 'DAILY_DIGEST',
+} as const satisfies Record<NotificationSettingsBody['contextQuestion']['frequency'], QuestionFrequency>;
 
-/** 알림 설정 수정. 바뀐 전체 설정을 돌려준다. */
-export const updateNotificationSettings = (
+const FREQUENCY_TO_SERVER = {
+    EVERY_SYNC: 'EACH_SYNC',
+    UP_TO_3: 'MAX_3_PER_DAY',
+    DAILY_DIGEST: 'DAILY_DIGEST',
+} as const satisfies Record<QuestionFrequency, NotificationSettingsBody['contextQuestion']['frequency']>;
+
+// 서버 quietHours는 '보내지 않는 시간', 앱은 '받는 시간'이라 시작과 끝을 서로 바꾼다.
+const toNotificationSettings = (body: NotificationSettingsBody): NotificationSettings => ({
+    pushEnabled: body.pushEnabled,
+    questionFrequency: FREQUENCY_FROM_SERVER[body.contextQuestion.frequency],
+    quietStart: body.quietHours.end,
+    quietEnd: body.quietHours.start,
+    burnRateAlert: body.blockWarnings.BURN_RATE,
+    paymentShortAlert: body.blockWarnings.FIXED_SHORTAGE,
+    goalShortAlert: body.blockWarnings.GOAL_BEHIND,
+    monthlyNewsAlert: body.news.SAVING_AND_REPORT,
+    marketingAlert: body.news.MARKETING,
+});
+
+/** 화면에 없는 값(dailyGuideTime 등)은 서버 값(base)을 그대로 둔다. */
+const toNotificationSettingsBody = (
+    base: NotificationSettingsBody,
+    settings: NotificationSettings,
+): NotificationSettingsBody => ({
+    ...base,
+    pushEnabled: settings.pushEnabled,
+    contextQuestion: {
+        ...base.contextQuestion,
+        frequency: FREQUENCY_TO_SERVER[settings.questionFrequency],
+    },
+    quietHours: { start: settings.quietEnd, end: settings.quietStart },
+    blockWarnings: {
+        BURN_RATE: settings.burnRateAlert,
+        FIXED_SHORTAGE: settings.paymentShortAlert,
+        GOAL_BEHIND: settings.goalShortAlert,
+    },
+    news: { SAVING_AND_REPORT: settings.monthlyNewsAlert, MARKETING: settings.marketingAlert },
+    // TODO: 가정 — 시안에 끌 때 확인 창이 없어 끄면 바로 확인한 것으로 보낸다. 확인 창이 필요한지 디자인 확인 필요
+    urgentOffConfirmed: base.urgentOffConfirmed || !settings.paymentShortAlert,
+});
+
+const getServerNotificationSettings = () =>
+    request<NotificationSettingsBody>({ method: 'GET', url: '/notifications/settings' });
+
+/** 혜택·소식은 가입 때 선택 동의 MARKETING과 같은 값이라 동의도 같이 바꾼다. */
+async function changeMarketingConsent(agreed: boolean) {
+    const { items } = await getConsentItems();
+    const docVersion = items.find(({ item }) => item === 'MARKETING')?.docVersion;
+    if (!docVersion) throw new Error('MARKETING 동의 문서 버전이 없어요');
+    await changeConsent('MARKETING', { agreed, docVersion });
+}
+
+/** 알림 설정. 혜택·소식은 마케팅 동의까지 반영해 서버가 준다. */
+export const getNotificationSettings = async (): Promise<NotificationSettings> =>
+    USE_MOCK
+        ? delay(() => ({ ...mockNotificationSettings }))
+        : toNotificationSettings(await getServerNotificationSettings());
+
+/**
+ * 알림 설정 수정. 바뀐 전체 설정을 돌려준다.
+ * 서버는 전체를 받아서, 지금 서버 값에 바뀐 값만 덮어 보낸다.
+ * 혜택·소식을 켜면 동의를 먼저 저장하고(없으면 409), 끄면 저장한 뒤 동의도 철회한다.
+ */
+export const updateNotificationSettings = async (
     patch: NotificationSettingsPatch,
-): Promise<NotificationSettings> =>
-    delay(() => {
-        mockNotificationSettings = { ...mockNotificationSettings, ...patch };
-        return { ...mockNotificationSettings };
+): Promise<NotificationSettings> => {
+    if (USE_MOCK) {
+        return delay(() => {
+            mockNotificationSettings = { ...mockNotificationSettings, ...patch };
+            return { ...mockNotificationSettings };
+        });
+    }
+    const base = await getServerNotificationSettings();
+    const next = { ...toNotificationSettings(base), ...patch };
+    if (patch.marketingAlert === true) await changeMarketingConsent(true);
+    const saved = await request<NotificationSettingsBody>({
+        method: 'PUT',
+        url: '/notifications/settings',
+        data: toNotificationSettingsBody(base, next),
     });
+    if (patch.marketingAlert === false) await changeMarketingConsent(false);
+    return toNotificationSettings(saved);
+};

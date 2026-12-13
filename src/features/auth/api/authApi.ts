@@ -230,6 +230,10 @@ export const saveConsents = (body: ConsentSaveRequest, accessToken?: string) =>
         headers: accessToken ? { Authorization: `Bearer ${accessToken}` } : undefined,
     });
 
+/** 동의 변경·철회 (PATCH /users/me/consents/{item}). 선택 항목(MARKETING)은 바로 저장된다. */
+export const changeConsent = (item: AgreementType, body: { agreed: boolean; docVersion: string }) =>
+    request<unknown>({ method: 'PATCH', url: `/users/me/consents/${item}`, data: body });
+
 /** 가입 직후 약관 동의 저장. 문서 버전은 서버가 내려준 값을 그대로 쓴다. */
 export async function saveSignUpConsents(
     agreements: Record<AgreementType, boolean>,
