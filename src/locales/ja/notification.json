@@ -26,5 +26,39 @@
         "error": "お知らせを読み込めませんでした",
         "empty": "まだお知らせはありません",
         "moreError": "お知らせをこれ以上読み込めませんでした"
+    },
+    "detail": {
+        "header": "消費ペース警告",
+        "remaining": "残り{{balance}}  あと{{days}}日",
+        "chart": {
+            "title": "直近7日の支出",
+            "dailyAvg": "1日平均",
+            "day": "{{day}}日",
+            "usual": "ふだん1日{{amount}}",
+            "above": "ふだんより多く使った日",
+            "a11y": "{{day}}日 {{amount}}"
+        },
+        "depletion": {
+            "title": "このペースで底をつく日",
+            "short": "期間終了まで{{days}}日足りない",
+            "none": "期間内に底をつきません"
+        },
+        "safe": {
+            "title": "安全のために1日",
+            "sub": "今日からこれだけ"
+        },
+        "increases": {
+            "title": "ふだんより多く使ったところ"
+        },
+        "action": {
+            "fill": "ほかのブロックから補う",
+            "savingGoal": "節約目標をつくる"
+        },
+        "state": {
+            "loading": "消費ペースを計算しています",
+            "error": "消費ペースを読み込めませんでした",
+            "noDetail": "詳細を見られない通知です",
+            "blockGone": "ブロックが削除されたため見られません"
+        }
     }
 }

@@ -2,6 +2,7 @@ import { BLOCK_HOME_MOCK } from '@/features/block/api/blockHomeMock';
 import type { BlockColorCode } from '@/features/block/types/homeResponse';
 import {
     BLOCK_NOTIFICATION_TYPES,
+    type BurnRateDetailResponse,
     type NotificationBlock,
     type NotificationGroup,
     type NotificationItem,
@@ -9,6 +10,7 @@ import {
     type NotificationTab,
 } from '@/features/notification/types/notification';
 import { todayInKorea } from '@/lib/date';
+import { ApiError } from '@/shared/types/api';
 
 /** 목업 한 쪽 크기. 실제(20)보다 작게 두어 같은 묶음이 두 쪽에 걸치는 경우를 확인한다. */
 export const MOCK_PAGE_SIZE = 5;
@@ -182,4 +184,63 @@ export const countUnreadNotificationsMock = () => MOCK_ITEMS.filter((each) => !e
 export function markNotificationReadMock(notificationId: number) {
     const target = MOCK_ITEMS.find((each) => each.notificationId === notificationId);
     if (target) target.read = true;
+}
+
+/** 오늘에서 days일 뒤 날짜 (yyyy-MM-dd). 지난날은 음수로 준다. */
+function dayFromToday(days: number) {
+    return daysAgo(-days, '').slice(0, 10);
+}
+
+/** 7일 금액 (시안 13-1 막대 비율, 합계 ÷ 7 = 68,000원). 58,000원보다 많이 쓴 날이 aboveUsual */
+const MOCK_SERIES = [50000, 59000, 91000, 47000, 68000, 80000, 81000];
+
+/** 13-1 소진 속도 상세. 서버처럼 BURN_RATE가 아니면 400을 낸다. */
+export function getBurnRateDetailMock(notificationId: number): BurnRateDetailResponse {
+    const target = MOCK_ITEMS.find((each) => each.notificationId === notificationId);
+    if (!target) {
+        throw new ApiError('NOTIFICATION_NOT_FOUND', '알림을 찾을 수 없습니다.', 404);
+    }
+    if (target.type !== 'BURN_RATE') {
+        throw new ApiError('NOTIFICATION_NO_DETAIL', '상세 화면이 없는 알림입니다.', 400);
+    }
+    const usualDailyAvg = 58000;
+    return {
+        notificationId,
+        type: 'BURN_RATE',
+        urgent: false,
+        block: {
+            blockId: 1,
+            name: '생활비',
+            balance: 950000,
+            remainingDays: 18,
+            ...blockOf(target),
+        },
+        headline: '평소보다 17% 빨리 줄고 있어요',
+        recent7Days: {
+            dailyAvg: 68000,
+            usualDailyAvg,
+            series: MOCK_SERIES.map((amount, index) => ({
+                date: dayFromToday(index - (MOCK_SERIES.length - 1)),
+                amount,
+                aboveUsual: amount > usualDailyAvg,
+            })),
+        },
+        depletion: { date: dayFromToday(14), shortDays: 3 },
+        safeDaily: 52700,
+        topIncreases: [
+            {
+                categoryId: 2,
+                label: '배달·외식',
+                summary: '4건 · 밤 10시 이후 3건',
+                extraAmount: 62000,
+            },
+            { categoryId: 3, label: '카페', summary: '6건', extraAmount: 18000 },
+            { categoryId: 7, label: '편의점', summary: '5건', extraAmount: 9000 },
+        ],
+        advice: '배달·외식에 평소보다 62,000원 더 썼어요. 오늘부터 하루 52,700원 안에서 쓰면 기간 끝까지 버틸 수 있어요.',
+        actions: ['FILL_FROM_OTHER', 'CREATE_SAVING_GOAL'],
+        // 절약 목업에서 편의점(22)이 많이 더 쓴 곳 중 절약 후보가 있는 첫 번째
+        savingSuggestionId: 22,
+        calculatedAt: `${todayInKorea()}T09:00:00`,
+    };
 }

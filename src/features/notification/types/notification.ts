@@ -82,3 +82,69 @@ export interface NotificationListResponse {
     retentionDays: number;
     hasNext: boolean;
 }
+
+/** 13-1 상세 화면에서 보여줄 수 있는 버튼 */
+export type BurnRateAction = 'FILL_FROM_OTHER' | 'CREATE_SAVING_GOAL';
+
+/**
+ * GET /notifications/{notificationId} 응답 (백엔드 PR #98 BurnRateDetailResponse)
+ * 지금은 BURN_RATE만 상세가 있고, 볼 때마다 서버가 지금 잔액·거래로 다시 계산한다.
+ */
+export interface BurnRateDetailResponse {
+    notificationId: number;
+    type: NotificationType;
+    urgent: boolean;
+    block: {
+        blockId: number;
+        name: string;
+        balance: number;
+        /** 기간 끝까지 남은 일수 (오늘 포함) */
+        remainingDays: number;
+        /** TODO: Back_end fix/알림-FE-요청 기준. dev에 머지되기 전엔 오지 않는다. (아래 ?도 같음) */
+        color?: BlockColorCode;
+        status?: Status;
+        /** 물 높이 0~100. capacity가 없으면 null */
+        fillRate?: number | null;
+    };
+    /** 서버가 만든 한 줄 요약 (예: 평소보다 17% 빨리 줄고 있어요) */
+    headline: string;
+    recent7Days: {
+        dailyAvg: number;
+        /** 직전 4주 하루 평균. 기록이 없으면 null */
+        usualDailyAvg: number | null;
+        series: {
+            /** yyyy-MM-dd */
+            date: string;
+            amount: number;
+            aboveUsual: boolean;
+        }[];
+    };
+    /** 기간 안에 바닥나지 않으면 null */
+    depletion: {
+        /** 이 속도면 바닥나는 날 (yyyy-MM-dd) */
+        date: string;
+        /** 모자라는 날 수 = 바닥나는 다음 날부터 기간 마지막 날(블록 dueDate)까지, 마지막 날 포함 */
+        shortDays: number;
+    } | null;
+    /** 안전하려면 오늘부터 하루 이만큼만 */
+    safeDaily: number;
+    /** 평소보다 많이 쓴 곳. 더 쓴 금액 순, 최대 3개 */
+    topIncreases: {
+        /** 분류 전 거래 묶음이면 null */
+        categoryId?: number | null;
+        label: string;
+        summary: string;
+        /** 평소 일주일보다 더 쓴 금액 */
+        extraAmount: number;
+    }[];
+    /** 초불이 한마디 (많이 더 쓴 곳 + 하루에 써도 되는 돈) */
+    advice?: string;
+    actions: BurnRateAction[];
+    /**
+     * CREATE_SAVING_GOAL을 누르면 GET /saving-goals/draft?suggestionId=에 넣는다.
+     * 이어 갈 절약 후보가 없으면 null이고 actions에서 CREATE_SAVING_GOAL도 빠진다.
+     */
+    savingSuggestionId?: number | null;
+    /** 한국 시간 (yyyy-MM-ddTHH:mm:ss, 시간대 없음) */
+    calculatedAt: string;
+}

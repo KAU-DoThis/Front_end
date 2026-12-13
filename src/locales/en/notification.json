@@ -26,5 +26,39 @@
         "error": "Couldn't load notifications",
         "empty": "No notifications yet",
         "moreError": "Couldn't load more notifications"
+    },
+    "detail": {
+        "header": "Spending pace alert",
+        "remaining": "{{balance}} left · {{days}} days to go",
+        "chart": {
+            "title": "Spent in the last 7 days",
+            "dailyAvg": "Daily avg",
+            "day": "{{day}}",
+            "usual": "Usual {{amount}}/day",
+            "above": "Above usual",
+            "a11y": "Day {{day}}: {{amount}}"
+        },
+        "depletion": {
+            "title": "Runs out at this pace",
+            "short": "{{days}} days short of the period end",
+            "none": "Won't run out this period"
+        },
+        "safe": {
+            "title": "To stay safe, per day",
+            "sub": "Starting today"
+        },
+        "increases": {
+            "title": "Spending more than usual on"
+        },
+        "action": {
+            "fill": "Fill from another block",
+            "savingGoal": "Set a saving goal"
+        },
+        "state": {
+            "loading": "Calculating your spending pace",
+            "error": "Couldn't load your spending pace",
+            "noDetail": "This alert has no details",
+            "blockGone": "This block was deleted"
+        }
     }
 }

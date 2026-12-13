@@ -26,5 +26,39 @@
         "error": "Impossible de charger les notifications",
         "empty": "Aucune notification pour l'instant",
         "moreError": "Impossible de charger plus de notifications"
+    },
+    "detail": {
+        "header": "Alerte rythme de dépense",
+        "remaining": "{{balance}} restants · encore {{days}} jours",
+        "chart": {
+            "title": "Dépensé ces 7 derniers jours",
+            "dailyAvg": "Moyenne/jour",
+            "day": "{{day}}",
+            "usual": "Habituel {{amount}}/jour",
+            "above": "Plus que d'habitude",
+            "a11y": "Jour {{day}} : {{amount}}"
+        },
+        "depletion": {
+            "title": "À ce rythme, épuisé le",
+            "short": "Il manque {{days}} jours avant la fin de la période",
+            "none": "Pas épuisé sur la période"
+        },
+        "safe": {
+            "title": "Pour rester serein, par jour",
+            "sub": "À partir d'aujourd'hui"
+        },
+        "increases": {
+            "title": "Plus dépensé que d'habitude en"
+        },
+        "action": {
+            "fill": "Remplir depuis un autre bloc",
+            "savingGoal": "Créer un objectif d'épargne"
+        },
+        "state": {
+            "loading": "Calcul du rythme de dépense",
+            "error": "Impossible de charger le rythme de dépense",
+            "noDetail": "Cette notification n'a pas de détails",
+            "blockGone": "Le bloc a été supprimé"
+        }
     }
 }
