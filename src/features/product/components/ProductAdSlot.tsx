@@ -1,12 +1,15 @@
 import { Image, useWindowDimensions } from 'react-native';
 
 import { cn } from '@/lib/cn';
+import { USE_MOCK } from '@/lib/mock';
 
 /** 표준 배너 광고 비율 (320 × 50, 애드몹 BANNER). 화면 가로를 꽉 채우고 높이는 비율로 정한다. */
 const BANNER_ASPECT_RATIO = 320 / 50;
 
+const SHOW_MOCK_AD = USE_MOCK || process.env.EXPO_PUBLIC_DEMO_AD === 'true';
+
 /**
- * shortcut: 발표용 목업 배너 이미지(가상 은행)를 서버 모드에서도 보여준다. 광고 SDK·광고 API가 생기면 이 source를 그 이미지로 바꾼다.
+ * shortcut: 발표용 목업 배너 이미지(가상 은행). 광고 SDK·광고 API가 생기면 이 source를 그 이미지로 바꾼다.
  */
 const BANNER_SOURCE = require('@/assets/images/ads/product-banner-mock.png');
 
@@ -17,6 +20,9 @@ const BANNER_SOURCE = require('@/assets/images/ads/product-banner-mock.png');
  */
 export function ProductAdSlot({ className }: { className?: string }) {
     const { width } = useWindowDimensions();
+
+    // 없는 상품 광고가 실제 공시 목록 옆에 나오지 않게, 목업 모드와 시연 빌드에서만 보여준다.
+    if (!SHOW_MOCK_AD) return null;
 
     return (
         <Image
