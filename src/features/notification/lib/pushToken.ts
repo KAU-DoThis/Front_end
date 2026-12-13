@@ -1,0 +1,72 @@
+import Constants from 'expo-constants';
+import * as Notifications from 'expo-notifications';
+import * as SecureStore from 'expo-secure-store';
+import { Platform } from 'react-native';
+
+import i18n from '@/lib/i18n';
+import { USE_MOCK } from '@/lib/mock';
+
+import { deletePushToken, registerPushToken } from '@/features/notification/api/pushTokenApi';
+
+/**
+ * 푸시 data (백엔드 PR #98 PushDispatcher). type은 NotificationType 이름 그대로다.
+ * TODO: #91 머지 후 type을 notification 타입의 NotificationType으로 좁힌다.
+ */
+export interface PushData {
+    notificationId: number;
+    type: string;
+    /** CONTEXT_QUESTION이면 questionId. 알림에 refId가 없으면 오지 않는다. */
+    refId?: number;
+}
+
+/** 서버에 등록한 Expo 토큰 (로그아웃 때 지우려고 기억한다. AsyncStorage 사용 금지 → expo-secure-store) */
+const REGISTERED_TOKEN_KEY = 'pushToken';
+
+/** Android 8 이상은 채널이 있어야 알림이 뜨고, Android 13 권한 창도 채널을 만든 뒤에 뜬다. */
+export async function setUpNotificationChannel() {
+    if (Platform.OS !== 'android') return;
+    await Notifications.setNotificationChannelAsync('default', {
+        name: i18n.t('common:push.channel'),
+        importance: Notifications.AndroidImportance.DEFAULT,
+    });
+}
+
+/** 이 앱의 Expo 푸시 토큰. projectId는 app.json extra.eas.projectId */
+export async function getExpoPushToken() {
+    const projectId: unknown = Constants.expoConfig?.extra?.eas?.projectId;
+    if (typeof projectId !== 'string') {
+        throw new Error('app.json에 extra.eas.projectId가 없어요');
+    }
+    const { data } = await Notifications.getExpoPushTokenAsync({ projectId });
+    return data;
+}
+
+/**
+ * 권한이 있으면 토큰을 서버에 등록한다. 로그인한 상태에서만 부른다.
+ * 실패(서버 미배포 404 포함)는 조용히 넘기고 다음 실행 때 다시 보낸다.
+ */
+export async function syncPushToken() {
+    try {
+        const { granted } = await Notifications.getPermissionsAsync();
+        if (!granted) return;
+        const token = await getExpoPushToken();
+        // 목업 토큰은 서버가 모르는 값이라 목업 모드에서는 서버에 보내지 않는다.
+        if (USE_MOCK) return;
+        await registerPushToken(token);
+        await SecureStore.setItemAsync(REGISTERED_TOKEN_KEY, token);
+    } catch {
+        // 다음 실행 때 다시 시도한다.
+    }
+}
+
+/** 로그아웃 때 등록한 토큰을 서버에서 지운다. 실패해도 로그아웃은 이어 간다. */
+export async function removePushToken() {
+    try {
+        const token = await SecureStore.getItemAsync(REGISTERED_TOKEN_KEY);
+        if (!token) return;
+        if (!USE_MOCK) await deletePushToken(token);
+        await SecureStore.deleteItemAsync(REGISTERED_TOKEN_KEY);
+    } catch {
+        // 지우지 못한 토큰은 다음 로그인 때 서버가 그 사용자로 옮긴다.
+    }
+}
