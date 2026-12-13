@@ -26,7 +26,7 @@ import type {
 const TABS: NotificationTab[] = ['ALL', 'WARNING', 'QUESTION', 'NEWS'];
 
 const isExpiredQuestion = (item: NotificationItem) =>
-    item.type === 'CONTEXT_QUESTION' && isAnswerExpired(item.createdAt, item.expiresAt);
+    item.type === 'CONTEXT_QUESTION' && isAnswerExpired(item.expiresAt);
 
 interface TabChipProps {
     label: string;
@@ -177,7 +177,7 @@ export function NotificationsScreen() {
                     <TabChip
                         key={each}
                         label={t(`tab.${each}`)}
-                        // 전체 탭은 서버가 숫자를 주지 않는다. (시안도 숫자 없음)
+                        // 전체 탭은 시안에 숫자가 없어 counts.ALL을 보여주지 않는다.
                         count={each === 'ALL' ? 0 : (firstPage?.counts[each] ?? 0)}
                         isSelected={tab === each}
                         onPress={() => setTab(each)}

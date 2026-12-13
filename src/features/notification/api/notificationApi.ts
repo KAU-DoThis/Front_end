@@ -51,7 +51,7 @@ export const markNotificationRead = (notificationId: number) =>
         : request<null>({ method: 'PATCH', url: `/notifications/${notificationId}/read` });
 
 /**
- * 13-1 이상 징후 상세. 지금은 BURN_RATE만 있고 그 밖은 400(NOTIFICATION_NO_DETAIL),
+ * 13-1 이상 징후 상세 (BURN_RATE). FIXED_SHORTAGE는 블록 상세로 보내 부르지 않고, 그 밖은 400(NOTIFICATION_NO_DETAIL),
  * 블록이 지워졌으면 404(NOTIFICATION_BLOCK_GONE). 볼 때마다 서버가 다시 계산한다.
  * TODO: 백엔드 PR #98이 dev에 머지되면 목업 분기를 지운다.
  */
