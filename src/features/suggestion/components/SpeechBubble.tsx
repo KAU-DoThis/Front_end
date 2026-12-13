@@ -12,7 +12,7 @@ import { hangulTypingFrames } from '@/features/suggestion/utils/hangulTyping';
 const BUBBLE_SHADOW = `0px 4px 14px 0px ${withAlpha(colors.primary[900], 0.22)}`;
 
 /** 자음·모음 하나를 치는 간격 */
-const TYPING_INTERVAL_MS = 30;
+const TYPING_INTERVAL_MS = 22;
 
 interface SpeechBubbleProps {
     message: string;
@@ -34,11 +34,20 @@ export function SpeechBubble({ message, tailLeft, className, style, onTyped }: S
     const [typedCount, setTypedCount] = useState(isReducedMotion ? frames.length : 0);
     const isTyped = typedCount >= frames.length;
 
+    // 한 번 그리는 데 간격보다 오래 걸려도 속도가 처지지 않게, 지난 시간만큼 한꺼번에 친다.
     useEffect(() => {
-        if (isTyped) return;
-        const timer = setTimeout(() => setTypedCount((count) => count + 1), TYPING_INTERVAL_MS);
-        return () => clearTimeout(timer);
-    }, [typedCount, isTyped]);
+        if (isReducedMotion) return;
+        const startedAt = Date.now();
+        const timer = setInterval(() => {
+            const count = Math.min(
+                frames.length,
+                Math.floor((Date.now() - startedAt) / TYPING_INTERVAL_MS),
+            );
+            setTypedCount(count);
+            if (count >= frames.length) clearInterval(timer);
+        }, TYPING_INTERVAL_MS);
+        return () => clearInterval(timer);
+    }, [frames.length, isReducedMotion]);
 
     // 다 나온 뒤 onTyped가 바뀌면 다시 불릴 수 있으니, 여러 번 불려도 같은 결과가 되게 쓴다.
     useEffect(() => {
