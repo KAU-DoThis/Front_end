@@ -16,8 +16,8 @@ import {
     coachUndoMock,
 } from './coachMock';
 
-/** 백엔드가 AI 답을 최대 40초 기다린다. 앱 기본 타임아웃(10초)보다 길게 잡는다. */
-const COACH_MESSAGE_TIMEOUT_MS = 45_000;
+/** 백엔드가 AI 답을 최대 40초 기다리고 마지막 조회가 겹치면 더 걸린다. 앱 기본 타임아웃(10초)보다 길게 잡는다. */
+const COACH_MESSAGE_TIMEOUT_MS = 60_000;
 const MOCK_DELAY_MS = 800;
 
 const mockResponse = <T>(value: T, signal?: AbortSignal) =>
