@@ -28,10 +28,7 @@ export interface AgentRoom {
     aiAvailable: boolean;
 }
 
-/**
- * 서버 기분 코드 (Back_end Mood).
- * TODO: ANGRY는 Back_end feat/초불이-기분에 아직 안 올라왔다. 조건은 소진 속도 경고 뒤 3일 이상 하루 평균을 더 쓸 때.
- */
+/** 서버 기분 코드 (Back_end Mood). ANGRY는 소진 속도 경고를 받고도 더 쓸 때 점수와 관계없이 온다. */
 export type AgentMoodCode = 'HAPPY' | 'NEUTRAL' | 'WORRIED' | 'SAD' | 'ANGRY';
 
 export interface AgentMood {

@@ -11,10 +11,10 @@ export interface CoachRoomResponse {
     greeting: string;
     /** 추천 질문 (항상 3개). 누르면 그 글자를 일반 메시지로 보낸다. 배포 서버에 아직 없으면 예전 고정 명령을 보여 준다. */
     suggestions?: string[];
-    /** 초불이 기분 (블록 상태로 정함). TODO: Back_end feat/초불이-기분 기준, dev에 머지되기 전엔 오지 않는다. */
-    mood?: AgentMoodCode | null;
-    /** 기분 점수 0~100 */
-    moodScore?: number | null;
+    /** 초불이 기분. 블록 상태로 정하고, 소진 속도 경고를 받고도 더 쓰면 점수와 관계없이 ANGRY */
+    mood: AgentMoodCode;
+    /** 기분 점수 0~100 (주의 블록 −15, 위험 블록 −30, 블록이 없으면 50) */
+    moodScore: number;
 }
 
 export interface CoachMessageRequest {
@@ -33,7 +33,7 @@ export interface CoachMessageResponse {
     choices?: string[];
     /** false면 choices 중에서만 고른다. (입력창을 막는다) */
     allowFreeText?: boolean;
-    /** 방 입장과 같은 기준의 기분. 오면 갱신한다. (CoachRoomResponse.mood와 같은 TODO) */
+    /** 방 입장과 같은 기준의 기분. 오면 갱신한다. (서버가 기분을 붙이지 않은 답이면 null) */
     mood?: AgentMoodCode | null;
     moodScore?: number | null;
 }
