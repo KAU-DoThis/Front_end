@@ -10,7 +10,7 @@ import type { AgentMoodCode } from '@/features/suggestion/types/agentRoom';
 export type MascotState = 'idle' | 'walking' | 'thinking' | 'talking';
 
 /** 기분 4단계 (분노는 넣지 않는다) */
-export type MascotMood = 'happy' | 'neutral' | 'worried' | 'sad';
+export type MascotMood = 'happy' | 'neutral' | 'worried' | 'sad' | 'angry';
 
 export type MascotAction =
     | 'idle_breath'
@@ -29,19 +29,17 @@ export const BASE_ACTION: MascotAction = 'idle_breath';
 /** 방금 재생한 액션의 가중치에 곱한다. (같은 동작이 연달아 나오지 않게) */
 const RECENT_PENALTY = 0.3;
 
-/**
- * 서버 기분 코드 → 기분 4단계
- * HAPPY는 서버에서 '문제 없음' 기본값이라 중간으로 보고, PROUD를 행복으로 본다. ALERT는 분노 대신 슬픔으로 둔다.
- */
+/** 서버 기분 코드 → 기분 5단계 (1:1). ANGRY는 서버가 아직 주지 않는다 (agentRoom.ts TODO). */
 const MOOD_BY_CODE: Record<AgentMoodCode, MascotMood> = {
-    PROUD: 'happy',
-    HAPPY: 'neutral',
+    HAPPY: 'happy',
+    NEUTRAL: 'neutral',
     WORRIED: 'worried',
     SAD: 'sad',
-    ALERT: 'sad',
+    ANGRY: 'angry',
 };
 
-export const toMascotMood = (code: AgentMoodCode): MascotMood => MOOD_BY_CODE[code];
+// 목록에 없는 코드(예전 PROUD·ALERT, 나중에 생길 값)가 와도 초불이가 사라지지 않게 보통으로 둔다.
+export const toMascotMood = (code: AgentMoodCode): MascotMood => MOOD_BY_CODE[code] ?? 'neutral';
 
 export interface ActionCandidate {
     action: MascotAction;

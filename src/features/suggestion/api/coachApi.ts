@@ -12,12 +12,13 @@ import {
     COACH_MESSAGE_MOCK,
     COACH_ROOM_MOCK,
     coachAcceptMock,
+    coachChoicesMock,
     coachTextMock,
     coachUndoMock,
 } from './coachMock';
 
-/** 백엔드가 AI 답을 최대 40초 기다린다. 앱 기본 타임아웃(10초)보다 길게 잡는다. */
-const COACH_MESSAGE_TIMEOUT_MS = 45_000;
+/** 백엔드가 AI 답을 최대 40초 기다리고 마지막 조회가 겹치면 더 걸린다. 앱 기본 타임아웃(10초)보다 길게 잡는다. */
+const COACH_MESSAGE_TIMEOUT_MS = 60_000;
 const MOCK_DELAY_MS = 800;
 
 const mockResponse = <T>(value: T, signal?: AbortSignal) =>
@@ -41,11 +42,13 @@ export const sendCoachMessage = (
     signal?: AbortSignal,
 ): Promise<CoachMessageResponse> => {
     if (USE_MOCK) {
-        // 목업: "옮겨"가 들어가면 제안 카드, 아니면 문장만
-        return mockResponse(
-            body.text.includes('옮겨') ? COACH_MESSAGE_MOCK : coachTextMock,
-            signal,
-        );
+        // 목업: "옮겨"가 들어가면 제안 카드, "나눠"면 되묻기, 아니면 문장만
+        const response = body.text.includes('옮겨')
+            ? COACH_MESSAGE_MOCK
+            : body.text.includes('나눠')
+              ? coachChoicesMock
+              : coachTextMock;
+        return mockResponse(response, signal);
     }
     return request<CoachMessageResponse>({
         method: 'POST',

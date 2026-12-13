@@ -15,16 +15,15 @@ import Animated, {
 export type BeakerEasterEggKind = 'dive' | 'float';
 
 /**
- * 이스터에그 시트 (가로 8열, 2~3프레임 · 4fps 예정)
- * TODO: 건하에게 egg_dive · egg_float 시트를 받으면 source·frames·fps를 sprites.json 값으로 바꾼다.
- * 지금은 초불이 얼굴 그림 한 장을 임시로 쓴다.
+ * 이스터에그 시트 (가로 8열, sprites.json egg_dive·egg_float 값: 3프레임 · 4fps 반복)
+ * 기분 색칠본에는 없어서 원본 연두 그대로 쓴다.
  */
 const EGG_SHEETS: Record<
     BeakerEasterEggKind,
     { source: ImageSourcePropType; frames: number; fps: number }
 > = {
-    dive: { source: require('@/assets/images/agent/chobul-head-basic.png'), frames: 1, fps: 4 },
-    float: { source: require('@/assets/images/agent/chobul-head-happy.png'), frames: 1, fps: 4 },
+    dive: { source: require('@/assets/images/agent/sprites/egg_dive.png'), frames: 3, fps: 4 },
+    float: { source: require('@/assets/images/agent/sprites/egg_float.png'), frames: 3, fps: 4 },
 };
 const SHEET_COLUMNS = 8;
 
@@ -148,7 +147,7 @@ export function BeakerEasterEgg({ kind, rate }: BeakerEasterEggProps) {
                         accessibilityIgnoresInvertColors
                         style={{
                             position: 'absolute',
-                            width: sheet.frames > 1 ? EGG_SIZE * SHEET_COLUMNS : EGG_SIZE,
+                            width: EGG_SIZE * SHEET_COLUMNS,
                             height: EGG_SIZE * rows,
                             left: -(frame % SHEET_COLUMNS) * EGG_SIZE,
                             top: -Math.floor(frame / SHEET_COLUMNS) * EGG_SIZE,

@@ -152,9 +152,18 @@ function AgentRoomContent({ room }: { room: AgentRoom }) {
     /** 초불이 말풍선 (null이면 물건 이름표) */
     const [bubble, setBubble] = useState<string | null>(null);
     const [undoTarget, setUndoTarget] = useState<CoachMove | null>(null);
+    /** 한 번이라도 말을 보냈으면 추천 질문 칩을 숨긴다. */
+    const [hasSent, setHasSent] = useState(false);
+    /** 초불이가 되물은 답 (다음 말을 보내면 지운다) */
+    const [choices, setChoices] = useState<{ items: string[]; allowFreeText: boolean } | null>(
+        null,
+    );
+    /** 말할 때마다 서버가 다시 정해 주는 기분 (없으면 방 입장 기분) */
+    const [replyMood, setReplyMood] = useState<AgentMoodCode | null>(null);
+    const { t } = useTranslation('suggestion');
 
     // 들어오면 답하지 않은 맥락 질문부터 묻는다. (12/12 회의) 이동 결과를 보러 들어왔으면 묻지 않는다.
-    const { t } = useTranslation('transaction');
+    const { t: tTransaction } = useTranslation('transaction');
     const { data: pendingQuestions = [] } = usePendingQuestionsQuery();
     const [isAskingQuestions, setIsAskingQuestions] = useState(!openProposalId);
     const questionFlow = useContextQuestionAnswer();
@@ -203,7 +212,12 @@ function AgentRoomContent({ room }: { room: AgentRoom }) {
         panel.kind === 'result'
             ? (moves.find((move) => move.proposalId === panel.proposalId) ?? null)
             : null;
-    const mood = devMood && devMood !== 'OFFLINE' ? devMood : resultMove ? 'HAPPY' : room.mood.code;
+    const mood =
+        devMood && devMood !== 'OFFLINE'
+            ? devMood
+            : resultMove
+              ? 'HAPPY'
+              : (replyMood ?? coachRoom?.mood ?? room.mood.code);
     const offline = devMood ? devMood === 'OFFLINE' : !room.aiAvailable;
     const isQuestionPanel =
         isAskingQuestions && !isAtShelf && panel.kind === 'home' && question !== null;
@@ -277,6 +291,8 @@ function AgentRoomContent({ room }: { room: AgentRoom }) {
         abortRef.current?.abort();
         const controller = new AbortController();
         abortRef.current = controller;
+        setHasSent(true);
+        setChoices(null);
         setPanel({ kind: 'thinking', text });
         // 말풍선 없이 초불이 고민 동작(thinking)으로만 기다리는 중임을 보여준다.
         setBubble(null);
@@ -286,6 +302,17 @@ function AgentRoomContent({ room }: { room: AgentRoom }) {
                 onSuccess: (response) => {
                     if (controller.signal.aborted) return;
                     setBubble(response.text);
+                    if (response.mood) setReplyMood(response.mood);
+                    // 배포 서버가 되묻기 필드를 아직 안 보내도 멈추지 않게 기본값을 둔다.
+                    const replyChoices = response.choices ?? [];
+                    setChoices(
+                        replyChoices.length > 0
+                            ? {
+                                  items: replyChoices,
+                                  allowFreeText: response.allowFreeText ?? true,
+                              }
+                            : null,
+                    );
                     // 카드 없이 문장만 오면(일반 질문 · AI가 답하지 못함) 말풍선으로만 답한다.
                     setPanel(
                         response.card?.type === 'TRANSFER_PROPOSAL'
@@ -360,7 +387,7 @@ function AgentRoomContent({ room }: { room: AgentRoom }) {
     const panelSubtitle = isAtShelf
         ? '블록 선반'
         : isQuestionPanel
-          ? t('contextQuestion.agent.subtitle')
+          ? tTransaction('contextQuestion.agent.subtitle')
           : PANEL_SUBTITLE[panel.kind];
     const subtitle =
         panelSubtitle ??
@@ -433,7 +460,20 @@ function AgentRoomContent({ room }: { room: AgentRoom }) {
                 }
                 break;
         }
-        return <AgentHomePanel room={room} onCommand={handleCommand} />;
+        return (
+            <AgentHomePanel
+                room={room}
+                suggestions={
+                    choices?.items ??
+                    (hasSent ? [] : (coachRoom?.suggestions ?? FALLBACK_SUGGESTIONS))
+                }
+                suggestionsTitle={choices ? t('home.choicesTitle') : undefined}
+                chatDisabledPlaceholder={
+                    choices && !choices.allowFreeText ? t('chatInput.choiceOnly') : undefined
+                }
+                onCommand={handleCommand}
+            />
+        );
     };
 
     return (
@@ -553,7 +593,14 @@ function getObjectLabels(room: AgentRoom): RoomObjectLabel[] {
 }
 
 type DevMood = AgentMoodCode | 'OFFLINE';
-const DEV_MOODS: DevMood[] = ['HAPPY', 'PROUD', 'WORRIED', 'SAD', 'ALERT', 'OFFLINE'];
+/** 배포 서버 /coach/room에 suggestions가 아직 없을 때 보여 줄 예전 고정 명령 */
+const FALLBACK_SUGGESTIONS = [
+    '생활비에서 멜론으로 1만 원 옮겨줘',
+    '나눌 돈 나눠줘',
+    '이번 달 어땠어?',
+];
+
+const DEV_MOODS: DevMood[] = ['HAPPY', 'NEUTRAL', 'WORRIED', 'SAD', 'ANGRY', 'OFFLINE'];
 
 /** 개발 빌드에서만: 초불이 기분 6가지를 눌러 바꿔 본다. */
 function MoodDevChips({

@@ -47,7 +47,8 @@ const ROOM_IMAGE = require('@/assets/images/agent/agent-room.png');
  */
 const WANDER_SPEED = 30;
 const SPOT_SPEED = 60;
-const WALK_EASING = Easing.inOut(Easing.quad);
+// 걷기 시트는 제자리걸음이라, 가속·감속하면 중간에 발보다 몸이 빨라 미끄러져 보인다. 그래서 등속.
+const WALK_EASING = Easing.linear;
 const WANDER_PAUSE_MS = { min: 2000, max: 5000 } as const;
 const HOP_HALF_MS = 160;
 const HOP_HEIGHT = 3;
@@ -140,7 +141,9 @@ export function RoomScene({
     const canWander = !isAtShelf && !centerMessage && !offline && !isThinking && !isReducedMotion;
 
     // 걷는 중 (선반·가운데로 가거나 돌아다닐 때)
-    const [isWalking, setIsWalking] = useState(false);
+    /** 걷기 애니메이션 배속 (0이면 서 있음). 빨리 걷는 만큼 발도 빨리 놀린다. */
+    const [walkRate, setWalkRate] = useState(0);
+    const isWalking = walkRate > 0;
     // 정해진 자리(선반 앞·가운데)에 도착했는지. 말풍선은 도착한 뒤에 띄운다. (걷는 동안 문장이 다 나와 버리지 않게)
     const [hasArrived, setHasArrived] = useState(false);
     // 쉬는 시간이 끝나 출발을 기다리는 걸음. 지금 액션이 끝나면(onActionEnd) 출발한다.
@@ -181,7 +184,7 @@ export function RoomScene({
                 return;
             }
             const duration = (distance / speed) * 1000;
-            setIsWalking(true);
+            setWalkRate(speed / WANDER_SPEED);
             facing.set(dx > 0 ? -1 : 1);
             posX.set(withTiming(target.x, { duration, easing: WALK_EASING }));
             posY.set(withTiming(target.y, { duration, easing: WALK_EASING }));
@@ -192,7 +195,7 @@ export function RoomScene({
                 hop.set(withRepeat(withTiming(1, { duration: HOP_HALF_MS }), hops, true));
             }
             timer = setTimeout(() => {
-                setIsWalking(false);
+                setWalkRate(0);
                 facing.set(1);
                 onArrive?.();
             }, duration);
@@ -221,7 +224,7 @@ export function RoomScene({
         return () => {
             clearTimeout(timer);
             pendingWalk.current = null;
-            setIsWalking(false);
+            setWalkRate(0);
             setHasArrived(false);
             hop.set(withTiming(0, { duration: HOP_HALF_MS }));
         };
@@ -327,6 +330,7 @@ export function RoomScene({
                         mood={mascotMood}
                         offline={offline}
                         size={CHARACTER_SPRITE.size * unit}
+                        playbackRate={walkRate || 1}
                         onActionEnd={handleActionEnd}
                     />
                 </Animated.View>

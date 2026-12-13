@@ -1,10 +1,12 @@
 import * as Notifications from 'expo-notifications';
 import { router } from 'expo-router';
 import { useEffect, useState, type ReactNode } from 'react';
-import { ScrollView, View } from 'react-native';
+import { Pressable, ScrollView, View } from 'react-native';
 
 import { DropletDemo } from '@/features/dev/components/DropletDemo';
 import { getExpoPushToken, syncPushToken } from '@/features/notification/lib/pushToken';
+import { MascotSprite } from '@/features/suggestion/components/MascotSprite';
+import type { MascotMood } from '@/features/suggestion/utils/mascotEngine';
 import { Screen } from '@/shared/components/layout/Screen';
 import { AmountText } from '@/shared/components/ui/AmountText';
 import { AppText } from '@/shared/components/ui/AppText';
@@ -37,6 +39,43 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
         <View className="gap-3">
             <AppText className="font-bold text-20">{title}</AppText>
             {children}
+        </View>
+    );
+}
+
+const PREVIEW_MOODS: (MascotMood | 'sleep')[] = [
+    'happy',
+    'neutral',
+    'worried',
+    'sad',
+    'angry',
+    'sleep',
+];
+
+/** 초불이 기분별 스프라이트 미리보기 (sleep은 오프라인 보라) */
+function MascotPreview() {
+    const [mood, setMood] = useState<MascotMood | 'sleep'>('happy');
+    return (
+        <View className="items-center gap-3">
+            <View className="flex-row flex-wrap gap-1">
+                {PREVIEW_MOODS.map((item) => (
+                    <Pressable
+                        key={item}
+                        onPress={() => setMood(item)}
+                        className={`rounded-full px-3 py-1 ${item === mood ? 'bg-ink' : 'bg-ink/10'}`}
+                    >
+                        <AppText className={`text-12 ${item === mood ? 'text-white' : 'text-ink'}`}>
+                            {item}
+                        </AppText>
+                    </Pressable>
+                ))}
+            </View>
+            <MascotSprite
+                state="idle"
+                mood={mood === 'sleep' ? 'neutral' : mood}
+                offline={mood === 'sleep'}
+                size={200}
+            />
         </View>
     );
 }
@@ -195,6 +234,10 @@ export function ComponentGalleryScreen() {
                         <StatusTag status="CAUTION" />
                         <StatusTag status="DANGER" />
                     </View>
+                </Section>
+
+                <Section title="초불이 기분">
+                    <MascotPreview />
                 </Section>
 
                 <Section title="물방울 (자금 이동 드래그)">
