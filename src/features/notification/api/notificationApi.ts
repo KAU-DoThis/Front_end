@@ -1,11 +1,16 @@
 import { request } from '@/lib/apiClient';
 import { USE_MOCK } from '@/lib/mock';
 import type {
+    BurnRateDetailResponse,
     NotificationListResponse,
     NotificationTab,
 } from '@/features/notification/types/notification';
 
-import { getNotificationsMock, markNotificationReadMock } from './notificationMock';
+import {
+    getBurnRateDetailMock,
+    getNotificationsMock,
+    markNotificationReadMock,
+} from './notificationMock';
 
 /** 목업 응답 지연 (로딩 상태 확인용) */
 const MOCK_DELAY_MS = 300;
@@ -44,3 +49,16 @@ export const markNotificationRead = (notificationId: number) =>
     USE_MOCK
         ? mockResponse(() => markNotificationReadMock(notificationId))
         : request<null>({ method: 'PATCH', url: `/notifications/${notificationId}/read` });
+
+/**
+ * 13-1 이상 징후 상세. 지금은 BURN_RATE만 있고 그 밖은 400(NOTIFICATION_NO_DETAIL),
+ * 블록이 지워졌으면 404(NOTIFICATION_BLOCK_GONE). 볼 때마다 서버가 다시 계산한다.
+ * TODO: 백엔드 PR #98이 dev에 머지되면 목업 분기를 지운다.
+ */
+export const getBurnRateDetail = (notificationId: number) =>
+    USE_MOCK
+        ? mockResponse(() => getBurnRateDetailMock(notificationId))
+        : request<BurnRateDetailResponse>({
+              method: 'GET',
+              url: `/notifications/${notificationId}`,
+          });

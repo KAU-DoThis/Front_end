@@ -1,5 +1,7 @@
 import { todayInKorea } from '@/lib/date';
+import { ApiError } from '@/shared/types/api';
 import type {
+    BurnRateDetailResponse,
     NotificationCategory,
     NotificationGroup,
     NotificationItem,
@@ -157,4 +159,49 @@ export function getNotificationsMock(tab: NotificationTab, page: number): Notifi
 export function markNotificationReadMock(notificationId: number) {
     const target = MOCK_ITEMS.find((each) => each.notificationId === notificationId);
     if (target) target.read = true;
+}
+
+/** 오늘에서 days일 뒤 날짜 (yyyy-MM-dd). 지난날은 음수로 준다. */
+function dayFromToday(days: number) {
+    return daysAgo(-days, '').slice(0, 10);
+}
+
+/** 7일 금액 (시안 13-1 막대 비율, 합계 ÷ 7 = 68,000원). 58,000원보다 많이 쓴 날이 aboveUsual */
+const MOCK_SERIES = [50000, 59000, 91000, 47000, 68000, 80000, 81000];
+
+/** 13-1 소진 속도 상세. 서버처럼 BURN_RATE가 아니면 400을 낸다. */
+export function getBurnRateDetailMock(notificationId: number): BurnRateDetailResponse {
+    const target = MOCK_ITEMS.find((each) => each.notificationId === notificationId);
+    if (!target) {
+        throw new ApiError('NOTIFICATION_NOT_FOUND', '알림을 찾을 수 없습니다.', 404);
+    }
+    if (target.type !== 'BURN_RATE') {
+        throw new ApiError('NOTIFICATION_NO_DETAIL', '상세 화면이 없는 알림입니다.', 400);
+    }
+    const usualDailyAvg = 58000;
+    return {
+        notificationId,
+        type: 'BURN_RATE',
+        urgent: false,
+        block: { blockId: 1, name: '생활비', balance: 950000, remainingDays: 18 },
+        headline: '평소보다 17% 빨리 줄고 있어요',
+        recent7Days: {
+            dailyAvg: 68000,
+            usualDailyAvg,
+            series: MOCK_SERIES.map((amount, index) => ({
+                date: dayFromToday(index - (MOCK_SERIES.length - 1)),
+                amount,
+                aboveUsual: amount > usualDailyAvg,
+            })),
+        },
+        depletion: { date: dayFromToday(14), shortDays: 3 },
+        safeDaily: 52700,
+        topIncreases: [
+            { label: '배달·외식', summary: '4건 · 밤 10시 이후 3건', extraAmount: 62000 },
+            { label: '카페', summary: '6건', extraAmount: 18000 },
+            { label: '편의점', summary: '5건', extraAmount: 9000 },
+        ],
+        actions: ['FILL_FROM_OTHER', 'CREATE_SAVING_GOAL'],
+        calculatedAt: `${todayInKorea()}T09:00:00`,
+    };
 }
