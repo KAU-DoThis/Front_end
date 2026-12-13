@@ -101,10 +101,14 @@ export function TransactionsScreen() {
         router.setParams({ tab: '' });
     }, [tabParam, setTab]);
 
-    // 알림함에서 질문을 열러 오면 목록 탭으로 바꾼다. 시트는 목록이 질문을 받은 뒤 연다.
+    // 알림함에서 질문을 열러 오면 목록 탭 · 이번 달(month null)로 바꾼다. 질문은 이번 달 목록에만 온다.
+    // 시트는 이번 달 목록이 질문을 받은 뒤 연다.
+    const isQuestionMonth = params.month === null;
     useEffect(() => {
-        if (requestedQuestionId !== null) setTab('LIST');
-    }, [requestedQuestionId, setTab]);
+        if (requestedQuestionId === null) return;
+        setTab('LIST');
+        if (!isQuestionMonth) setMonth(null);
+    }, [requestedQuestionId, isQuestionMonth, setTab, setMonth]);
 
     const handleChangeBlock = (id: number | null) => {
         setBlockId(id);
@@ -129,7 +133,8 @@ export function TransactionsScreen() {
                     onChangeStatus={setStatus}
                     onChangeBlock={handleChangeBlock}
                     onChangeAccount={handleChangeAccount}
-                    requestedQuestionId={requestedQuestionId}
+                    // 이번 달로 바꾸기 전에 지난달 목록으로 판단해 요청을 지우지 않게 한다.
+                    requestedQuestionId={isQuestionMonth ? requestedQuestionId : null}
                     onQuestionHandled={() => router.setParams({ questionId: '' })}
                 />
             ) : (
