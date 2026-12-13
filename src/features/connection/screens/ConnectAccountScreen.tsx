@@ -1,6 +1,6 @@
 import { Stack } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Alert, BackHandler, ScrollView, View } from 'react-native';
+import { BackHandler, ScrollView, View } from 'react-native';
 
 import { useConnectInstitutionsMutation } from '@/features/connection/api/useConnectInstitutionsMutation';
 import { InstitutionTile } from '@/features/connection/components/InstitutionTile';
@@ -21,6 +21,7 @@ import { ONBOARDING_STEP, ONBOARDING_TOTAL_STEPS } from '@/shared/constants/onbo
 import { useDelayedFlag } from '@/shared/hooks/useDelayedFlag';
 import { ApiError } from '@/shared/types/api';
 import { colors } from '@/styles/tokens';
+import { showDialog } from '@/shared/components/ui/Dialog';
 
 /** CODEF 응답이 이보다 오래 걸리면 늦어지고 있다고 알려준다. (디자인 시스템 '화면 상태') */
 const SLOW_RESPONSE_MS = 30_000;
@@ -146,14 +147,15 @@ export function ConnectAccountScreen({ onConnected, onExit }: ConnectAccountScre
     };
 
     const handleClose = () => {
-        Alert.alert(
-            '연결을 그만둘까요?',
-            '계좌나 카드를 연결해야 핀트리스를 쓸 수 있어요. 로그아웃하고 처음 화면으로 돌아가요.',
-            [
-                { text: '계속 연결하기', style: 'cancel' },
-                { text: '로그아웃', style: 'destructive', onPress: onExit },
+        showDialog({
+            title: '연결을 그만둘까요?',
+            message:
+                '계좌나 카드를 연결해야 핀트리스를 쓸 수 있어요. 로그아웃하고 처음 화면으로 돌아가요.',
+            buttons: [
+                { text: '계속 연결하기', role: 'cancel' },
+                { text: '로그아웃', onPress: onExit },
             ],
-        );
+        });
     };
 
     const failureMessage = failures.length > 0 ? toFailureMessage(failures) : null;

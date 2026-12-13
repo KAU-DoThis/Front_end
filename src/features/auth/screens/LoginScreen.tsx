@@ -1,14 +1,6 @@
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
-import {
-    Alert,
-    Image,
-    KeyboardAvoidingView,
-    Platform,
-    Pressable,
-    ScrollView,
-    View,
-} from 'react-native';
+import { Image, KeyboardAvoidingView, Platform, Pressable, ScrollView, View } from 'react-native';
 
 import { useLoginMutation } from '@/features/auth/api/useLoginMutation';
 import {
@@ -24,6 +16,7 @@ import { AppText } from '@/shared/components/ui/AppText';
 import { Button } from '@/shared/components/ui/Button';
 import { Input } from '@/shared/components/ui/Input';
 import { ApiError } from '@/shared/types/api';
+import { showDialog } from '@/shared/components/ui/Dialog';
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -173,7 +166,10 @@ export function LoginScreen() {
                         void startSocialSignUp();
                         return;
                     }
-                    Alert.alert('로그인하지 못했어요', '잠시 후 다시 시도해 주세요');
+                    showDialog({
+                        title: '로그인하지 못했어요',
+                        message: '잠시 후 다시 시도해 주세요',
+                    });
                 },
             });
         } finally {
