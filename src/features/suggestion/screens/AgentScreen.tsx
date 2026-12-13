@@ -248,9 +248,14 @@ function AgentRoomContent({ room }: { room: AgentRoom }) {
                     if (controller.signal.aborted) return;
                     setBubble(response.text);
                     if (response.mood) setReplyMood(response.mood);
+                    // 배포 서버가 되묻기 필드를 아직 안 보내도 멈추지 않게 기본값을 둔다.
+                    const replyChoices = response.choices ?? [];
                     setChoices(
-                        response.choices.length > 0
-                            ? { items: response.choices, allowFreeText: response.allowFreeText }
+                        replyChoices.length > 0
+                            ? {
+                                  items: replyChoices,
+                                  allowFreeText: response.allowFreeText ?? true,
+                              }
                             : null,
                     );
                     // 카드 없이 문장만 오면(일반 질문 · AI가 답하지 못함) 말풍선으로만 답한다.
@@ -380,7 +385,10 @@ function AgentRoomContent({ room }: { room: AgentRoom }) {
         return (
             <AgentHomePanel
                 room={room}
-                suggestions={choices?.items ?? (hasSent ? [] : (coachRoom?.suggestions ?? []))}
+                suggestions={
+                    choices?.items ??
+                    (hasSent ? [] : (coachRoom?.suggestions ?? FALLBACK_SUGGESTIONS))
+                }
                 suggestionsTitle={choices ? t('home.choicesTitle') : undefined}
                 chatDisabledPlaceholder={
                     choices && !choices.allowFreeText ? t('chatInput.choiceOnly') : undefined
@@ -497,6 +505,13 @@ function getObjectLabels(room: AgentRoom): RoomObjectLabel[] {
 }
 
 type DevMood = AgentMoodCode | 'OFFLINE';
+/** 배포 서버 /coach/room에 suggestions가 아직 없을 때 보여 줄 예전 고정 명령 */
+const FALLBACK_SUGGESTIONS = [
+    '생활비에서 멜론으로 1만 원 옮겨줘',
+    '나눌 돈 나눠줘',
+    '이번 달 어땠어?',
+];
+
 const DEV_MOODS: DevMood[] = ['HAPPY', 'NEUTRAL', 'WORRIED', 'SAD', 'ANGRY', 'OFFLINE'];
 
 /** 개발 빌드에서만: 초불이 기분 6가지를 눌러 바꿔 본다. */

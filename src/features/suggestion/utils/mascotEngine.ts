@@ -38,7 +38,8 @@ const MOOD_BY_CODE: Record<AgentMoodCode, MascotMood> = {
     ANGRY: 'angry',
 };
 
-export const toMascotMood = (code: AgentMoodCode): MascotMood => MOOD_BY_CODE[code];
+// 목록에 없는 코드(예전 PROUD·ALERT, 나중에 생길 값)가 와도 초불이가 사라지지 않게 보통으로 둔다.
+export const toMascotMood = (code: AgentMoodCode): MascotMood => MOOD_BY_CODE[code] ?? 'neutral';
 
 export interface ActionCandidate {
     action: MascotAction;
