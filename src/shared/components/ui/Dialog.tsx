@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Modal, Pressable, View } from 'react-native';
+import { Modal, Pressable, ScrollView, useWindowDimensions, View } from 'react-native';
 import Animated, {
     Easing,
     interpolate,
@@ -81,6 +81,7 @@ interface DialogProps {
 
 export function Dialog({ options, onClosed }: DialogProps) {
     const { t } = useTranslation('common');
+    const { height: windowHeight } = useWindowDimensions();
     const { title, message, mascot = false } = options;
     // 취소를 왼쪽(세로면 아래)에 둔다.
     const buttons = [
@@ -180,14 +181,20 @@ export function Dialog({ options, onClosed }: DialogProps) {
                             {title}
                         </AppText>
                         {!!message && (
-                            <AppText
-                                className={cn(
-                                    'text-15 leading-[22px] text-ink-sub',
-                                    mascot && 'text-center',
-                                )}
+                            // 본문이 길어도 버튼이 화면 밖으로 밀리지 않게 본문만 스크롤한다.
+                            <ScrollView
+                                className="w-full grow-0"
+                                style={{ maxHeight: windowHeight * 0.5 }}
                             >
-                                {message}
-                            </AppText>
+                                <AppText
+                                    className={cn(
+                                        'text-15 leading-[22px] text-ink-sub',
+                                        mascot && 'text-center',
+                                    )}
+                                >
+                                    {message}
+                                </AppText>
+                            </ScrollView>
                         )}
                         <View
                             className={cn(
