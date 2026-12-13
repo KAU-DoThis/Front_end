@@ -153,17 +153,23 @@ export function TransactionListContent({
 
     const openQuestion = (questionId: number) => {
         const question = findPendingQuestion(questionId);
-        if (!question) return;
-        setPickedQuestion(question);
-        setOpenSheet('QUESTION');
+        if (question) {
+            setPickedQuestion(question);
+            setOpenSheet('QUESTION');
+            return;
+        }
+        // 질문 목록을 못 받았으면 아무 반응 없이 넘어가지 않고 다시 받게 한다. (답했거나 만료된 질문은 그대로 무시)
+        if (pendingQuestions.isError) {
+            Alert.alert('질문을 불러오지 못했어요', '잠시 후 다시 시도해 주세요', [
+                { text: '닫기', style: 'cancel' },
+                { text: '다시 시도', onPress: () => pendingQuestions.refetch() },
+            ]);
+        }
     };
 
     // 누른 거래의 질문이 아직 답하지 않은 질문이면 시트를 연다.
     const handlePressTransaction = (transaction: TransactionItem) => {
-        if (
-            transaction.review?.type === 'CATEGORY_QUESTION' &&
-            findPendingQuestion(transaction.review.questionId)
-        ) {
+        if (transaction.review?.type === 'CATEGORY_QUESTION') {
             openQuestion(transaction.review.questionId);
         }
     };
