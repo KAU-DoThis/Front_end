@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Alert, Pressable, ScrollView, View } from 'react-native';
+import { Pressable, ScrollView, View } from 'react-native';
 
 import { formatWon } from '@/lib/format';
 import { Screen } from '@/shared/components/layout/Screen';
@@ -27,6 +27,7 @@ import type {
     SavingOverview,
     SavingSuggestionList,
 } from '@/features/goal/types/saving';
+import { showDialog } from '@/shared/components/ui/Dialog';
 
 const KST_OFFSET_MS = 9 * 60 * 60 * 1000;
 
@@ -101,7 +102,10 @@ function SavingContent({ overview, suggestionList }: SavingContentProps) {
         if (dismissingIds.includes(suggestionId)) return;
         // mutate에 넘긴 콜백은 연달아 누르면 마지막 것만 불려서, 호출마다 결과를 받는다.
         dismiss.mutateAsync(suggestionId).catch(() => {
-            Alert.alert('관심 없음으로 바꾸지 못했어요', '잠시 후 다시 시도해 주세요');
+            showDialog({
+                title: '관심 없음으로 바꾸지 못했어요',
+                message: '잠시 후 다시 시도해 주세요',
+            });
         });
     };
 
@@ -112,7 +116,7 @@ function SavingContent({ overview, suggestionList }: SavingContentProps) {
     const handleInclude = (item: ExcludedSpending) => {
         if (isIncludingItem(item)) return;
         include.mutateAsync(item.transactionIds).catch(() => {
-            Alert.alert('다시 포함하지 못했어요', '잠시 후 다시 시도해 주세요');
+            showDialog({ title: '다시 포함하지 못했어요', message: '잠시 후 다시 시도해 주세요' });
         });
     };
 

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Alert, Pressable, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
 import { cn } from '@/lib/cn';
 import { formatAmount, formatMonthDay, formatWon } from '@/lib/format';
@@ -16,6 +16,7 @@ import {
     useIsCreatingSavingGoal,
 } from '@/features/goal/api/useCreateSavingGoalMutation';
 import { useSavingGoalDraftQuery } from '@/features/goal/api/useSavingGoalDraftQuery';
+import { showDialog } from '@/shared/components/ui/Dialog';
 import type { SavingGoalDraft, SavingGoalTargetBlock } from '@/features/goal/types/saving';
 
 /** −1만 · +1만 버튼 한 번에 바뀌는 금액 */
@@ -111,10 +112,13 @@ function SavingGoalForm({ draft, onDone }: SavingGoalFormProps) {
             {
                 onSuccess: onDone,
                 onError: (error) => {
-                    Alert.alert(
-                        '목표를 시작하지 못했어요',
-                        error instanceof ApiError ? error.message : '잠시 후 다시 시도해 주세요',
-                    );
+                    showDialog({
+                        title: '목표를 시작하지 못했어요',
+                        message:
+                            error instanceof ApiError
+                                ? error.message
+                                : '잠시 후 다시 시도해 주세요',
+                    });
                 },
             },
         );
