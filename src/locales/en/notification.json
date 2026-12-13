@@ -1,0 +1,29 @@
+{
+    "header": {
+        "title": "Notifications"
+    },
+    "tab": {
+        "ALL": "All",
+        "WARNING": "Alerts",
+        "QUESTION": "Questions",
+        "NEWS": "Updates",
+        "a11y": "{{label}}, {{count}} unread"
+    },
+    "chip": {
+        "caution": "Caution",
+        "danger": "Risk",
+        "question": "Needs review",
+        "expired": "Expired"
+    },
+    "item": {
+        "monthDay": "{{month}}/{{day}}",
+        "unread": "Unread",
+        "expiredBody": "It's been over 7 days, so you can no longer answer"
+    },
+    "retention": "Notifications older than {{days}} days are deleted automatically",
+    "state": {
+        "loading": "Loading notifications",
+        "error": "Couldn't load notifications",
+        "empty": "No notifications yet"
+    }
+}

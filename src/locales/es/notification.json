@@ -1,0 +1,29 @@
+{
+    "header": {
+        "title": "Notificaciones"
+    },
+    "tab": {
+        "ALL": "Todas",
+        "WARNING": "Alertas",
+        "QUESTION": "Preguntas",
+        "NEWS": "Novedades",
+        "a11y": "{{label}}, {{count}} sin leer"
+    },
+    "chip": {
+        "caution": "Atención",
+        "danger": "Riesgo",
+        "question": "Por revisar",
+        "expired": "Plazo vencido"
+    },
+    "item": {
+        "monthDay": "{{day}}/{{month}}",
+        "unread": "Sin leer",
+        "expiredBody": "Han pasado más de 7 días y ya no puedes responder"
+    },
+    "retention": "Las notificaciones de más de {{days}} días se eliminan automáticamente",
+    "state": {
+        "loading": "Cargando notificaciones",
+        "error": "No se pudieron cargar las notificaciones",
+        "empty": "Aún no tienes notificaciones"
+    }
+}
