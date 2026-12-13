@@ -17,9 +17,18 @@ import {
     type MascotState,
 } from '@/features/suggestion/utils/mascotEngine';
 
-import { ACTION_CANDIDATES, SLEEP_SOURCE, sheetOf, type SpriteSheet } from './spriteRegistry';
+import {
+    ACTION_CANDIDATES,
+    RAIN_CLOUD,
+    SLEEP_SOURCE,
+    sheetOf,
+    type SpriteSheet,
+} from './spriteRegistry';
 
 const SHEET_COLUMNS = 8;
+
+/** 시트 프레임 한 변 (px). sprites.json 좌표가 이 기준이다. */
+const FRAME_SIZE = 512;
 
 /** 발바닥 중앙 (모든 그림·프레임 공통). 숨쉬기를 이 점 기준으로 한다. */
 const FEET_ORIGIN = '50% 93.36%';
@@ -77,14 +86,16 @@ interface MascotSpriteProps {
      * 바뀌면 프레임 타이머가 다시 걸리니 useCallback으로 넘긴다.
      */
     onActionEnd?: (action: MascotAction) => void;
+    /** 프레임 넘기는 배속 (기본 1). 빨리 걸을 때 발도 빨리 놀린다. */
+    playbackRate?: number;
 }
 
 /** 초불이의 방 초불이. 그림자는 그림에서 지웠고 방이 바닥에 따로 그린다. */
-export function MascotSprite({ state, mood, offline, size, onActionEnd }: MascotSpriteProps) {
+export function MascotSprite({ offline, ...props }: MascotSpriteProps) {
     if (offline) {
-        return <SleepingStill size={size} />;
+        return <SleepingStill size={props.size} />;
     }
-    return <SheetPlayer state={state} mood={mood} size={size} onActionEnd={onActionEnd} />;
+    return <SheetPlayer {...props} />;
 }
 
 function SheetPlayer({
@@ -92,12 +103,8 @@ function SheetPlayer({
     mood,
     size,
     onActionEnd,
-}: {
-    state: MascotState;
-    mood: MascotMood;
-    size: number;
-    onActionEnd?: (action: MascotAction) => void;
-}) {
+    playbackRate = 1,
+}: Omit<MascotSpriteProps, 'offline'>) {
     const isReducedMotion = useReducedMotion();
     const [playback, setPlayback] = useState(() => startOf(state, mood));
     // 상태나 기분이 바뀌면 그 상태의 액션을 새로 고른다.
@@ -108,7 +115,7 @@ function SheetPlayer({
     const current = resolveSheet(playback.action, mood);
     const next = resolveSheet(playback.next, mood);
     const { frame, action } = playback;
-    const fps = current?.fps;
+    const fps = current && current.fps * playbackRate;
     const isLastFrame = !!current && frame + 1 >= current.frames;
 
     useEffect(() => {
@@ -126,30 +133,57 @@ function SheetPlayer({
     const mounted = next && next !== current ? [current, next] : [current];
 
     return (
-        <View style={{ width: size, height: size, overflow: 'hidden' }}>
-            {mounted.map((sheet, index) => {
-                const isCurrent = index === 0;
-                const shownFrame = isCurrent ? frame : 0;
-                const rows = Math.ceil(sheet.frames / SHEET_COLUMNS);
-                return (
-                    <Image
-                        // 시트 기준 key라 다음 시트가 지금 시트가 되어도 다시 불러오지 않는다. (require 값은 숫자)
-                        key={String(sheet.source)}
-                        source={sheet.source}
-                        fadeDuration={0}
-                        accessibilityIgnoresInvertColors
-                        style={{
-                            position: 'absolute',
-                            width: size * SHEET_COLUMNS,
-                            height: size * rows,
-                            left: -(shownFrame % SHEET_COLUMNS) * size,
-                            top: -Math.floor(shownFrame / SHEET_COLUMNS) * size,
-                            opacity: isCurrent ? 1 : 0,
-                        }}
-                    />
-                );
-            })}
+        <View style={{ width: size, height: size }}>
+            {/* 시트는 프레임만 보이게 자르고, 비구름은 프레임 위로 나가도 보이게 바깥에 둔다. */}
+            <View style={{ width: size, height: size, overflow: 'hidden' }}>
+                {mounted.map((sheet, index) => {
+                    const isCurrent = index === 0;
+                    const shownFrame = isCurrent ? frame : 0;
+                    const rows = Math.ceil(sheet.frames / SHEET_COLUMNS);
+                    return (
+                        <Image
+                            // 시트 기준 key라 다음 시트가 지금 시트가 되어도 다시 불러오지 않는다. (require 값은 숫자)
+                            key={String(sheet.source)}
+                            source={sheet.source}
+                            fadeDuration={0}
+                            accessibilityIgnoresInvertColors
+                            style={{
+                                position: 'absolute',
+                                width: size * SHEET_COLUMNS,
+                                height: size * rows,
+                                left: -(shownFrame % SHEET_COLUMNS) * size,
+                                top: -Math.floor(shownFrame / SHEET_COLUMNS) * size,
+                                opacity: isCurrent ? 1 : 0,
+                            }}
+                        />
+                    );
+                })}
+            </View>
+            {mood === 'sad' && action !== 'walk' && (
+                <RainCloud size={size} direction={current.direction} />
+            )}
         </View>
+    );
+}
+
+/** 슬플 때 머리 위 비구름. 오른쪽으로 걸을 땐 방이 초불이째 좌우로 뒤집어 구름도 같이 뒤집힌다. */
+function RainCloud({ size, direction }: { size: number; direction: SpriteSheet['direction'] }) {
+    const scale = size / FRAME_SIZE;
+    const { centerX, top } = RAIN_CLOUD.position[direction];
+    return (
+        <Image
+            source={RAIN_CLOUD.source}
+            fadeDuration={0}
+            accessibilityIgnoresInvertColors
+            style={{
+                position: 'absolute',
+                width: RAIN_CLOUD.width * scale,
+                // require 이미지는 height를 안 주면 원본 높이가 들어가 aspectRatio가 무시된다.
+                height: (RAIN_CLOUD.width / RAIN_CLOUD.aspectRatio) * scale,
+                left: (centerX - RAIN_CLOUD.width / 2) * scale,
+                top: top * scale,
+            }}
+        />
     );
 }
 
