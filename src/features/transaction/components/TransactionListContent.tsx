@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, Alert, FlatList, Pressable, View } from 'react-native';
 
 import { AppText } from '@/shared/components/ui/AppText';
@@ -35,6 +35,10 @@ interface TransactionListContentProps {
     onChangeStatus: (status: TransactionStatusFilter) => void;
     onChangeBlock: (blockId: number | null) => void;
     onChangeAccount: (accountId: number | null) => void;
+    /** 알림함에서 열어 달라고 한 질문 (없으면 null) */
+    requestedQuestionId?: number | null;
+    /** requestedQuestionId를 한 번 처리했을 때 (주소 값을 비워 다음에 같은 질문으로 와도 다시 열리게) */
+    onQuestionHandled?: () => void;
 }
 
 /** 09 거래 목록 (계좌를 고르면 09-2 계좌별 내역) */
@@ -44,6 +48,8 @@ export function TransactionListContent({
     onChangeStatus,
     onChangeBlock,
     onChangeAccount,
+    requestedQuestionId = null,
+    onQuestionHandled,
 }: TransactionListContentProps) {
     const query = useTransactionListQuery(params);
     const review = useReviewTransactionMutation();
@@ -81,6 +87,19 @@ export function TransactionListContent({
         }),
         [],
     );
+
+    // 시트는 지금 물어볼 질문(agentQuestion) 하나만 열 수 있다. 알림의 질문이 그것일 때만 열고, 아니면 목록만 보여준다.
+    // TODO: 질문 하나를 id로 받는 API가 생기면 지난 질문도 열 수 있게 바꾼다. (백엔드 요청 예정)
+    // 연 시트는 닫을 때 주소 값을 비우고, 열 수 없는 질문이면 바로 비운다.
+    const agentQuestionId = query.data?.pages[0]?.agentQuestion?.questionId;
+    const isListReady = query.isSuccess && !query.isPlaceholderData;
+    const isRequestedQuestion =
+        requestedQuestionId !== null && isListReady && agentQuestionId === requestedQuestionId;
+    const shouldSkipRequest =
+        requestedQuestionId !== null && isListReady && agentQuestionId !== requestedQuestionId;
+    useEffect(() => {
+        if (shouldSkipRequest) onQuestionHandled?.();
+    }, [shouldSkipRequest, onQuestionHandled]);
 
     if (query.isPending) {
         return (
@@ -272,8 +291,11 @@ export function TransactionListContent({
 
             <ContextQuestionSheet
                 question={agentQuestion}
-                isOpen={openSheet === 'QUESTION'}
-                onClose={() => setOpenSheet(null)}
+                isOpen={openSheet === 'QUESTION' || isRequestedQuestion}
+                onClose={() => {
+                    setOpenSheet(null);
+                    if (requestedQuestionId !== null) onQuestionHandled?.();
+                }}
                 onSplit={handleSplitFromQuestion}
             />
             <DutchPaySheet

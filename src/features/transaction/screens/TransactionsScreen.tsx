@@ -55,18 +55,21 @@ function TransactionsHeader({ onPressQuickInput }: TransactionsHeaderProps) {
 /**
  * 09 내역 · 11 소비 분석 (하단 탭 '내역')
  * 주소 값으로 필터를 받는다. 홈 계좌 카드 → accountId(09-2), 블록 상세 → blockId
- * 절약 탭 '소비 분석' → tab=ANALYSIS
+ * 절약 탭 '소비 분석' → tab=ANALYSIS, 알림함 맥락 질문 알림 → questionId(09-1 시트)
  */
 export function TransactionsScreen() {
     const {
         accountId,
         blockId,
         tab: tabParam,
+        questionId: questionParam,
     } = useLocalSearchParams<{
         accountId?: string;
         blockId?: string;
         tab?: string;
+        questionId?: string;
     }>();
+    const requestedQuestionId = toId(questionParam);
     const [isQuickInputOpen, setIsQuickInputOpen] = useState(false);
     const tab = useTransactionFilterStore((state) => state.tab);
     const params = useTransactionFilterStore((state) => state.params);
@@ -98,6 +101,11 @@ export function TransactionsScreen() {
         router.setParams({ tab: '' });
     }, [tabParam, setTab]);
 
+    // 알림함에서 질문을 열러 오면 목록 탭으로 바꾼다. 시트는 목록이 질문을 받은 뒤 연다.
+    useEffect(() => {
+        if (requestedQuestionId !== null) setTab('LIST');
+    }, [requestedQuestionId, setTab]);
+
     const handleChangeBlock = (id: number | null) => {
         setBlockId(id);
         router.setParams({ blockId: toParam(id) });
@@ -121,6 +129,8 @@ export function TransactionsScreen() {
                     onChangeStatus={setStatus}
                     onChangeBlock={handleChangeBlock}
                     onChangeAccount={handleChangeAccount}
+                    requestedQuestionId={requestedQuestionId}
+                    onQuestionHandled={() => router.setParams({ questionId: '' })}
                 />
             ) : (
                 <SpendingAnalysisContent month={params.month} onChangeMonth={setMonth} />
