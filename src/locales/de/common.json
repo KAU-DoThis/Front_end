@@ -22,5 +22,13 @@
             "allow": "Aktivieren"
         },
         "channel": "Allgemein"
+    },
+    "block": {
+        "payee": {
+            "label": "Empfänger",
+            "placeholder": "z. B. Kim*su",
+            "hint": "Der Name auf deinem Kontoauszug. Zahlungen an diesen Namen gelten als bezahlt",
+            "required": "Gib den Empfänger ein"
+        }
     }
 }

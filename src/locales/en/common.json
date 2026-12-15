@@ -22,5 +22,13 @@
             "allow": "Turn on"
         },
         "channel": "General"
+    },
+    "block": {
+        "payee": {
+            "label": "Recipient",
+            "placeholder": "e.g. Kim*su",
+            "hint": "The name shown on your statement. Payments to this name count as paid",
+            "required": "Enter the recipient"
+        }
     }
 }

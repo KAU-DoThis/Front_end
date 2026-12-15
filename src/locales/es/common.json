@@ -22,5 +22,13 @@
             "allow": "Activar"
         },
         "channel": "General"
+    },
+    "block": {
+        "payee": {
+            "label": "Destinatario",
+            "placeholder": "p. ej. Kim*su",
+            "hint": "El nombre que aparece en tu extracto. Los pagos a este nombre cuentan como pagados",
+            "required": "Introduce el destinatario"
+        }
     }
 }

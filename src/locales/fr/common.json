@@ -22,5 +22,13 @@
             "allow": "Activer"
         },
         "channel": "Général"
+    },
+    "block": {
+        "payee": {
+            "label": "Bénéficiaire",
+            "placeholder": "ex. : Kim*su",
+            "hint": "Le nom affiché sur votre relevé. Les paiements à ce nom comptent comme payés",
+            "required": "Saisissez le bénéficiaire"
+        }
     }
 }
