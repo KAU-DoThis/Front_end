@@ -18,7 +18,9 @@
     "item": {
         "monthDay": "{{month}}월 {{day}}일",
         "unread": "안 읽음",
-        "expiredBody": "7일이 지나서 이제 답할 수 없어요"
+        "expiredBody": "7일이 지나서 이제 답할 수 없어요",
+        "deletedBlockTitle": "지워진 블록이에요",
+        "deletedBlockMessage": "블록이 삭제돼서 이 알림은 열 수 없어요"
     },
     "retention": "{{days}}일이 지난 알림은 자동으로 지워져요",
     "state": {

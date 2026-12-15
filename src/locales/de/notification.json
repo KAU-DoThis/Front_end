@@ -18,7 +18,9 @@
     "item": {
         "monthDay": "{{day}}.{{month}}.",
         "unread": "Ungelesen",
-        "expiredBody": "Mehr als 7 Tage sind vergangen, du kannst nicht mehr antworten"
+        "expiredBody": "Mehr als 7 Tage sind vergangen, du kannst nicht mehr antworten",
+        "deletedBlockTitle": "Dieser Block wurde gelöscht",
+        "deletedBlockMessage": "Der Block wurde gelöscht, daher kann diese Benachrichtigung nicht geöffnet werden"
     },
     "retention": "Benachrichtigungen, die älter als {{days}} Tage sind, werden automatisch gelöscht",
     "state": {
