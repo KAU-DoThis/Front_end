@@ -23,7 +23,9 @@ export function toAgentRoom(home: BlockHome, uncheckedCount: number, today: stri
             ? { blockId: goal.blockId, name: goal.name, achievementRate: goal.fillRate }
             : null,
         confirmedSaving: home.pendingMoney
-            .filter(({ source, createdAt }) => source === 'SAVING' && createdAt.startsWith(thisMonth))
+            .filter(
+                ({ source, createdAt }) => source === 'SAVING' && createdAt.startsWith(thisMonth),
+            )
             .reduce((sum, { amount }) => sum + amount, 0),
         uncheckedTransactionCount: uncheckedCount,
         // '한 일 기록'(lastAction)은 서버 API가 없어 이번 범위에서 목업 그대로 둔다.
