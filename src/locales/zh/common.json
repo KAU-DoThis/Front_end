@@ -26,6 +26,17 @@
         "whyStatus": {
             "CAUTION": "为什么是注意？",
             "DANGER": "为什么是危险？"
+        },
+        "payee": {
+            "label": "收款人",
+            "placeholder": "例：金*秀",
+            "hint": "账户明细上显示的名称。转给此名称的款项视为已缴",
+            "required": "请输入收款人"
         }
+    },
+    "saving": {
+        "dismissedReason": "已标记为不感兴趣的候选",
+        "confirmedText": "已从生活费中取出，存为待分配资金",
+        "countLabel": "每月{{count}}次"
     }
 }

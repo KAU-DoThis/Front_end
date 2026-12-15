@@ -113,7 +113,8 @@ function ProductCompareContent({
     return (
         <>
             <ScrollView contentContainerClassName="px-5 pb-8 pt-2">
-                <ProductBlockCard comparison={comparison} />
+                {/* 보여줄 상품이 없으면(unavailableReason) '매달 약 N원' 기준이 의미 없어 카드를 숨긴다. */}
+                {!unavailableReason && <ProductBlockCard comparison={comparison} />}
 
                 <ProductAdSlot className="mt-3" />
 

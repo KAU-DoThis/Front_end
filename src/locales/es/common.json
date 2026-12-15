@@ -27,6 +27,17 @@
         "whyStatus": {
             "CAUTION": "¿Por qué precaución?",
             "DANGER": "¿Por qué en riesgo?"
+        },
+        "payee": {
+            "label": "Destinatario",
+            "placeholder": "p. ej. Kim*su",
+            "hint": "El nombre que aparece en tu extracto. Los pagos a este nombre cuentan como pagados",
+            "required": "Introduce el destinatario"
         }
+    },
+    "saving": {
+        "dismissedReason": "Lo marcaste como sin interés",
+        "confirmedText": "Lo sacamos de gastos de vida y lo guardamos para repartir",
+        "countLabel": "{{count}} veces/mes"
     }
 }

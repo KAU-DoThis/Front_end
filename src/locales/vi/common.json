@@ -26,6 +26,17 @@
         "whyStatus": {
             "CAUTION": "Vì sao cần chú ý?",
             "DANGER": "Vì sao nguy hiểm?"
+        },
+        "payee": {
+            "label": "Người nhận",
+            "placeholder": "VD: Kim*su",
+            "hint": "Tên hiện trên sao kê. Tiền chuyển cho tên này được tính là đã thanh toán",
+            "required": "Hãy nhập người nhận"
         }
+    },
+    "saving": {
+        "dismissedReason": "Bạn đã đánh dấu không quan tâm",
+        "confirmedText": "Đã lấy từ chi phí sinh hoạt và gom vào tiền chờ chia",
+        "countLabel": "{{count}} lần/tháng"
     }
 }

@@ -86,5 +86,10 @@
             "later": "Để sau",
             "optionHint": "Trả lời ngay bằng lựa chọn này"
         }
+    },
+    "quickInput": {
+        "blockDeducted": "Trừ vào {{name}}",
+        "noBlock": "Không trừ vào khối nào",
+        "pastDateHint": "Nếu ngày này trước khi tạo khối, số dư khối sẽ không thay đổi"
     }
 }

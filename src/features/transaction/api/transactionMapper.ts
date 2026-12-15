@@ -2,6 +2,8 @@ import { todayInKorea } from '@/lib/date';
 import type { BlockColor } from '@/shared/components/ui/BlockBeaker';
 import type { Status } from '@/shared/components/ui/StatusTag';
 
+import type { LinkedAccountResponse } from '@/features/connection/types/connection';
+
 import type {
     BlockAllocationEntry,
     QuickInputBlock,
@@ -128,10 +130,14 @@ export function toSingleTransactionItem(
     );
 }
 
-/** GET /transactions 응답 → 화면 모양. blocks는 블록 점 색과 블록 필터 목록에 쓴다. */
+/**
+ * GET /transactions 응답 → 화면 모양. blocks는 블록 점 색과 블록 필터 목록에 쓴다.
+ * linkedAccounts(GET /linked-accounts)는 계좌 필터 목록에 쓴다. null이면 조회 중인 계좌만 둔다.
+ */
 export function toTransactionListPage(
     response: TransactionListResponse,
     blocks: TransactionBlockSourceResponse[],
+    linkedAccounts: LinkedAccountResponse[] | null = null,
 ): TransactionListPage {
     const { summary, counts, days, hasNext } = response;
     const today = todayInKorea();
@@ -156,16 +162,25 @@ export function toTransactionListPage(
         agentQuestion: response.pendingQuestion,
         filterOptions: {
             blocks: blocks.map((block) => toTransactionBlock(block.blockId, block.name, lookup)),
-            // TODO: 계좌 고르기 목록은 GET /linked-accounts에서 받는다. 지금은 계좌로 조회했을 때 그 계좌만 있다.
-            accounts: summary.account
-                ? [
-                      {
-                          linkedAccountId: summary.account.linkedAccountId,
-                          institutionName: summary.account.institutionName,
-                          label: toAccountLabel(summary.account),
-                      },
-                  ]
-                : [],
+            accounts: linkedAccounts
+                ? linkedAccounts.map((account) => ({
+                      linkedAccountId: account.linkedAccountId,
+                      institutionName: account.institutionName,
+                      label: toAccountLabel({
+                          linkedAccountId: account.linkedAccountId,
+                          institutionName: account.institutionName,
+                          last4: account.accountNumberLast4,
+                      }),
+                  }))
+                : summary.account
+                  ? [
+                        {
+                            linkedAccountId: summary.account.linkedAccountId,
+                            institutionName: summary.account.institutionName,
+                            label: toAccountLabel(summary.account),
+                        },
+                    ]
+                  : [],
         },
         days: days.map<TransactionDay>((day) => {
             const allocationItem = day.items.find((item) => item.kind === 'ALLOCATION');
@@ -222,6 +237,7 @@ export function toQuickInputPreview(
         categoryName: response?.category?.name ?? null,
         categoryId: response?.category?.categoryId ?? null,
         block,
+        isServerBlock: !!response?.block,
         blockOptions: [block],
     };
 }

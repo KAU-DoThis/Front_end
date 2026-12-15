@@ -19,7 +19,18 @@ export function toBlockCreateRequest(block: NewBlock): BlockCreateRequest {
         case 'FIXED':
             return {
                 ...base,
-                rule: { payDay: block.day ?? undefined, payAmount: block.amount },
+                rule: {
+                    payDay: block.day ?? undefined,
+                    payAmount: block.amount,
+                    // 04 블록 제안과 같은 모양: 금액 그대로, 납부일 앞뒤 3일, 나가는 계좌는 가리지 않는다.
+                    matchCondition: {
+                        payee: block.payee.trim(),
+                        amountMode: 'EXACT',
+                        minAmount: block.amount,
+                        maxAmount: block.amount,
+                        dayWindow: 3,
+                    },
+                },
             };
     }
 }

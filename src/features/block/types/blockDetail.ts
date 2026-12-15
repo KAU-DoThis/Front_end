@@ -72,11 +72,8 @@ export interface SpendingBlockDetail extends BlockDetailBase {
         plannedAmount: number;
         /** 서버가 계산한 바닥나는 날 (yyyy-MM-dd). 없으면 앱이 예상선으로 계산한다 */
         depletionDate: string | null;
-        /**
-         * 현금 지출 비율 0~100 (직접 적은 현금 기록 포함). 없으면 문구를 숨긴다
-         * TODO: 백엔드에 burnRate.cashRatio 요청함 — 응답에 생기면 확인
-         */
-        cashRatio?: number | null;
+        /** 현금 지출 비율 0~100 (빠른 입력으로 적은 현금, burn.cashRatio). null이면 문구를 숨긴다 */
+        cashRatio: number | null;
         /** 기간 일수 */
         totalDays: number;
         /** 누적 사용액 (day: 기간 시작부터 지난 날) */
