@@ -4,12 +4,12 @@ import { ApiError } from '@/shared/types/api';
 import type {
     ExcludedSpending,
     SavingGoalCreateRequest,
-    SavingGoalDraftResponse,
+    SavingGoalDraftMock,
     SavingGoalProgress,
     SavingGoalTargetBlockResponse,
     SavingOverview,
     SavingSuggestion,
-    SavingSuggestionList,
+    SavingSuggestionListResponse,
     SavingSuggestionStatus,
 } from '@/features/goal/types/saving';
 
@@ -210,9 +210,15 @@ export function getSavingOverviewMock(): SavingOverview {
     };
 }
 
-/** 서버는 관심 없음으로 넘긴 후보를 목록에서 뺀다. */
-export function getSavingSuggestionsMock(): SavingSuggestionList {
-    return { suggestions: pendingSuggestions(), excluded };
+/** 서버처럼 대기 중(PENDING) 후보 뒤에 관심 없음(DISMISSED) 후보를 붙여 준다. */
+export function getSavingSuggestionsMock(): SavingSuggestionListResponse {
+    return {
+        suggestions: [
+            ...pendingSuggestions(),
+            ...suggestions.filter(({ status }) => status === 'DISMISSED'),
+        ],
+        excluded,
+    };
 }
 
 /**
@@ -234,7 +240,7 @@ function findPendingSuggestion(suggestionId: number) {
     return suggestion;
 }
 
-export function getSavingGoalDraftMock(suggestionId: number): SavingGoalDraftResponse {
+export function getSavingGoalDraftMock(suggestionId: number): SavingGoalDraftMock {
     const suggestion = findPendingSuggestion(suggestionId);
     const recommendation = RECOMMENDATIONS[suggestionId] ?? {
         limit: suggestion.baseAmount - suggestion.expectedSaving,
@@ -247,6 +253,7 @@ export function getSavingGoalDraftMock(suggestionId: number): SavingGoalDraftRes
         action: suggestion.action,
         baseAmount: suggestion.baseAmount,
         recommendedLimit: recommendation.limit,
+        recommendedCount: null,
         recommendedLabel: recommendation.label,
         ...oneMonthFromToday(),
         periodMonths: 1,

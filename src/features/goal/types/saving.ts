@@ -114,18 +114,20 @@ export interface SavingGoalTargetBlockResponse {
     statusLabel: string | null;
 }
 
-/** GET /saving-goals/draft?suggestionId= — 절약 목표 설정 시트(12) 초기값 */
+/** 절약 목표 설정 시트(12) 초기값 (화면 모양). 서버 응답은 SavingGoalDraftResponse */
 export interface SavingGoalDraft {
     suggestionId: number;
     categoryId: number;
     /** 카테고리 이름 (예: 택시) */
     category: string;
-    /** 예: 월 6회 → 월 3회로 줄이기 */
-    action: string;
+    /** 예: 월 6회 → 월 3회로 줄이기. 모르면 null */
+    action: string | null;
     /** 기준 지출액 (지난달 지출) */
     baseAmount: number;
-    /** 제안하는 한 달 목표 지출액 */
-    recommendedLimit: number;
+    /** 제안하는 한 달 목표 지출액. 지난달 2회 미만이라 제안이 없으면 null (금액을 직접 정한다) */
+    recommendedLimit: number | null;
+    /** 제안 목표 횟수. 제안대로 시작하면 이 값을 보낸다. 없으면 null */
+    recommendedCount: number | null;
     /** 제안 버튼 문구 (예: 월 3회). 없으면 null */
     recommendedLabel: string | null;
     /** yyyy-MM-dd */
@@ -144,10 +146,43 @@ export type SavingGoalTargetBlock = Omit<SavingGoalTargetBlockResponse, 'color'>
     color: BlockColor;
 };
 
-/** GET /saving-goals/draft 서버 응답 모양. 목표 블록 색만 화면 모양과 다르다. */
-export type SavingGoalDraftResponse = Omit<SavingGoalDraft, 'targetBlocks'> & {
+/** 목업 초기값 모양. 목표 블록 색만 화면 모양과 다르다. */
+export type SavingGoalDraftMock = Omit<SavingGoalDraft, 'targetBlocks'> & {
     targetBlocks: SavingGoalTargetBlockResponse[];
 };
+
+/** GET /saving-goals/draft?suggestionId= (Back_end SavingGoalDraftResponse). 초불이 제안 카드와 같은 계산 */
+export interface SavingGoalDraftResponse {
+    categoryId: number;
+    categoryName: string;
+    /** 제안 목표 횟수 = 지난달 × 2/3 (내림). 지난달 2회 미만이면 null */
+    targetCount: number | null;
+    /** 제안 목표 지출액. 제안이 없으면 null */
+    targetAmount: number | null;
+    /** yyyy-MM-dd */
+    startDate: string;
+    /** yyyy-MM-dd */
+    endDate: string;
+    suggestionId: number | null;
+    /** 지난달 지출 (기준) */
+    lastMonthAmount: number;
+    lastMonthCount: number;
+    averageAmount: number | null;
+    expectedSaving: number | null;
+}
+
+/** GET /blocks 블록 한 개 중 목표 블록 고르기에 쓰는 값 (Back_end BlockResponse) */
+export interface SavingGoalBlockSourceResponse {
+    blockId: number;
+    type: 'SPENDING' | 'GOAL' | 'FIXED';
+    name: string;
+    color: Uppercase<BlockColor>;
+    status: 'SAFE' | 'CAUTION' | 'DANGER';
+    /** 물 높이 0~100. 크기 기준이 없으면 null */
+    fillRate: number | null;
+    /** 상태 칩 옆 짧은 이유. 없으면 null */
+    statusSubLabel: string | null;
+}
 
 /** 절약 목표 시작하기 (화면 값). 서버 요청 모양은 SavingGoalCreateBody */
 export interface SavingGoalCreateRequest {
@@ -155,16 +190,20 @@ export interface SavingGoalCreateRequest {
     categoryId: number;
     /** 한 달 목표 지출액 */
     limit: number;
+    /** 제안 횟수 그대로 시작하면 그 횟수 (서버가 금액을 계산한다). 금액을 바꿨으면 null */
+    targetCount: number | null;
     startDate: string;
     endDate: string;
     /** 확정되면 절약분을 넣을 블록. 나중에 고르면 null */
     targetBlockId: number | null;
 }
 
-/** POST /saving-goals 요청 (Back_end SavingGoalCreateRequest). 목표는 금액(targetAmount)으로 보낸다. */
+/** POST /saving-goals 요청 (Back_end SavingGoalCreateRequest). 목표는 횟수나 금액 중 하나로 보낸다. */
 export interface SavingGoalCreateBody {
     categoryId: number;
-    targetAmount: number;
+    /** targetCount를 보내면 금액은 서버가 계산한다. 둘 중 하나만 보낸다. */
+    targetCount?: number;
+    targetAmount?: number;
     startDate: string;
     endDate: string;
     /** 확정 절약액을 먼저 채울 목표형 블록. 나중에 고르면 null */

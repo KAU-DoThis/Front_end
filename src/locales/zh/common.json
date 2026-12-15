@@ -37,6 +37,10 @@
     "saving": {
         "dismissedReason": "已标记为不感兴趣的候选",
         "confirmedText": "已从生活费中取出，存为待分配资金",
-        "countLabel": "每月{{count}}次"
+        "countLabel": "每月{{count}}次",
+        "duplicateGoal": {
+            "title": "已有进行中的目标",
+            "description": "该类别的目标结束后可以重新设定"
+        }
     }
 }
