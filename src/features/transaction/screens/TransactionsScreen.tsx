@@ -1,6 +1,6 @@
-import { router, useLocalSearchParams } from 'expo-router';
-import { useEffect, useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
+import { useCallback, useEffect, useState } from 'react';
+import { BackHandler, Pressable, View } from 'react-native';
 
 import { Screen } from '@/shared/components/layout/Screen';
 import { AppText } from '@/shared/components/ui/AppText';
@@ -63,11 +63,14 @@ export function TransactionsScreen() {
         blockId,
         tab: tabParam,
         questionId: questionParam,
+        returnBlockId,
     } = useLocalSearchParams<{
         accountId?: string;
         blockId?: string;
         tab?: string;
         questionId?: string;
+        /** 블록 상세 [거래 전체 보기]로 왔을 때 그 블록. 뒤로 가기로 돌아갈 곳이다. */
+        returnBlockId?: string;
     }>();
     const requestedQuestionId = toId(questionParam);
     const [isQuickInputOpen, setIsQuickInputOpen] = useState(false);
@@ -80,6 +83,24 @@ export function TransactionsScreen() {
     const setAccountId = useTransactionFilterStore((state) => state.setAccountId);
     const applyRouteFilter = useTransactionFilterStore((state) => state.applyRouteFilter);
     const resetFilter = useTransactionFilterStore((state) => state.reset);
+
+    // 탭으로 오면 블록 상세가 스택에서 빠져서, Android 뒤로 가기가 홈으로 간다.
+    // [거래 전체 보기]로 왔으면 뒤로 가기로 그 블록 상세를 다시 연다. (한 번 쓰면 비운다)
+    const returnBlock = toId(returnBlockId);
+    useFocusEffect(
+        useCallback(() => {
+            if (returnBlock === null) return;
+            const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
+                router.setParams({ returnBlockId: '' });
+                router.push({
+                    pathname: '/block/[blockId]',
+                    params: { blockId: String(returnBlock) },
+                });
+                return true;
+            });
+            return () => subscription.remove();
+        }, [returnBlock]),
+    );
 
     // 화면이 사라지면(로그아웃 등) 고른 조건을 비운다.
     useEffect(() => resetFilter, [resetFilter]);
