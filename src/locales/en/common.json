@@ -27,5 +27,13 @@
         "dismissedReason": "You marked this as not interested",
         "confirmedText": "Moved from living expenses into money to split",
         "countLabel": "{{count}}×/month"
+    },
+    "block": {
+        "payee": {
+            "label": "Recipient",
+            "placeholder": "e.g. Kim*su",
+            "hint": "The name shown on your statement. Payments to this name count as paid",
+            "required": "Enter the recipient"
+        }
     }
 }

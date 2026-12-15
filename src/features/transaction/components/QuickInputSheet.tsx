@@ -1,8 +1,10 @@
 import { useEffect, useState, type ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Pressable, View } from 'react-native';
 
 import { cn } from '@/lib/cn';
 import { formatDayHeader, formatWon } from '@/lib/format';
+import { USE_MOCK } from '@/lib/mock';
 import { AppText } from '@/shared/components/ui/AppText';
 import { getWaterColor } from '@/shared/components/ui/BlockBeaker';
 import { BottomSheet, BottomSheetTextInput } from '@/shared/components/ui/BottomSheet';
@@ -112,6 +114,7 @@ function SavePreviewCard({
     onPressDate,
     onPressBlock,
 }: SavePreviewCardProps) {
+    const { t } = useTranslation('transaction');
     return (
         <View className="rounded-16 border border-line px-4 pt-4">
             <AppText className="font-bold text-12 text-primary-700">이렇게 저장할게요</AppText>
@@ -151,10 +154,31 @@ function SavePreviewCard({
                     {preview.categoryName ?? '분류 없음'}
                 </AppText>
             </PreviewRow>
-            <PreviewRow label="블록" isLast onPress={onPressBlock} hasChevron>
-                <BlockName block={block} />
-                {block.isDefault && <AppText className="text-12 text-ink-sub">기본 블록</AppText>}
-            </PreviewRow>
+            {USE_MOCK ? (
+                <PreviewRow label="블록" isLast onPress={onPressBlock} hasChevron>
+                    <BlockName block={block} />
+                    {block.isDefault && (
+                        <AppText className="text-12 text-ink-sub">기본 블록</AppText>
+                    )}
+                </PreviewRow>
+            ) : (
+                // 서버 저장 API는 blockId를 받지 않고 서버가 정한 블록에서 뺀다. 그래서 고르기 없이 보여만 준다.
+                <>
+                    <PreviewRow label="블록" isLast>
+                        <AppText className="font-semibold text-15">
+                            {preview.isServerBlock
+                                ? t('quickInput.blockDeducted', { name: block.name })
+                                : t('quickInput.noBlock')}
+                        </AppText>
+                    </PreviewRow>
+                    {/* 확정일은 응답에 없어서, 지난 날짜면 확정 전일 수 있다고만 알린다. (확정 전 거래는 블록에 반영되지 않음) */}
+                    {date < preview.today && (
+                        <AppText className="-mt-1 pb-3 text-12 text-ink-sub">
+                            {t('quickInput.pastDateHint')}
+                        </AppText>
+                    )}
+                </>
+            )}
         </View>
     );
 }

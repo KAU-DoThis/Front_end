@@ -86,5 +86,10 @@
             "later": "Später",
             "optionHint": "Antwortet sofort mit dieser Option"
         }
+    },
+    "quickInput": {
+        "blockDeducted": "Wird von {{name}} abgezogen",
+        "noBlock": "Wird von keinem Block abgezogen",
+        "pastDateHint": "Liegt das Datum vor dem Anlegen der Blöcke, ändert sich ihr Guthaben nicht"
     }
 }
