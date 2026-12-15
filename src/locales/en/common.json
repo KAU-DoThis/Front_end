@@ -22,5 +22,10 @@
             "allow": "Turn on"
         },
         "channel": "General"
+    },
+    "saving": {
+        "dismissedReason": "You marked this as not interested",
+        "confirmedText": "Moved from living expenses into money to split",
+        "countLabel": "{{count}}×/month"
     }
 }

@@ -22,5 +22,10 @@
             "allow": "Aktivieren"
         },
         "channel": "Allgemein"
+    },
+    "saving": {
+        "dismissedReason": "Als „kein Interesse“ markiert",
+        "confirmedText": "Aus den Lebenshaltungskosten genommen und zum Aufteilen bereitgelegt",
+        "countLabel": "{{count}}×/Monat"
     }
 }

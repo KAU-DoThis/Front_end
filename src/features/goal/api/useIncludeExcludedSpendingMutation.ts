@@ -1,5 +1,7 @@
 import { useMutation, useMutationState, useQueryClient } from '@tanstack/react-query';
 
+import type { ExcludedSpending } from '@/features/goal/types/saving';
+
 import { invalidateSavingData } from './invalidateSavingData';
 import { includeExcludedSpending } from './savingApi';
 import { savingKeys } from './savingKeys';
@@ -18,11 +20,14 @@ export function useIncludeExcludedSpendingMutation() {
     });
 }
 
-/** 다시 포함을 보내는 중인 거래 id들 (여러 줄을 연달아 눌러도 모두 잡는다) */
-export function useIncludingTransactionIds() {
-    const pending = useMutationState({
+/** 후보에서 뺀 지출 한 줄의 키 (관심 없음 후보는 후보 id, 거래로 뺀 지출은 거래 id들) */
+export const toExcludedKey = ({ suggestionId, transactionIds }: ExcludedSpending) =>
+    suggestionId !== null ? `suggestion-${suggestionId}` : `transactions-${transactionIds.join('-')}`;
+
+/** 다시 포함을 보내는 중인 줄의 키들 (여러 줄을 연달아 눌러도 모두 잡는다) */
+export function useIncludingExcludedKeys() {
+    return useMutationState({
         filters: { mutationKey: includeMutationKey, status: 'pending' },
-        select: (mutation) => mutation.state.variables as number[],
+        select: (mutation) => toExcludedKey(mutation.state.variables as ExcludedSpending),
     });
-    return pending.flat();
 }

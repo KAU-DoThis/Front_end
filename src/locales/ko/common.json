@@ -21,5 +21,10 @@
             "allow": "알림 받기"
         },
         "channel": "기본 알림"
+    },
+    "saving": {
+        "dismissedReason": "관심 없음으로 뺀 후보예요",
+        "confirmedText": "생활비에서 꺼내 나눌 돈으로 모아뒀어요",
+        "countLabel": "월 {{count}}회"
     }
 }

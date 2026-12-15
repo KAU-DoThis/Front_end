@@ -94,7 +94,7 @@ function SavingGoalItem({ goal, isLast }: SavingGoalItemProps) {
             <GoalProgressBar goal={goal} />
 
             <AppText className="mt-2 text-12 text-primary-100">
-                3달 평균 {formatAmount(goal.baseAmount, { showUnit: false })} → 한도{' '}
+                지난달 {formatAmount(goal.baseAmount, { showUnit: false })} → 한도{' '}
                 {formatAmount(goal.limit, { showUnit: false })}
                 {'  '}
                 {formatMonthDay(goal.endDate)}까지
