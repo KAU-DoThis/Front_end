@@ -42,7 +42,7 @@
     },
     "agent": {
         "title": "Le bilan du mois de l'assistant",
-        "action": "Voir les pistes d'économies du mois"
+        "action": "Voir les pistes d'économies"
     },
     "state": {
         "loading": "Chargement du rapport",

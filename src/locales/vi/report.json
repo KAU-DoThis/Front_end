@@ -42,7 +42,7 @@
     },
     "agent": {
         "title": "Tổng kết tháng của trợ lý",
-        "action": "Xem gợi ý tiết kiệm tháng này"
+        "action": "Xem gợi ý tiết kiệm"
     },
     "state": {
         "loading": "Đang tải báo cáo",

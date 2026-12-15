@@ -42,7 +42,7 @@
     },
     "agent": {
         "title": "Monatsrückblick des Assistenten",
-        "action": "Sparideen für diesen Monat ansehen"
+        "action": "Sparideen ansehen"
     },
     "state": {
         "loading": "Bericht wird geladen",
