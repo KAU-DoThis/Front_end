@@ -233,6 +233,8 @@ export function QuickInputSheet({ isOpen, onClose }: QuickInputSheetProps) {
     // 입력칸은 값을 스스로 들고 있게 둔다. (Android에서 value를 밖에서 되돌려 주면 한글 조합이 끊겨 자모로 쪼개진다)
     // 밖에서 값을 바꿀 때(예시 버튼, 닫기)만 key를 바꿔 새 값으로 다시 그린다.
     const [inputKey, setInputKey] = useState(0);
+    // 적는 중에 예시를 누르면 새로 그린 입력칸에도 포커스를 이어 준다.
+    const [shouldRefocus, setShouldRefocus] = useState(false);
     const text = useQuickInputStore((state) => state.text);
     const picking = useQuickInputStore((state) => state.picking);
     const pickedDate = useQuickInputStore((state) => state.pickedDate);
@@ -280,6 +282,7 @@ export function QuickInputSheet({ isOpen, onClose }: QuickInputSheetProps) {
     // 닫을 때 처음 상태로 되돌려, 다시 열면 빈 칸부터 적게 한다.
     const handleClose = () => {
         resetDraft();
+        setShouldRefocus(false);
         setInputKey((key) => key + 1);
         reset();
         onClose();
@@ -361,6 +364,7 @@ export function QuickInputSheet({ isOpen, onClose }: QuickInputSheetProps) {
                     accessibilityLabel="빠른 입력"
                     key={inputKey}
                     defaultValue={text}
+                    autoFocus={shouldRefocus}
                     onChangeText={setText}
                     onFocus={() => setIsFocused(true)}
                     onBlur={() => setIsFocused(false)}
@@ -386,6 +390,7 @@ export function QuickInputSheet({ isOpen, onClose }: QuickInputSheetProps) {
                         accessibilityHint="입력칸에 채워요"
                         onPress={() => {
                             setText(example);
+                            setShouldRefocus(isFocused);
                             setInputKey((key) => key + 1);
                         }}
                         className="h-[30px] justify-center rounded-8 border border-line bg-white px-3 active:bg-surface-neutral"
