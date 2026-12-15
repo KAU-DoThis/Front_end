@@ -173,14 +173,14 @@ export function toTransactionListPage(
                       }),
                   }))
                 : summary.account
-                ? [
-                      {
-                          linkedAccountId: summary.account.linkedAccountId,
-                          institutionName: summary.account.institutionName,
-                          label: toAccountLabel(summary.account),
-                      },
-                  ]
-                : [],
+                  ? [
+                        {
+                            linkedAccountId: summary.account.linkedAccountId,
+                            institutionName: summary.account.institutionName,
+                            label: toAccountLabel(summary.account),
+                        },
+                    ]
+                  : [],
         },
         days: days.map<TransactionDay>((day) => {
             const allocationItem = day.items.find((item) => item.kind === 'ALLOCATION');
