@@ -83,7 +83,10 @@ export function FixedDetailContent({
                 }
                 more={{
                     label: '납부 기록 전체 보기',
-                    href: { pathname: '/transactions', params: { blockId: block.blockId } },
+                    href: {
+                        pathname: '/transactions',
+                        params: { blockId: block.blockId, returnBlockId: block.blockId },
+                    },
                 }}
             >
                 {detail.payments.map((payment, index) => (

@@ -18,7 +18,12 @@
         "countOnly": "{{count}}곳",
         "loading": "불러오는 중",
         "error": "불러오지 못했어요",
-        "refresh": "새로 가져오기"
+        "refresh": "새로 가져오기",
+        "sync": {
+            "skipped": "1시간 안에 이미 새로 가져왔어요",
+            "failed": "새로 가져오지 못했어요",
+            "inProgress": "아직 가져오는 중이에요. 잠시 후 다시 확인해 주세요"
+        }
     },
     "syncedAt": {
         "today": "오늘 {{time}}",

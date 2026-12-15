@@ -23,17 +23,21 @@
         },
         "channel": "Général"
     },
-    "saving": {
-        "dismissedReason": "Vous l'avez marqué comme sans intérêt",
-        "confirmedText": "Retiré des dépenses courantes et mis de côté à répartir",
-        "countLabel": "{{count}} fois/mois"
-    },
     "block": {
+        "whyStatus": {
+            "CAUTION": "Pourquoi attention ?",
+            "DANGER": "Pourquoi en danger ?"
+        },
         "payee": {
             "label": "Bénéficiaire",
             "placeholder": "ex. : Kim*su",
             "hint": "Le nom affiché sur votre relevé. Les paiements à ce nom comptent comme payés",
             "required": "Saisissez le bénéficiaire"
         }
+    },
+    "saving": {
+        "dismissedReason": "Vous l'avez marqué comme sans intérêt",
+        "confirmedText": "Retiré des dépenses courantes et mis de côté à répartir",
+        "countLabel": "{{count}} fois/mois"
     }
 }

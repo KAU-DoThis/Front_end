@@ -99,6 +99,47 @@ export const getLinkedAccounts = async (): Promise<LinkedAccountListResponse> =>
     };
 };
 
+/** 수동 동기화 결과. SKIPPED: 마지막으로 가져온 지 1시간이 안 돼 건너뜀 · IN_PROGRESS: 기다려도 아직 가져오는 중 */
+export type LinkedAccountSyncResult = 'DONE' | 'FAILED' | 'SKIPPED' | 'IN_PROGRESS';
+
+type SyncStatus = 'IDLE' | 'IN_PROGRESS' | 'DONE' | 'FAILED' | 'SKIPPED';
+
+const SYNC_POLL_MS = 2_000;
+/** 상태를 볼 최대 횟수 (약 30초). 그 뒤에도 가져오는 중이면 끝난 것처럼 두고 목록만 다시 받는다. */
+const SYNC_POLL_LIMIT = 15;
+
+/**
+ * 연결된 계좌의 거래를 은행에서 새로 가져온다 (POST /linked-accounts/sync, 백그라운드).
+ * 끝날 때까지 GET /linked-accounts/sync-status를 본다.
+ */
+export const syncLinkedAccounts = async (): Promise<LinkedAccountSyncResult> => {
+    if (USE_MOCK) {
+        return delay(() => 'DONE' as const);
+    }
+    const started = await request<{ syncStatus: SyncStatus }>({
+        method: 'POST',
+        url: '/linked-accounts/sync',
+    });
+    if (started.syncStatus === 'SKIPPED') {
+        return 'SKIPPED';
+    }
+    for (let attempt = 0; attempt < SYNC_POLL_LIMIT; attempt += 1) {
+        await new Promise((resolve) => setTimeout(resolve, SYNC_POLL_MS));
+        const { syncStatus } = await request<{ syncStatus: SyncStatus }>({
+            method: 'GET',
+            url: '/linked-accounts/sync-status',
+        });
+        if (syncStatus === 'DONE' || syncStatus === 'FAILED') {
+            return syncStatus;
+        }
+        // IDLE은 서버가 다시 켜져 기록이 없는 경우라 끝난 것으로 본다.
+        if (syncStatus === 'IDLE') {
+            return 'DONE';
+        }
+    }
+    return 'IN_PROGRESS';
+};
+
 /** 목업 규칙 (시안 예시 문장). 메모리에만 두므로 앱을 끄면 처음 값으로 돌아간다. */
 let mockAgentRules: AgentRule[] = [
     {
@@ -149,13 +190,19 @@ const FREQUENCY_FROM_SERVER = {
     EACH_SYNC: 'EVERY_SYNC',
     MAX_3_PER_DAY: 'UP_TO_3',
     DAILY_DIGEST: 'DAILY_DIGEST',
-} as const satisfies Record<NotificationSettingsBody['contextQuestion']['frequency'], QuestionFrequency>;
+} as const satisfies Record<
+    NotificationSettingsBody['contextQuestion']['frequency'],
+    QuestionFrequency
+>;
 
 const FREQUENCY_TO_SERVER = {
     EVERY_SYNC: 'EACH_SYNC',
     UP_TO_3: 'MAX_3_PER_DAY',
     DAILY_DIGEST: 'DAILY_DIGEST',
-} as const satisfies Record<QuestionFrequency, NotificationSettingsBody['contextQuestion']['frequency']>;
+} as const satisfies Record<
+    QuestionFrequency,
+    NotificationSettingsBody['contextQuestion']['frequency']
+>;
 
 // 서버 quietHours는 '보내지 않는 시간', 앱은 '받는 시간'이라 시작과 끝을 서로 바꾼다.
 const toNotificationSettings = (body: NotificationSettingsBody): NotificationSettings => ({

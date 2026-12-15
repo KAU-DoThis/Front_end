@@ -23,17 +23,21 @@
         },
         "channel": "Allgemein"
     },
-    "saving": {
-        "dismissedReason": "Als „kein Interesse“ markiert",
-        "confirmedText": "Aus den Lebenshaltungskosten genommen und zum Aufteilen bereitgelegt",
-        "countLabel": "{{count}}×/Monat"
-    },
     "block": {
+        "whyStatus": {
+            "CAUTION": "Warum Vorsicht?",
+            "DANGER": "Warum gefährdet?"
+        },
         "payee": {
             "label": "Empfänger",
             "placeholder": "z. B. Kim*su",
             "hint": "Der Name auf deinem Kontoauszug. Zahlungen an diesen Namen gelten als bezahlt",
             "required": "Gib den Empfänger ein"
         }
+    },
+    "saving": {
+        "dismissedReason": "Als „kein Interesse“ markiert",
+        "confirmedText": "Aus den Lebenshaltungskosten genommen und zum Aufteilen bereitgelegt",
+        "countLabel": "{{count}}×/Monat"
     }
 }

@@ -18,7 +18,12 @@
         "countOnly": "{{count}} verknüpft",
         "loading": "Wird geladen",
         "error": "Konnte nicht geladen werden",
-        "refresh": "Aktualisieren"
+        "refresh": "Aktualisieren",
+        "sync": {
+            "skipped": "Wurde in der letzten Stunde bereits aktualisiert",
+            "failed": "Aktualisierung fehlgeschlagen",
+            "inProgress": "Wird noch aktualisiert. Bitte gleich noch einmal prüfen"
+        }
     },
     "syncedAt": {
         "today": "heute {{time}}",

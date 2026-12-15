@@ -18,7 +18,12 @@
         "countOnly": "{{count}} liés",
         "loading": "Chargement",
         "error": "Chargement impossible",
-        "refresh": "Actualiser"
+        "refresh": "Actualiser",
+        "sync": {
+            "skipped": "Déjà actualisé dans l'heure",
+            "failed": "Impossible d'actualiser",
+            "inProgress": "Actualisation en cours. Revenez dans un instant"
+        }
     },
     "syncedAt": {
         "today": "aujourd'hui {{time}}",

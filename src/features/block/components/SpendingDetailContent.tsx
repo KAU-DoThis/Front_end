@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
 import { formatAmount, formatMonthDay, formatRelativeDateTime } from '@/lib/format';
@@ -29,6 +30,7 @@ interface SpendingDetailContentProps {
 /** 02 블록 상세 · 사용형 (생활비) */
 export function SpendingDetailContent({ detail, onFillFromOther }: SpendingDetailContentProps) {
     const { block, today } = detail;
+    const { t } = useTranslation();
 
     return (
         <View>
@@ -61,7 +63,11 @@ export function SpendingDetailContent({ detail, onFillFromOther }: SpendingDetai
                 // 절약 제안 보기는 ⑤ 절약 작업에서 연결한다.
                 <SuggestionCard
                     className="mt-3"
-                    title="왜 주의인가요?"
+                    title={t(
+                        block.status === 'DANGER'
+                            ? 'block.whyStatus.DANGER'
+                            : 'block.whyStatus.CAUTION',
+                    )}
                     message={detail.explanation}
                     actions={[
                         { title: '절약 제안 보기', variant: 'secondary' },
@@ -82,7 +88,10 @@ export function SpendingDetailContent({ detail, onFillFromOther }: SpendingDetai
                 title="최근 거래"
                 more={{
                     label: `${block.name} 거래 전체 보기`,
-                    href: { pathname: '/transactions', params: { blockId: block.blockId } },
+                    href: {
+                        pathname: '/transactions',
+                        params: { blockId: block.blockId, returnBlockId: block.blockId },
+                    },
                 }}
             >
                 {detail.recentTransactions.map((transaction, index) => (

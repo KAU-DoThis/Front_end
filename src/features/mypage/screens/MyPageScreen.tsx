@@ -7,6 +7,7 @@ import { ActivityIndicator, Pressable, ScrollView, View } from 'react-native';
 import { useAuthStore } from '@/features/auth/stores/authStore';
 import { useAgentRulesQuery } from '@/features/mypage/api/useAgentRulesQuery';
 import { useLinkedAccountsQuery } from '@/features/mypage/api/useLinkedAccountsQuery';
+import { useSyncLinkedAccountsMutation } from '@/features/mypage/api/useSyncLinkedAccountsMutation';
 import { useMyProfileQuery } from '@/features/mypage/api/useMyProfileQuery';
 import { AgentRulesSheet } from '@/features/mypage/components/AgentRulesSheet';
 import { LinkedAccountsSheet } from '@/features/mypage/components/LinkedAccountsSheet';
@@ -164,8 +165,26 @@ function ProfileRow() {
 /** 연결된 계좌·카드 수 · 마지막으로 가져온 시각 + 새로 가져오기. 줄을 누르면 목록 시트가 열린다. */
 function LinkedAccountsRow() {
     const { t } = useTranslation('mypage');
+    const { t: tCommon } = useTranslation('common');
     const { data, isError, isFetching, refetch } = useLinkedAccountsQuery();
+    const sync = useSyncLinkedAccountsMutation();
+    const isRefreshing = sync.isPending || isFetching;
     const formatSyncedAt = useFormatSyncedAt();
+
+    const handleSync = () => {
+        sync.mutate(undefined, {
+            onSuccess: (result) => {
+                if (result === 'DONE') return;
+                const key = {
+                    SKIPPED: 'linkedAccounts.sync.skipped',
+                    FAILED: 'linkedAccounts.sync.failed',
+                    IN_PROGRESS: 'linkedAccounts.sync.inProgress',
+                } as const;
+                showDialog({ title: t(key[result]) });
+            },
+            onError: () => showDialog({ title: tCommon('error.tryAgainLater') }),
+        });
+    };
     const [isSheetOpen, setIsSheetOpen] = useState(false);
 
     const subtitle = (() => {
@@ -189,16 +208,16 @@ function LinkedAccountsRow() {
                 subtitle={subtitle}
                 onPress={() => setIsSheetOpen(true)}
                 trailing={
-                    // TODO: 기관에서 새로 가져오는 API가 나오면 그 요청으로 바꾼다. 지금은 목록을 다시 받는다.
+                    // 은행에서 거래를 새로 가져온다(POST /linked-accounts/sync). 끝나면 가져온 시각이 바뀐다.
                     <Pressable
                         accessibilityRole="button"
-                        accessibilityState={{ busy: isFetching }}
-                        disabled={isFetching}
+                        accessibilityState={{ busy: isRefreshing }}
+                        disabled={isRefreshing}
                         hitSlop={4}
-                        onPress={() => void refetch()}
+                        onPress={handleSync}
                         className="h-9 flex-row items-center gap-1.5 rounded-8 border border-line-control bg-white px-3 active:bg-surface-chip"
                     >
-                        {isFetching ? (
+                        {isRefreshing ? (
                             <ActivityIndicator size="small" color={colors.ink.DEFAULT} />
                         ) : (
                             <Icon name="refresh" size={14} />

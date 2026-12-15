@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { router } from 'expo-router';
 import { Pressable, View } from 'react-native';
 
@@ -26,6 +27,7 @@ interface GoalDetailContentProps {
 /** 02-1 블록 상세 · 목표형 (여행) */
 export function GoalDetailContent({ detail, onPostponeDueDate }: GoalDetailContentProps) {
     const { block, monthly } = detail;
+    const { t } = useTranslation();
     const dueDate = block.dueDate;
 
     return (
@@ -67,7 +69,11 @@ export function GoalDetailContent({ detail, onPostponeDueDate }: GoalDetailConte
                 // 절약분 넣기(⑤ 배분)는 해당 작업에서 연결한다.
                 <SuggestionCard
                     className="mt-3"
-                    title="왜 주의인가요?"
+                    title={t(
+                        block.status === 'DANGER'
+                            ? 'block.whyStatus.DANGER'
+                            : 'block.whyStatus.CAUTION',
+                    )}
                     message={detail.explanation}
                     actions={[
                         {

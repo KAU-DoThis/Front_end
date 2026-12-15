@@ -22,17 +22,21 @@
         },
         "channel": "基本の通知"
     },
-    "saving": {
-        "dismissedReason": "「興味なし」で外した候補です",
-        "confirmedText": "生活費から取り出して分けるお金にまとめました",
-        "countLabel": "月{{count}}回"
-    },
     "block": {
+        "whyStatus": {
+            "CAUTION": "なぜ注意なの？",
+            "DANGER": "なぜ危険なの？"
+        },
         "payee": {
             "label": "受取人",
             "placeholder": "例: キム*ス",
             "hint": "通帳に表示される名前です。この名前への出金を支払いとみなします",
             "required": "受取人を入力してください"
         }
+    },
+    "saving": {
+        "dismissedReason": "「興味なし」で外した候補です",
+        "confirmedText": "生活費から取り出して分けるお金にまとめました",
+        "countLabel": "月{{count}}回"
     }
 }
