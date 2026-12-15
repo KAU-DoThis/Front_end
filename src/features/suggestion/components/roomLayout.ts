@@ -103,5 +103,9 @@ export const SHELF_RING = { x: 53, y: 140, size: 74 } as const;
 /** 선반 앞 말풍선 (1-1) */
 export const SHELF_BUBBLE = { x: 120, y: 48, width: 240, tailLeft: 38 } as const;
 
-/** 방 가운데 초불이 위 말풍선 (2·4·8-2 응답) */
-export const CENTER_BUBBLE = { x: 70, y: 52, width: 250, tailLeft: 120 } as const;
+/**
+ * 방 가운데 초불이 위 말풍선 (2·4·8-2 응답). width는 px, 나머지는 방 좌표.
+ * 말풍선 아래 끝은 초불이 머리 위(maxBottom)까지만 내려오고, 답이 길면 말풍선 안에서 스크롤한다.
+ * 꼬리는 초불이(가운데 자리) 머리 가운데에 맞춘다.
+ */
+export const CENTER_BUBBLE = { x: 55, y: 30, width: 280, maxBottom: 158 } as const;
