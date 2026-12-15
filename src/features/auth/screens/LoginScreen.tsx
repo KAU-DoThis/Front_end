@@ -108,6 +108,7 @@ export function LoginScreen() {
     const { mutate: kakaoLogin, isPending: isKakaoPending } = useKakaoLoginMutation();
 
     const setSignUpTokens = useSignUpStore((state) => state.setSignedUpTokens);
+    const setSignUpCredentials = useSignUpStore((state) => state.setCredentials);
     const resetSignUp = useSignUpStore((state) => state.reset);
 
     // 카카오 버튼으로 약관 화면에 갔다가 로그인하면 이 화면이 사라진다. 넘겨 둔 토큰을 지운다.
@@ -136,7 +137,29 @@ export function LoginScreen() {
         login(
             { email: trimmedEmail, password },
             {
-                onSuccess: () => router.replace('/'),
+                onSuccess: ({ accessToken, refreshToken, needsConsent }) => {
+                    if (!needsConsent) {
+                        router.replace('/');
+                        return;
+                    }
+                    // 인증까지 마치고 약관 화면에서 나간 계정. 동의만 저장하면 된다.
+                    resetSignUp();
+                    setSignUpTokens({ accessToken, refreshToken });
+                    router.push('/agreement');
+                },
+                onError: (loginError) => {
+                    if (
+                        !(loginError instanceof ApiError) ||
+                        loginError.code !== AUTH_ERROR_CODE.EMAIL_NOT_VERIFIED
+                    ) {
+                        return;
+                    }
+                    // 가입만 하고 인증하지 않은 계정. 서버가 새 인증번호를 보냈으니 가입 화면 인증번호 단계로 보낸다.
+                    reset();
+                    resetSignUp();
+                    setSignUpCredentials(trimmedEmail, password);
+                    router.push('/sign-up');
+                },
             },
         );
     };

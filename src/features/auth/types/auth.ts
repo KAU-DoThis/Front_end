@@ -82,23 +82,19 @@ export interface UserSettingsUpdateRequest {
 }
 
 /** 백엔드 가입 응답 (TokenResponse). 이 토큰으로 로그인한다. */
-export type SignUpResponse = LoginResponse;
-
-// TODO: 인증번호 발송·확인 요청 필드가 명세에 나오면 맞춘다. (지금은 가정값)
-/** 인증번호 발송 (다시 보낼 때도 같은 요청). 이전 인증번호는 더 이상 쓸 수 없다. */
-export interface SendVerificationCodeRequest {
+/** POST /auth/signup (Back_end EmailResponse). 가입하면 서버가 6자리 인증번호를 메일로 보낸다. 토큰은 인증 후 로그인에서 받는다. */
+export interface SignUpResponse {
     email: string;
 }
 
+/** POST /auth/verify-email (Back_end EmailVerifyRequest) */
 export interface VerifyEmailRequest {
     email: string;
     code: string;
 }
 
-/** 인증이 끝나면 토큰을 준다. (API 명세 응답 예시 기준) 로그인은 가입 응답 토큰으로 한다. */
+/** POST /auth/verify-email (Back_end EmailResponse) */
 export interface VerifyEmailResponse {
-    accessToken: string;
-    refreshToken: string;
     email: string;
 }
 
@@ -116,7 +112,10 @@ export const AUTH_ERROR_CODE = {
     KAKAO_EMAIL_REQUIRED: 'AUTH_KAKAO_EMAIL_REQUIRED',
     /** 탈퇴한 계정이다. */
     USER_NOT_FOUND: 'USER_NOT_FOUND',
-    // TODO: 이메일 인증 에러 코드가 명세에 나오면 맞춘다. (지금은 가정값)
-    INVALID_VERIFICATION_CODE: 'AUTH_400',
-    VERIFICATION_CODE_EXPIRED: 'AUTH_410',
+    /** 인증번호가 틀렸다. */
+    INVALID_VERIFICATION_CODE: 'AUTH_VERIFY_CODE_INVALID',
+    /** 인증번호가 만료됐거나 5번 틀렸다. 로그인하면 새 번호를 보낸다. */
+    VERIFICATION_CODE_EXPIRED: 'AUTH_VERIFY_CODE_EXPIRED',
+    /** 인증 전 계정으로 로그인했다. 서버가 새 인증번호를 보냈다. */
+    EMAIL_NOT_VERIFIED: 'AUTH_EMAIL_NOT_VERIFIED',
 } as const;
