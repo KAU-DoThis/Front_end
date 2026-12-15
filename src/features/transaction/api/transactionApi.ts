@@ -4,6 +4,8 @@ import { ApiError } from '@/shared/types/api';
 import { USE_MOCK } from '@/lib/mock';
 
 import { blockKeys } from '@/features/block/api/blockKeys';
+import { getLinkedAccounts } from '@/features/mypage/api/mypageApi';
+import { mypageKeys } from '@/features/mypage/api/mypageKeys';
 
 import type {
     ContextAnswerResult,
@@ -72,7 +74,7 @@ export const getTransactionList = async (
     if (USE_MOCK) {
         return mockResponse(() => getTransactionListMock(params, page));
     }
-    const [response, blocks] = await Promise.all([
+    const [response, blocks, linkedAccounts] = await Promise.all([
         request<TransactionListResponse>({
             method: 'GET',
             url: '/transactions',
@@ -80,8 +82,13 @@ export const getTransactionList = async (
         }),
         // 블록 목록은 점 색·블록 필터에만 쓴다. 받지 못해도 거래 목록은 보여준다. (점은 기본 색)
         getBlocksForTransactions().catch(() => []),
+        // 계좌 필터 목록. 마이 '연결된 계좌·카드'와 캐시를 같이 쓰고, 받지 못하면 조회 중인 계좌만 둔다.
+        queryClient
+            .fetchQuery({ queryKey: mypageKeys.linkedAccounts(), queryFn: getLinkedAccounts })
+            .then(({ linkedAccounts: accounts }) => accounts)
+            .catch(() => null),
     ]);
-    return toTransactionListPage(response, blocks);
+    return toTransactionListPage(response, blocks, linkedAccounts);
 };
 
 /**

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
@@ -51,18 +51,27 @@ export function DutchPayPicker({
 
     const isPayment = direction === 'OUT';
     const firstPage = query.data?.pages[0];
-    // 방향이 맞고, 쓴 돈에서 뺀 거래가 아니고, 다른 더치페이에 묶이지 않은 거래만 고를 수 있다.
+    // 방향이 맞고, 다른 더치페이에 묶이지 않은 거래만 고를 수 있다.
+    // 쓴 돈에서 뺀 거래는 결제만 막는다. 받은 돈(IN)은 서버가 허용한다.
     const days = mergeTransactionDays(query.data?.pages ?? [])
         .map((day) => ({
             ...day,
             transactions: day.transactions.filter(
                 (item) =>
                     item.direction === direction &&
-                    !item.isExcluded &&
+                    !(isPayment && item.isExcluded) &&
                     (item.dutchPayId === null || item.dutchPayId === dutchPayId),
             ),
         }))
         .filter((day) => day.transactions.length > 0);
+
+    // 받은 쪽에 고를 거래가 없으면(방향·더치페이로 다 걸러짐) 빈 화면 대신 다음 쪽을 이어 받는다.
+    const shouldLoadMore =
+        days.length === 0 && query.hasNextPage && !query.isFetching && !query.isFetchNextPageError;
+    const { fetchNextPage } = query;
+    useEffect(() => {
+        if (shouldLoadMore) fetchNextPage();
+    }, [shouldLoadMore, fetchNextPage]);
 
     const toggle = (item: TransactionItem) => {
         setPicked((previous) => {
@@ -111,7 +120,7 @@ export function DutchPayPicker({
                 </View>
             ) : (
                 <View className="mt-4 gap-4">
-                    {days.length === 0 && (
+                    {days.length === 0 && !query.hasNextPage && (
                         <AppText className="py-12 text-center text-13 text-ink-sub">
                             {t('dutchPay.picker.empty')}
                         </AppText>

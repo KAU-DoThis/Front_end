@@ -86,5 +86,10 @@
             "later": "Later",
             "optionHint": "Answers with this option right away"
         }
+    },
+    "quickInput": {
+        "blockDeducted": "Deducted from {{name}}",
+        "noBlock": "Not deducted from any block",
+        "pastDateHint": "If this date is before your blocks were set up, block balances won't change"
     }
 }

@@ -86,5 +86,10 @@
             "later": "Plus tard",
             "optionHint": "Répond avec cette option tout de suite"
         }
+    },
+    "quickInput": {
+        "blockDeducted": "Déduit de {{name}}",
+        "noBlock": "Déduit d'aucun bloc",
+        "pastDateHint": "Si la date précède la création de vos blocs, leur solde ne change pas"
     }
 }
