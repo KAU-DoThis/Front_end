@@ -7,6 +7,12 @@
         "icon": "./assets/images/icon.png",
         "scheme": "fintris",
         "userInterfaceStyle": "light",
+        "runtimeVersion": {
+            "policy": "appVersion"
+        },
+        "updates": {
+            "url": "https://u.expo.dev/d9203849-412b-4b5d-8a81-0a3362180b19"
+        },
         "android": {
             "package": "com.dothis.fintris",
             "adaptiveIcon": {
