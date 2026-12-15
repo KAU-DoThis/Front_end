@@ -42,7 +42,7 @@
     },
     "agent": {
         "title": "Resumen del mes del asistente",
-        "action": "Ver ideas de ahorro de {{month}}"
+        "action": "Ver ideas de ahorro de este mes"
     },
     "state": {
         "loading": "Cargando el informe",
