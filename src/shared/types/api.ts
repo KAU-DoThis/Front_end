@@ -22,11 +22,14 @@ export const HTTP_ERROR_CODE = 'HTTP_ERROR';
 export class ApiError extends Error {
     readonly code: string;
     readonly status?: number;
+    /** 에러 응답에 같이 온 result (예: 기관 인증 실패의 reason). 없으면 undefined */
+    readonly result?: unknown;
 
-    constructor(code: string, message: string, status?: number) {
+    constructor(code: string, message: string, status?: number, result?: unknown) {
         super(message);
         this.name = 'ApiError';
         this.code = code;
         this.status = status;
+        this.result = result;
     }
 }

@@ -1,19 +1,19 @@
 import { router } from 'expo-router';
 
 import { useAuthStore } from '@/features/auth/stores/authStore';
+import { useConnectionFlowStore } from '@/features/connection/stores/connectionFlowStore';
 import { ConnectAccountScreen } from '@/features/connection/screens/ConnectAccountScreen';
-import { toListParam } from '@/lib/listParam';
+import { goToTutorialAfterConnect } from '@/features/connection/lib/goToTutorialAfterConnect';
 
-/** 온보딩 1단계(계좌·카드 연동). 연동이 끝나면 튜토리얼로 넘어간다. */
+/** 온보딩 1단계(계좌·카드 연동). 기관마다 로그인(connect-login)하고, 연동이 끝나면 튜토리얼로 넘어간다. */
 export default function ConnectRoute() {
     const logout = useAuthStore((state) => state.logout);
 
-    const handleConnected = (failedCodes: string[]) => {
-        router.push({
-            pathname: '/onboarding/tutorial',
-            params: { failed: toListParam(failedCodes) },
-        });
-    };
-
-    return <ConnectAccountScreen onConnected={handleConnected} onExit={logout} />;
+    return (
+        <ConnectAccountScreen
+            onStartLogin={() => router.push('/onboarding/connect-login')}
+            onContinue={() => goToTutorialAfterConnect(useConnectionFlowStore.getState(), 'push')}
+            onExit={logout}
+        />
+    );
 }
