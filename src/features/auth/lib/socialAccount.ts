@@ -5,7 +5,7 @@ import type { LoginRequest } from '@/features/auth/types/auth';
 import { USE_MOCK } from '@/lib/mock';
 
 /**
- * 카카오/구글 버튼용 기기 계정. (실제 소셜 OAuth는 연동하지 않음)
+ * 카카오 버튼용 기기 계정. (실제 소셜 OAuth는 연동하지 않음)
  * 앱에 계정 정보를 넣지 않으려고, 처음 누를 때 이 기기에서 임의의 이메일·비밀번호로 가입하고 SecureStore에 둔다.
  * 다음부터는 이 계정으로 로그인한다. 사용자는 비밀번호를 모르니 이 계정은 소셜 버튼으로만 들어갈 수 있다.
  * shortcut: 실제 소셜 로그인(POST /auth/kakao)을 붙이면 지운다.

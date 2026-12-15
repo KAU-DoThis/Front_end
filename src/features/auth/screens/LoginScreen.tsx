@@ -22,7 +22,6 @@ const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 const LOGO_IMAGE = require('@/assets/images/auth-logo.png');
 const KAKAO_ICON = require('@/assets/icons/auth-kakao.png');
-const GOOGLE_ICON = require('@/assets/icons/auth-google.png');
 
 function getLoginErrorMessage(error: Error) {
     if (error instanceof ApiError) {
@@ -144,7 +143,7 @@ export function LoginScreen() {
 
     // 실제 OAuth 대신 기기 계정으로 로그인한다. (lib/socialAccount 참고)
     // 처음이면 약관 동의부터, 가입한 기기면 로그인 후 서버 온보딩 상태에 따라 온보딩이나 홈으로 간다.
-    // TODO: 카카오/구글 OAuth 연동 (별도 이슈)
+    // TODO: 카카오 OAuth 연동 (별도 이슈)
     const handleSocialLogin = async () => {
         if (isAnyLoginPending) return;
 
@@ -259,15 +258,6 @@ export function LoginScreen() {
                             iconClassName="h-6 w-6.5"
                             className="bg-kakao"
                             textClassName="text-kakao-label"
-                            disabled={isAnyLoginPending}
-                            onPress={handleSocialLogin}
-                        />
-                        <SocialButton
-                            title="Google로 시작하기"
-                            icon={GOOGLE_ICON}
-                            iconClassName="h-6 w-6"
-                            className="border border-line-control bg-white"
-                            textClassName="text-ink"
                             disabled={isAnyLoginPending}
                             onPress={handleSocialLogin}
                         />
