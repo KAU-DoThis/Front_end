@@ -18,7 +18,12 @@
         "countOnly": "{{count}} mục",
         "loading": "Đang tải",
         "error": "Không tải được",
-        "refresh": "Cập nhật"
+        "refresh": "Cập nhật",
+        "sync": {
+            "skipped": "Đã làm mới trong vòng 1 giờ",
+            "failed": "Không thể làm mới",
+            "inProgress": "Vẫn đang làm mới. Hãy kiểm tra lại sau"
+        }
     },
     "syncedAt": {
         "today": "hôm nay {{time}}",

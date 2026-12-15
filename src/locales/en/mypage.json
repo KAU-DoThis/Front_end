@@ -18,7 +18,12 @@
         "countOnly": "{{count}} linked",
         "loading": "Loading",
         "error": "Couldn't load",
-        "refresh": "Refresh"
+        "refresh": "Refresh",
+        "sync": {
+            "skipped": "Already refreshed within the last hour",
+            "failed": "Couldn't refresh",
+            "inProgress": "Still refreshing. Check again in a moment"
+        }
     },
     "syncedAt": {
         "today": "today {{time}}",

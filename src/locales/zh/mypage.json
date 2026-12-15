@@ -18,7 +18,12 @@
         "countOnly": "{{count}}个",
         "loading": "加载中",
         "error": "无法加载",
-        "refresh": "重新获取"
+        "refresh": "重新获取",
+        "sync": {
+            "skipped": "一小时内已刷新过",
+            "failed": "刷新失败",
+            "inProgress": "仍在刷新，请稍后再查看"
+        }
     },
     "syncedAt": {
         "today": "今天 {{time}}",
