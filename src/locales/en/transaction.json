@@ -86,5 +86,8 @@
             "later": "Later",
             "optionHint": "Answers with this option right away"
         }
+    },
+    "quickInput": {
+        "blockDeducted": "Deducted from {{name}}"
     }
 }

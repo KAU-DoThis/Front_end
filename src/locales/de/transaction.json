@@ -86,5 +86,8 @@
             "later": "Später",
             "optionHint": "Antwortet sofort mit dieser Option"
         }
+    },
+    "quickInput": {
+        "blockDeducted": "Wird von {{name}} abgezogen"
     }
 }

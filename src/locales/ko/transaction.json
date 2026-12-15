@@ -86,5 +86,8 @@
             "later": "나중에",
             "optionHint": "이 답으로 바로 답해요"
         }
+    },
+    "quickInput": {
+        "blockDeducted": "{{name}}에서 빠져요"
     }
 }

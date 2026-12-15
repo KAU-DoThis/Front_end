@@ -86,5 +86,8 @@
             "later": "稍后",
             "optionHint": "立即用这个选项回答"
         }
+    },
+    "quickInput": {
+        "blockDeducted": "从{{name}}中扣除"
     }
 }
