@@ -17,6 +17,9 @@ export function AppText({ className, style, ...props }: AppTextProps) {
             className={cn('font-regular text-15 text-ink', className)}
             // Android에서 폰트 위아래 여백 때문에 글자가 아래로 치우치는 것을 막는다.
             style={[{ includeFontPadding: false }, style]}
+            // 한글이 글자 단위로 끊기지 않게 단어 단위로 줄을 바꾸고(iOS), 줄 길이를 고르게 맞춘다(Android).
+            lineBreakStrategyIOS="hangul-word"
+            textBreakStrategy="balanced"
             {...props}
         />
     );
