@@ -16,10 +16,9 @@
         "android": {
             "package": "com.dothis.fintris",
             "adaptiveIcon": {
-                "backgroundColor": "#E6F4FE",
+                "backgroundColor": "#F3FBF2",
                 "foregroundImage": "./assets/images/android-icon-foreground.png",
-                "backgroundImage": "./assets/images/android-icon-background.png",
-                "monochromeImage": "./assets/images/android-icon-monochrome.png"
+                "backgroundImage": "./assets/images/android-icon-background.png"
             },
             "predictiveBackGestureEnabled": false
         },
