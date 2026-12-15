@@ -48,6 +48,18 @@ interface ScoreCardProps {
     score: NonNullable<MonthlyReport['score']>;
 }
 
+/** 점수를 낼 수 없는 달. 점수 카드 자리에 서버가 준 이유를 보여 준다. */
+export function ScoreNoteCard({ note }: { note: string }) {
+    const { t } = useTranslation('report');
+
+    return (
+        <View className="rounded-24 bg-primary-900 px-5 py-4">
+            <AppText className="text-13 text-primary-100">{t('score.title')}</AppText>
+            <AppText className="mt-1 font-semibold text-15 text-white">{note}</AppText>
+        </View>
+    );
+}
+
 /** 금융관리 점수 카드 (F-14) */
 export function ScoreCard({ score }: ScoreCardProps) {
     const { t } = useTranslation('report');

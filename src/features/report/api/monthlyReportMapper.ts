@@ -33,6 +33,7 @@ function toReport(response: MonthlyReportResponse): MonthlyReport {
                           item.rate === null ? [] : [{ code: item.key, percent: item.rate }],
                       ),
                   },
+        scoreNote: score.total === null ? score.note : null,
         saving: {
             amount: saving.confirmed,
             targetAmount: saving.expected > 0 ? saving.expected : null,

@@ -10,7 +10,7 @@ import { AgentSummaryCard } from '@/features/report/components/AgentSummaryCard'
 import { CategoryChangeCard } from '@/features/report/components/CategoryChangeCard';
 import { ReportHeader } from '@/features/report/components/ReportHeader';
 import { ReportSummaryRow } from '@/features/report/components/ReportSummaryRow';
-import { ScoreCard } from '@/features/report/components/ScoreCard';
+import { ScoreCard, ScoreNoteCard } from '@/features/report/components/ScoreCard';
 import { SpendingTrendCard } from '@/features/report/components/SpendingTrendCard';
 import type { MonthlyReport } from '@/features/report/types/monthlyReport';
 
@@ -20,7 +20,11 @@ function ReportContent({ report }: { report: MonthlyReport }) {
 
     return (
         <ScrollView contentContainerClassName="gap-3 px-5 pb-8 pt-4">
-            {report.score && <ScoreCard score={report.score} />}
+            {report.score ? (
+                <ScoreCard score={report.score} />
+            ) : (
+                report.scoreNote && <ScoreNoteCard note={report.scoreNote} />
+            )}
             <ReportSummaryRow spent={spent} saving={report.saving} allocation={report.allocation} />
             <SpendingTrendCard
                 month={report.month}
