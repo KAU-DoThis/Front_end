@@ -26,6 +26,8 @@ export interface MonthlyReport {
         /** 해당 없는 항목은 뺀다. */
         items: { code: ReportScoreKey; percent: number }[];
     } | null;
+    /** 점수가 없을 때 서버가 주는 이유 (예: 이용한 지 15일이 안 돼서 …). 없으면 null */
+    scoreNote: string | null;
     saving: {
         /** 이 달 확정된 절약액 */
         amount: number;
