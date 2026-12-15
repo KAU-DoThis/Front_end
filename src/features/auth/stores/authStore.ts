@@ -6,6 +6,7 @@ import {
     logout as logoutApi,
 } from '@/features/auth/api/authApi';
 import { removePushToken } from '@/features/notification/lib/pushToken';
+import { resetPushPermissionPrompt } from '@/features/notification/hooks/usePushPermissionPrompt';
 import { closeSession, setSessionExpiredHandler } from '@/lib/apiClient';
 import { USE_MOCK } from '@/lib/mock';
 import { queryClient } from '@/lib/queryClient';
@@ -135,6 +136,7 @@ export const useAuthStore = create<AuthState>((set) => ({
         // 이 기기로 푸시가 가지 않게 토큰을 먼저 지운다. 인증이 필요해 access 토큰을 지우기 전에 보낸다.
         // closeSession 안에서는 재발급이 막혀 만료된 토큰이면 실패하므로 그 전에 보낸다. 실패해도 로그아웃은 이어 간다.
         await removePushToken();
+        await resetPushPermissionPrompt();
         await closeSession(async () => {
             // 토큰을 읽지 못해도 앱에서는 로그아웃한다.
             const refreshToken = await tokenStorage.getRefreshToken().catch(() => null);
