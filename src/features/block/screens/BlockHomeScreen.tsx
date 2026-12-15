@@ -87,9 +87,11 @@ function HomeContent({ home }: { home: BlockHome }) {
     const hoverBlock = home.blocks.find((block) => block.blockId === hoverId) ?? null;
     // 드래그 중엔 블록 말고는 흐리게 (03-1)
     const dimClass = sourceBlock ? 'opacity-40' : undefined;
-    // 4-1: 방금 초불이가 옮긴 일이 있으면 배너를 그 이야기로 바꾼다. (되돌렸으면 원래 배너)
+    // 4-1: 방금 초불이가 옮긴 일이 있으면 배너를 그 이야기로 바꾼다.
+    // 되돌렸거나, 그 뒤로 돈이 또 움직여 지금 값이 옮긴 직후와 다르면 원래 배너로 돌아간다.
     const lastMove = useCoachActivityStore((state) => state.moves[0]);
-    const recentMove = lastMove && !lastMove.undoResult ? lastMove : null;
+    const recentMove =
+        lastMove && !lastMove.undoResult && isMoveCurrent(lastMove, home) ? lastMove : null;
     const agentMessage = recentMove ? toMoveMessage(recentMove) : home.agentMessage;
 
     const handlePressBlock = (block: HomeBlock) => {
@@ -194,6 +196,17 @@ function HomeContent({ home }: { home: BlockHome }) {
                 formKey={addBlockFormKey}
             />
         </View>
+    );
+}
+
+/** 옮긴 직후 값(받은·보낸 블록 잔액, 하루 쓸 돈)이 지금 홈 값과 같은지 */
+function isMoveCurrent({ result, dailyBudget }: CoachMove, home: BlockHome) {
+    const balanceOf = (blockId: number) =>
+        home.blocks.find((block) => block.blockId === blockId)?.balance;
+    return (
+        balanceOf(result.to.blockId) === result.to.balanceAfter &&
+        balanceOf(result.from.blockId) === result.from.balanceAfter &&
+        (dailyBudget === null || home.todayGuide?.available === dailyBudget.after)
     );
 }
 

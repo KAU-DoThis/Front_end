@@ -1,3 +1,4 @@
+import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
@@ -60,7 +61,6 @@ export function SpendingDetailContent({ detail, onFillFromOther }: SpendingDetai
                 </View>
             )}
             {detail.explanation && (
-                // 절약 제안 보기는 ⑤ 절약 작업에서 연결한다.
                 <SuggestionCard
                     className="mt-3"
                     title={t(
@@ -70,7 +70,12 @@ export function SpendingDetailContent({ detail, onFillFromOther }: SpendingDetai
                     )}
                     message={detail.explanation}
                     actions={[
-                        { title: '절약 제안 보기', variant: 'secondary' },
+                        {
+                            title: '절약 제안 보기',
+                            variant: 'secondary',
+                            // TODO: 절약 후보 화면이 생기면 그쪽으로 보낸다. 지금은 절약 탭을 연다. (리포트·소비 분석과 같음)
+                            onPress: () => router.push('/saving'),
+                        },
                         {
                             title: '다른 블록에서 채우기',
                             variant: 'primary',
