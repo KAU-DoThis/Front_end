@@ -5,7 +5,6 @@ import { ScrollView, View } from 'react-native';
 
 import { shade, tint } from '@/lib/color';
 import { formatMonthDay, formatWon } from '@/lib/format';
-import { USE_MOCK } from '@/lib/mock';
 import { Screen } from '@/shared/components/layout/Screen';
 import { ScreenHeader } from '@/shared/components/layout/ScreenHeader';
 import { AppText } from '@/shared/components/ui/AppText';
@@ -258,9 +257,8 @@ function DetailContent({ detail, onTransferred }: DetailContentProps) {
                             title={t('detail.action.savingGoal')}
                             className="flex-1"
                             onPress={() => {
-                                // TODO: Back_end dev에 GET /saving-goals/draft가 아직 없다. 생기면 USE_MOCK 조건을 지운다.
-                                // 그 전엔 실서버에서 절약 화면으로 보내 고르게 한다.
-                                if (!USE_MOCK || savingSuggestionId === null) {
+                                // 후보가 없으면 절약 화면으로 보내 고르게 한다.
+                                if (savingSuggestionId === null) {
                                     router.dismissTo('/saving');
                                     return;
                                 }
