@@ -42,7 +42,7 @@
     },
     "agent": {
         "title": "Your month in review",
-        "action": "See this month's saving ideas"
+        "action": "See saving ideas"
     },
     "state": {
         "loading": "Loading your report",

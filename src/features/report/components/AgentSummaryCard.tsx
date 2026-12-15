@@ -32,7 +32,7 @@ export function AgentSummaryCard({ comment }: AgentSummaryCardProps) {
                 className="mt-3 self-start active:opacity-60"
             >
                 <AppText className="font-semibold text-13 text-primary-700">
-                    {/* 절약 탭은 이번 달 후보만 보여 줘서 리포트 달이 아니라 '이번 달'로 쓴다. */}
+                    {/* AI 문장은 '다음 달'을 말하기도 해서 달을 넣지 않는다. 절약 탭은 이번 달 후보만 보여 준다. */}
                     {t('agent.action')}
                 </AppText>
             </Pressable>

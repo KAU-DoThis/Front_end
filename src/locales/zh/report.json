@@ -42,7 +42,7 @@
     },
     "agent": {
         "title": "助手的月度总结",
-        "action": "查看本月节省建议"
+        "action": "查看节省建议"
     },
     "state": {
         "loading": "正在加载报告",
