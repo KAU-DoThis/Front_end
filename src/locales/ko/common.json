@@ -21,5 +21,11 @@
             "allow": "알림 받기"
         },
         "channel": "기본 알림"
+    },
+    "block": {
+        "whyStatus": {
+            "CAUTION": "왜 주의인가요?",
+            "DANGER": "왜 위험인가요?"
+        }
     }
 }

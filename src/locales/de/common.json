@@ -22,5 +22,11 @@
             "allow": "Aktivieren"
         },
         "channel": "Allgemein"
+    },
+    "block": {
+        "whyStatus": {
+            "CAUTION": "Warum Vorsicht?",
+            "DANGER": "Warum gefährdet?"
+        }
     }
 }

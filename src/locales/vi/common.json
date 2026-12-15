@@ -21,5 +21,11 @@
             "allow": "Bật thông báo"
         },
         "channel": "Chung"
+    },
+    "block": {
+        "whyStatus": {
+            "CAUTION": "Vì sao cần chú ý?",
+            "DANGER": "Vì sao nguy hiểm?"
+        }
     }
 }

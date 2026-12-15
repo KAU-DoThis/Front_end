@@ -21,5 +21,11 @@
             "allow": "通知を受け取る"
         },
         "channel": "基本の通知"
+    },
+    "block": {
+        "whyStatus": {
+            "CAUTION": "なぜ注意なの？",
+            "DANGER": "なぜ危険なの？"
+        }
     }
 }

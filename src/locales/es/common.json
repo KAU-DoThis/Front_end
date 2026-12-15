@@ -22,5 +22,11 @@
             "allow": "Activar"
         },
         "channel": "General"
+    },
+    "block": {
+        "whyStatus": {
+            "CAUTION": "¿Por qué precaución?",
+            "DANGER": "¿Por qué en riesgo?"
+        }
     }
 }

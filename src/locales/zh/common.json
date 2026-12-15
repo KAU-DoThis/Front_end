@@ -21,5 +21,11 @@
             "allow": "接收通知"
         },
         "channel": "基本通知"
+    },
+    "block": {
+        "whyStatus": {
+            "CAUTION": "为什么是注意？",
+            "DANGER": "为什么是危险？"
+        }
     }
 }
