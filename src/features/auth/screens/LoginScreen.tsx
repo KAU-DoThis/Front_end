@@ -2,12 +2,9 @@ import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Image, KeyboardAvoidingView, Platform, Pressable, ScrollView, View } from 'react-native';
 
+import { useKakaoLoginMutation } from '@/features/auth/api/useKakaoLoginMutation';
 import { useLoginMutation } from '@/features/auth/api/useLoginMutation';
-import {
-    createSocialAccount,
-    getSavedSocialAccount,
-    saveSocialAccount,
-} from '@/features/auth/lib/socialAccount';
+import { KakaoLoginCanceledError } from '@/features/auth/lib/kakaoSdk';
 import { useSignUpStore } from '@/features/auth/stores/signUpStore';
 import { AUTH_ERROR_CODE } from '@/features/auth/types/auth';
 import { cn } from '@/lib/cn';
@@ -33,6 +30,31 @@ function getLoginErrorMessage(error: Error) {
         }
     }
     return '로그인하지 못했어요. 잠시 후 다시 시도해 주세요';
+}
+
+/** 카카오 로그인 실패 안내. 서버가 거절한 이유가 있으면 그에 맞게 알린다. */
+function getKakaoLoginErrorDialog(error: Error) {
+    if (error instanceof ApiError) {
+        if (error.code === AUTH_ERROR_CODE.KAKAO_EMAIL_REQUIRED) {
+            return {
+                title: '이메일 제공 동의가 필요해요',
+                message: '다시 카카오로 시작하고, 동의 화면에서 이메일 제공에 동의해 주세요',
+            };
+        }
+        if (error.code === AUTH_ERROR_CODE.EMAIL_ALREADY_EXISTS) {
+            return {
+                title: '이미 가입된 이메일이에요',
+                message: '이 카카오 계정의 이메일로 가입한 계정이 있어요. 이메일로 로그인해 주세요',
+            };
+        }
+        if (error.code === AUTH_ERROR_CODE.USER_NOT_FOUND) {
+            return {
+                title: '탈퇴한 계정이에요',
+                message: '이 카카오 계정은 탈퇴 처리되어 로그인할 수 없어요',
+            };
+        }
+    }
+    return { title: '로그인하지 못했어요', message: '잠시 후 다시 시도해 주세요' };
 }
 
 interface SocialButtonProps {
@@ -82,16 +104,13 @@ export function LoginScreen() {
     const [isEmailTouched, setIsEmailTouched] = useState(false);
 
     const { mutate: login, isPending, error, reset } = useLoginMutation();
-    // 소셜 버튼 오류가 비밀번호 칸에 뜨지 않도록 따로 둔다.
-    const { mutate: socialLogin, isPending: isSocialLoginPending } = useLoginMutation();
-    // 저장된 기기 계정을 읽는 동안에도 버튼을 막는다.
-    const [isSocialPreparing, setIsSocialPreparing] = useState(false);
-    const isSocialPending = isSocialLoginPending || isSocialPreparing;
+    // 카카오 오류는 비밀번호 칸이 아니라 다이얼로그로 알린다.
+    const { mutate: kakaoLogin, isPending: isKakaoPending } = useKakaoLoginMutation();
 
-    const setSignUpCredentials = useSignUpStore((state) => state.setCredentials);
+    const setSignUpTokens = useSignUpStore((state) => state.setSignedUpTokens);
     const resetSignUp = useSignUpStore((state) => state.reset);
 
-    // 소셜 버튼으로 약관 화면에 갔다가 로그인하면 이 화면이 사라진다. 가입 입력값(비밀번호 포함)을 지운다.
+    // 카카오 버튼으로 약관 화면에 갔다가 로그인하면 이 화면이 사라진다. 넘겨 둔 토큰을 지운다.
     useEffect(() => resetSignUp, [resetSignUp]);
 
     const trimmedEmail = email.trim();
@@ -99,7 +118,7 @@ export function LoginScreen() {
     const showEmailError = isEmailTouched && trimmedEmail.length > 0 && !isEmailValid;
     const canSubmit = isEmailValid && password.length > 0;
     // 이메일 로그인과 소셜 로그인 요청이 같이 나가지 않도록 하나라도 진행 중이면 둘 다 막는다.
-    const isAnyLoginPending = isPending || isSocialPending;
+    const isAnyLoginPending = isPending || isKakaoPending;
 
     const handleChangeEmail = (value: string) => {
         setEmail(value);
@@ -123,57 +142,32 @@ export function LoginScreen() {
     };
 
     const handleSignUp = () => {
-        // 소셜 버튼으로 약관 화면에 갔다 돌아왔으면 그때 고른 동의가 남지 않게 비운다.
+        // 카카오 버튼으로 약관 화면에 갔다 돌아왔으면 그때 받은 토큰과 고른 동의가 남지 않게 비운다.
         resetSignUp();
         router.push('/sign-up');
     };
 
-    /** 새 기기 계정을 만들어 약관 동의 화면으로 보낸다. 동의하면 가입 후 온보딩으로 간다. */
-    const startSocialSignUp = async () => {
-        const account = createSocialAccount();
-        try {
-            await saveSocialAccount(account);
-        } catch {
-            // 저장하지 못해도 가입은 진행한다. 다음에 누르면 새 계정으로 다시 가입한다.
-        }
-        resetSignUp();
-        setSignUpCredentials(account.email, account.password);
-        router.push('/agreement');
-    };
-
-    // 실제 OAuth 대신 기기 계정으로 로그인한다. (lib/socialAccount 참고)
-    // 처음이면 약관 동의부터, 가입한 기기면 로그인 후 서버 온보딩 상태에 따라 온보딩이나 홈으로 간다.
-    // TODO: 카카오 OAuth 연동 (별도 이슈)
-    const handleSocialLogin = async () => {
+    // 카카오로 로그인한다. 서버는 처음이면 카카오 이메일로 바로 가입시킨다.
+    // 약관 동의 전이면 약관 화면에서 동의를 저장한 뒤 로그인하고, 아니면 서버 온보딩 상태에 따라 온보딩이나 홈으로 간다.
+    const handleKakaoLogin = () => {
         if (isAnyLoginPending) return;
 
-        setIsSocialPreparing(true);
-        try {
-            const savedAccount = await getSavedSocialAccount();
-            if (!savedAccount) {
-                await startSocialSignUp();
-                return;
-            }
-            socialLogin(savedAccount, {
-                onSuccess: () => router.replace('/'),
-                onError: (loginError) => {
-                    // 가입하지 않고 나갔거나 서버에서 계정이 지워졌으면 새로 가입한다.
-                    if (
-                        loginError instanceof ApiError &&
-                        loginError.code === AUTH_ERROR_CODE.INVALID_CREDENTIALS
-                    ) {
-                        void startSocialSignUp();
-                        return;
-                    }
-                    showDialog({
-                        title: '로그인하지 못했어요',
-                        message: '잠시 후 다시 시도해 주세요',
-                    });
-                },
-            });
-        } finally {
-            setIsSocialPreparing(false);
-        }
+        kakaoLogin(undefined, {
+            onSuccess: ({ accessToken, refreshToken, needsConsent }) => {
+                if (!needsConsent) {
+                    router.replace('/');
+                    return;
+                }
+                // 가입은 서버에서 끝났으니, 약관 화면은 가입 요청 없이 이 토큰으로 동의만 저장한다.
+                resetSignUp();
+                setSignUpTokens({ accessToken, refreshToken });
+                router.push('/agreement');
+            },
+            onError: (kakaoError) => {
+                if (kakaoError instanceof KakaoLoginCanceledError) return;
+                showDialog(getKakaoLoginErrorDialog(kakaoError));
+            },
+        });
     };
 
     return (
@@ -228,7 +222,7 @@ export function LoginScreen() {
                             title="로그인"
                             loadingTitle="로그인 중"
                             isLoading={isPending}
-                            disabled={!canSubmit || isSocialPending}
+                            disabled={!canSubmit || isKakaoPending}
                             onPress={handleLogin}
                         />
                     </View>
@@ -259,7 +253,7 @@ export function LoginScreen() {
                             className="bg-kakao"
                             textClassName="text-kakao-label"
                             disabled={isAnyLoginPending}
-                            onPress={handleSocialLogin}
+                            onPress={handleKakaoLogin}
                         />
                     </View>
                 </ScrollView>

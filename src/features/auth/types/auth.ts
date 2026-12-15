@@ -9,6 +9,18 @@ export interface LoginResponse {
     refreshToken: string;
 }
 
+/** POST /auth/kakao (Back_end KakaoLoginRequest) */
+export interface KakaoLoginRequest {
+    /** 카카오 SDK로 받은 액세스 토큰 */
+    accessToken: string;
+}
+
+/** POST /auth/kakao (Back_end KakaoLoginResponse) */
+export interface KakaoLoginResponse extends LoginResponse {
+    /** 이번 요청으로 처음 가입했는지. 서버는 카카오 이메일로 바로 가입시키고, 약관 동의는 앱이 따로 저장한다. */
+    isNewUser: boolean;
+}
+
 /** 동의 항목 (Back_end ConsentItem) */
 export type AgreementType = 'TERMS' | 'PRIVACY' | 'CODEF' | 'AGE_14' | 'MARKETING';
 
@@ -96,6 +108,14 @@ export const AUTH_ERROR_CODE = {
     /** 로그인 5회 실패 시 10분 동안 잠긴다. */
     ACCOUNT_LOCKED: 'AUTH_ACCOUNT_LOCKED',
     EMAIL_ALREADY_EXISTS: 'AUTH_EMAIL_DUPLICATED',
+    /** 카카오 토큰이 틀렸거나 다른 카카오 앱에서 받은 토큰이다. */
+    KAKAO_UNAUTHORIZED: 'AUTH_KAKAO_UNAUTHORIZED',
+    /** 카카오 서버가 응답하지 않았거나, 서버에 카카오 앱 ID가 설정되지 않았다. */
+    KAKAO_API_FAILED: 'AUTH_KAKAO_API_FAILED',
+    /** 카카오 계정 이메일 제공에 동의하지 않아 가입할 수 없다. */
+    KAKAO_EMAIL_REQUIRED: 'AUTH_KAKAO_EMAIL_REQUIRED',
+    /** 탈퇴한 계정이다. */
+    USER_NOT_FOUND: 'USER_NOT_FOUND',
     // TODO: 이메일 인증 에러 코드가 명세에 나오면 맞춘다. (지금은 가정값)
     INVALID_VERIFICATION_CODE: 'AUTH_400',
     VERIFICATION_CODE_EXPIRED: 'AUTH_410',

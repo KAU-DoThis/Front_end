@@ -5,6 +5,7 @@ import {
     getUserSettings,
     logout as logoutApi,
 } from '@/features/auth/api/authApi';
+import { logoutKakaoSdk } from '@/features/auth/lib/kakaoSdk';
 import { removePushToken } from '@/features/notification/lib/pushToken';
 import { resetPushPermissionPrompt } from '@/features/notification/hooks/usePushPermissionPrompt';
 import { closeSession, setSessionExpiredHandler } from '@/lib/apiClient';
@@ -137,6 +138,11 @@ export const useAuthStore = create<AuthState>((set) => ({
         // closeSession 안에서는 재발급이 막혀 만료된 토큰이면 실패하므로 그 전에 보낸다. 실패해도 로그아웃은 이어 간다.
         await removePushToken();
         await resetPushPermissionPrompt();
+        // 카카오로 로그인했으면 SDK 토큰도 지운다. 카카오 서버가 늦어도 몇 초 뒤 넘어가서 로그아웃이 멈추지 않는다.
+        // (카카오톡에 로그인된 계정은 그대로라, 다른 계정을 쓰려면 카카오톡에서 계정을 바꿔야 한다)
+        if (!USE_MOCK) {
+            await logoutKakaoSdk();
+        }
         await closeSession(async () => {
             // 토큰을 읽지 못해도 앱에서는 로그아웃한다.
             const refreshToken = await tokenStorage.getRefreshToken().catch(() => null);
