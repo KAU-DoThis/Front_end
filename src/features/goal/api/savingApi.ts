@@ -74,7 +74,8 @@ export const getSavingSuggestions = async (): Promise<SavingSuggestionList> => {
               url: '/savings/suggestions',
           });
     const dismissed = [...dismissedSuggestions.values()].filter(
-        ({ suggestionId }) => !response.suggestions.some((item) => item.suggestionId === suggestionId),
+        ({ suggestionId }) =>
+            !response.suggestions.some((item) => item.suggestionId === suggestionId),
     );
     return {
         suggestions: response.suggestions,
