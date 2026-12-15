@@ -6,6 +6,7 @@ import type { LinkedAccountResponse } from '@/features/connection/types/connecti
 
 import type {
     BlockAllocationEntry,
+    ContextQuestion,
     QuickInputBlock,
     QuickInputPreview,
     TransactionBlock,
@@ -89,6 +90,8 @@ function toTransactionItem(
     item: TransactionListItemResponse,
     transaction: TransactionResponse,
     lookup: BlockLookup,
+    /** 이 거래에 걸린 답하지 않은 맥락 질문 */
+    questionId?: number,
 ): TransactionItem {
     const isQuickInput = transaction.source === 'MANUAL';
     // 확인 필요 거래 중 유지·삭제를 고를 수 있는 것 (직접 넣은 거래가 카드 내역에 없을 때 등)
@@ -107,7 +110,11 @@ function toTransactionItem(
         isQuickInput,
         contextTag: transaction.contextTagLabel,
         status: STATUS[transaction.status],
-        review: canReview ? { type: 'UNMATCHED_MANUAL', message: item.notice ?? '' } : null,
+        review: canReview
+            ? { type: 'UNMATCHED_MANUAL', message: item.notice ?? '' }
+            : questionId !== undefined
+              ? { type: 'CATEGORY_QUESTION', questionId }
+              : null,
         block:
             transaction.block &&
             toTransactionBlock(transaction.block.blockId, transaction.block.name, lookup),
@@ -138,8 +145,13 @@ export function toTransactionListPage(
     response: TransactionListResponse,
     blocks: TransactionBlockSourceResponse[],
     linkedAccounts: LinkedAccountResponse[] | null = null,
+    pendingQuestions: ContextQuestion[] = [],
 ): TransactionListPage {
     const { summary, counts, days, hasNext } = response;
+    // 거래 응답에는 질문 번호가 없어서, 답하지 않은 질문 목록에서 거래로 찾아 붙인다. (확인 필요 거래를 누르면 질문이 열린다)
+    const questionIdByTransaction = new Map(
+        pendingQuestions.map((question) => [question.transactionId, question.questionId]),
+    );
     const today = todayInKorea();
     const month = summary.period.from.slice(0, 7);
     const lookup = toBlockLookup(blocks);
@@ -195,7 +207,14 @@ export function toTransactionListPage(
                 dayTotal: day.dayTotal,
                 transactions: day.items.flatMap((item) =>
                     item.kind === 'TRANSACTION' && item.transaction
-                        ? [toTransactionItem(item, item.transaction, lookup)]
+                        ? [
+                              toTransactionItem(
+                                  item,
+                                  item.transaction,
+                                  lookup,
+                                  questionIdByTransaction.get(item.transaction.transactionId),
+                              ),
+                          ]
                         : [],
                 ),
                 allocation,
