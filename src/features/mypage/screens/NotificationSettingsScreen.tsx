@@ -1,6 +1,8 @@
-import { useState } from 'react';
+import * as Notifications from 'expo-notifications';
+import { useFocusEffect } from 'expo-router';
+import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Linking, ScrollView, View } from 'react-native';
+import { AppState, Linking, ScrollView, View } from 'react-native';
 
 import { useNotificationSettingsQuery } from '@/features/mypage/api/useNotificationSettingsQuery';
 import { useUpdateNotificationSettingsMutation } from '@/features/mypage/api/useUpdateNotificationSettingsMutation';
@@ -71,6 +73,21 @@ function SettingsContent({ settings }: SettingsContentProps) {
     const [isQuietHoursOpen, setIsQuietHoursOpen] = useState(false);
     // 열 때마다 시트를 새로 만들어, 저장하지 않고 닫았던 값이 남지 않게 한다.
     const [quietHoursKey, setQuietHoursKey] = useState(0);
+    // OS 알림 권한. 설정 앱에서 끄고 돌아와도 켜짐으로 보이지 않게 화면에 올 때·앱으로 돌아올 때 다시 읽는다.
+    const [isOsGranted, setIsOsGranted] = useState(true);
+    useFocusEffect(
+        useCallback(() => {
+            const read = () =>
+                Notifications.getPermissionsAsync()
+                    .then(({ granted }) => setIsOsGranted(granted))
+                    .catch(() => undefined);
+            void read();
+            const subscription = AppState.addEventListener('change', (state) => {
+                if (state === 'active') void read();
+            });
+            return () => subscription.remove();
+        }, []),
+    );
 
     const update = (patch: NotificationSettingsPatch) => {
         mutate(patch, {
@@ -107,7 +124,7 @@ function SettingsContent({ settings }: SettingsContentProps) {
                     </AppText>
                 </View>
                 <Toggle
-                    value={settings.pushEnabled}
+                    value={settings.pushEnabled && isOsGranted}
                     onValueChange={(value) => {
                         if (!value) {
                             update({ pushEnabled: false });
@@ -116,7 +133,10 @@ function SettingsContent({ settings }: SettingsContentProps) {
                         // 권한이 끝내 없으면 켜진 채 알림이 안 오지 않게 저장하지 않는다.
                         ensurePushPermission()
                             .then((permission) => {
-                                if (permission === 'granted') update({ pushEnabled: true });
+                                if (permission === 'granted') {
+                                    setIsOsGranted(true);
+                                    update({ pushEnabled: true });
+                                }
                                 if (permission === 'blocked') {
                                     showDialog({
                                         title: t(
