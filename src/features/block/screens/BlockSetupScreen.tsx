@@ -1,5 +1,5 @@
 import { Stack } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { BackHandler, Pressable, ScrollView, View } from 'react-native';
 
 import { useBlockSetupPreviewQuery } from '@/features/block/api/useBlockSetupPreviewQuery';
@@ -64,14 +64,7 @@ export function BlockSetupScreen({
 
     const isSlow = useDelayedFlag(proposalQuery.isPending, SLOW_RESPONSE_MS);
 
-    // 블록을 만드는 중에는 Android 뒤로 가기를 막는다.
-    useEffect(() => {
-        if (!isPending) return;
-        const subscription = BackHandler.addEventListener('hardwareBackPress', () => true);
-        return () => subscription.remove();
-    }, [isPending]);
-
-    const handleClose = () => {
+    const handleClose = useCallback(() => {
         showDialog({
             title: '블록 구성을 그만둘까요?',
             message: '고친 내용은 저장되지 않아요. 로그아웃하고 처음 화면으로 돌아가요.',
@@ -80,7 +73,16 @@ export function BlockSetupScreen({
                 { text: '로그아웃', onPress: onExit },
             ],
         });
-    };
+    }, [onExit]);
+
+    // Android 뒤로 가기는 계좌 연결로 돌아가지 않고 X와 같은 확인을 띄운다. 블록을 만드는 중에는 막기만 한다.
+    useEffect(() => {
+        const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
+            if (!isPending) handleClose();
+            return true;
+        });
+        return () => subscription.remove();
+    }, [isPending, handleClose]);
 
     const header = (
         <>
