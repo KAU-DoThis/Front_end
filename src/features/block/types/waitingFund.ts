@@ -16,6 +16,17 @@ export interface WaitingFundListResponse {
     total: number;
 }
 
+/** POST /waiting-funds/{waitingFundId}/allocation-proposal (나눌 돈 AI 제안) */
+export interface AllocationProposalResponse {
+    waitingFundId: number;
+    /** 블록별 추천 금액. 여기 없는 블록은 0. 합계는 나눌 돈 이하 */
+    allocations: { blockId: number; amount: number }[];
+    /** 추천 이유 한 문장 (최대 160자) */
+    text: string;
+    /** AI가 실패해 배분 화면 추천값(suggestedAmount)과 고정 문장으로 대신했으면 false */
+    byAi: boolean;
+}
+
 /** 남은 돈 처리. KEEP: 나눌 돈에 남김(기본), DEFAULT_BLOCK: 생활비(기본 블록)에 넣기 */
 export type LeftoverTo = 'KEEP' | 'DEFAULT_BLOCK';
 

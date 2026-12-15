@@ -8,6 +8,7 @@ import type {
 import type {
     AllocationBreakdownItem,
     AllocationDraftResponse,
+    AllocationProposalResponse,
     AllocationRequest,
     AllocationResponse,
     AllocationTargetResponse,
@@ -157,6 +158,19 @@ export function getAllocationDraftMock(waitingFundId: number): AllocationDraftRe
             suggestedAmount: suggested.get(block.blockId) ?? 0,
             version: versionOf(block.blockId),
         })),
+    };
+}
+
+/** 나눌 돈 AI 제안 목업: 배분 화면 추천값과 같은 금액에 이유 한 문장 */
+export function getAllocationProposalMock(waitingFundId: number): AllocationProposalResponse {
+    const { targets } = getAllocationDraftMock(waitingFundId);
+    return {
+        waitingFundId,
+        allocations: targets
+            .filter((target) => target.suggestedAmount > 0)
+            .map(({ blockId, suggestedAmount }) => ({ blockId, amount: suggestedAmount })),
+        text: '고정지출 납부에 부족한 금액을 먼저 채우고, 남은 돈은 목표에 넣었어요.',
+        byAi: true,
     };
 }
 

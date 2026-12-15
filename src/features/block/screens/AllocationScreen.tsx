@@ -1,5 +1,5 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, View } from 'react-native';
 
 import { cn } from '@/lib/cn';
@@ -16,9 +16,11 @@ import { SegmentedControl, type SegmentedOption } from '@/shared/components/ui/S
 import { ApiError } from '@/shared/types/api';
 import { colors } from '@/styles/tokens';
 
+import { proposeAllocation } from '@/features/block/api/blockApi';
 import { useAllocateWaitingFundMutation } from '@/features/block/api/useAllocateWaitingFundMutation';
 import { useAllocationDraftQuery } from '@/features/block/api/useAllocationDraftQuery';
 import { useSimulateAllocationQuery } from '@/features/block/api/useSimulateAllocationQuery';
+import { AllocationReasonCard } from '@/features/block/components/AllocationReasonCard';
 import { AllocationSummaryCard } from '@/features/block/components/AllocationSummaryCard';
 import { AllocationTargetRow } from '@/features/block/components/AllocationTargetRow';
 import type { AllocationDraft, AllocationTarget } from '@/features/block/types/waitingFund';
@@ -33,6 +35,12 @@ const MODE_OPTIONS: SegmentedOption<AllocationMode>[] = [
 ];
 
 type Amounts = Record<number, number | null>;
+
+/** AI 제안 카드: 기다리는 중이면 reason이 null */
+type Proposal = { reason: string | null };
+
+/** 앱에서 제안을 못 받았을 때(시간 초과·네트워크) 기본 추천으로 채우며 보여 주는 문장 */
+const PROPOSAL_FALLBACK_REASON = '지금은 AI 제안을 받을 수 없어서 기본 추천으로 채웠어요.';
 
 /** 서버가 정해 준 금액으로 채운다. 0원은 빈칸(회색 0)으로 둔다. */
 const toSuggestedAmounts = (targets: AllocationTarget[]): Amounts =>
@@ -90,6 +98,11 @@ function AllocationContent({ draft }: AllocationContentProps) {
     const [mode, setMode] = useState<AllocationMode>('MANUAL');
     const [amounts, setAmounts] = useState<Amounts>(() => toSuggestedAmounts(targets));
     const allocate = useAllocateWaitingFundMutation();
+    const [proposal, setProposal] = useState<Proposal | null>(null);
+    const proposalRequest = useRef<AbortController | null>(null);
+
+    // 화면을 나가면 기다리던 제안 요청을 끊는다.
+    useEffect(() => () => proposalRequest.current?.abort(), []);
 
     // [blockId, 금액] — 0원보다 큰 것만 미리보기·확정에 보낸다.
     const entries: [number, number][] = targets
@@ -107,25 +120,69 @@ function AllocationContent({ draft }: AllocationContentProps) {
     const result = entries.length > 0 ? simulation.data : undefined;
     const blockedReason = result?.blocked ? result.blockedReason : null;
 
+    const isProposing = proposal !== null && proposal.reason === null;
+
     const canSubmit =
         allocatedTotal > 0 &&
         !isOver &&
         !simulation.isStale &&
         result !== undefined &&
-        !result.blocked;
+        !result.blocked &&
+        !isProposing;
+
+    // 기다리던 제안은 버리고 카드를 닫는다. 늦게 온 응답은 abort 표시를 보고 무시한다.
+    const cancelProposal = () => {
+        proposalRequest.current?.abort();
+        proposalRequest.current = null;
+        setProposal(null);
+    };
+
+    // AI 제안을 받아 금액을 채운다. 응답에 없는 블록은 빈칸(0원)이다.
+    const requestProposal = () => {
+        proposalRequest.current?.abort();
+        const controller = new AbortController();
+        proposalRequest.current = controller;
+        setProposal({ reason: null });
+        proposeAllocation(waitingFund.waitingFundId, controller.signal)
+            .then(({ allocations, text }) => {
+                if (controller.signal.aborted) return;
+                const amountOf = new Map(
+                    allocations.map(({ blockId, amount }) => [blockId, amount]),
+                );
+                setAmounts(
+                    Object.fromEntries(
+                        targets
+                            .filter((target) => target.canReceive)
+                            .map((target) => [
+                                target.blockId,
+                                amountOf.get(target.blockId) || null,
+                            ]),
+                    ),
+                );
+                setProposal({ reason: text });
+            })
+            .catch(() => {
+                if (controller.signal.aborted) return;
+                setAmounts(toSuggestedAmounts(targets));
+                setProposal({ reason: PROPOSAL_FALLBACK_REASON });
+            });
+    };
 
     const handleChangeMode = (next: AllocationMode) => {
         setMode(next);
-        // AI 제안: 서버가 정해 준 금액으로 다시 채운다. 직접 고르기로 돌아가도 고친 값은 그대로 둔다.
+        // 직접 고르기로 돌아가도 채워 둔 금액은 그대로 둔다.
         if (next === 'AI') {
-            setAmounts(toSuggestedAmounts(targets));
+            requestProposal();
+        } else {
+            cancelProposal();
         }
     };
 
     const handleChangeAmount = (blockId: number, amount: number | null) => {
         setAmounts((previous) => ({ ...previous, [blockId]: amount }));
-        // 금액을 직접 고치면 더는 AI 제안이 아니다.
+        // 금액을 직접 고치면 더는 AI 제안이 아니다. 이유도 맞지 않으니 카드를 닫는다.
         setMode('MANUAL');
+        cancelProposal();
     };
 
     const handleSubmit = () => {
@@ -225,6 +282,8 @@ function AllocationContent({ draft }: AllocationContentProps) {
                         />
                     ))}
                 </View>
+
+                {proposal && <AllocationReasonCard reason={proposal.reason} />}
 
                 {result && result.items.length > 0 && (
                     <ImpactList
