@@ -1,5 +1,4 @@
 import { BLOCK_HOME_MOCK } from '@/features/block/api/blockHomeMock';
-import { formatAmount } from '@/lib/format';
 import { ApiError } from '@/shared/types/api';
 
 import type {
@@ -11,6 +10,7 @@ import type {
     SavingOverview,
     SavingSuggestion,
     SavingSuggestionList,
+    SavingSuggestionStatus,
 } from '@/features/goal/types/saving';
 
 /**
@@ -56,7 +56,6 @@ const OVERVIEW_BASE: Omit<SavingOverview, 'suggestionCount' | 'suggestionTotal'>
             {
                 savingGoalId: 9,
                 category: '배달',
-                paceLabel: '지금 속도면 +41,000',
                 paceSaving: 41_000,
                 spent: 41_000,
                 limit: 72_000,
@@ -68,7 +67,6 @@ const OVERVIEW_BASE: Omit<SavingOverview, 'suggestionCount' | 'suggestionTotal'>
             {
                 savingGoalId: 10,
                 category: '카페',
-                paceLabel: '지금 속도면 +45,000',
                 paceSaving: 45_000,
                 spent: 12_000,
                 limit: 34_000,
@@ -86,7 +84,7 @@ const INITIAL_SUGGESTIONS: SavingSuggestion[] = [
         suggestionId: 21,
         category: { categoryId: 4, code: 'TRANSPORT', name: '택시' },
         reason: 'INCREASED',
-        reasonLabel: '3달 평균보다 +25%',
+        reasonLabel: '지난달 같은 기간보다 +25%',
         action: '월 6회 → 월 3회로 줄이기',
         baseAmount: 84_000,
         baseCount: '월 6회',
@@ -123,6 +121,7 @@ const INITIAL_EXCLUDED: ExcludedSpending[] = [
         amount: 46_000,
         reason: '야근·업무로 답해서 줄일 수 없는 지출로 봤어요',
         transactionIds: [77, 81],
+        suggestionId: null,
     },
 ];
 
@@ -243,6 +242,7 @@ export function getSavingGoalDraftMock(suggestionId: number): SavingGoalDraftRes
     };
     return {
         suggestionId,
+        categoryId: suggestion.category.categoryId,
         category: suggestion.category.name,
         action: suggestion.action,
         baseAmount: suggestion.baseAmount,
@@ -270,7 +270,6 @@ export function createSavingGoalMock({ suggestionId, limit, endDate }: SavingGoa
         {
             savingGoalId: nextSavingGoalId++,
             category: suggestion.category.name,
-            paceLabel: `지금 속도면 +${formatAmount(saving, { showUnit: false })}`,
             paceSaving: saving,
             spent: 0,
             limit,
@@ -282,10 +281,14 @@ export function createSavingGoalMock({ suggestionId, limit, endDate }: SavingGoa
     ];
 }
 
-export function dismissSuggestionMock(suggestionId: number) {
+/** 관심 없음(DISMISSED) · 되돌리기(PENDING). 서버처럼 목표로 만든 후보는 바꾸지 않는다. */
+export function changeSuggestionStatusMock(
+    suggestionId: number,
+    status: Extract<SavingSuggestionStatus, 'PENDING' | 'DISMISSED'>,
+) {
     suggestions = suggestions.map((suggestion) =>
-        suggestion.suggestionId === suggestionId
-            ? { ...suggestion, status: 'DISMISSED' as const }
+        suggestion.suggestionId === suggestionId && suggestion.status !== 'GOAL_SET'
+            ? { ...suggestion, status }
             : suggestion,
     );
 }

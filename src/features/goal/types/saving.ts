@@ -2,7 +2,8 @@ import type { BlockColor } from '@/shared/components/ui/BlockBeaker';
 
 /**
  * 절약 탭 (API 명세 v4 8장 · 시안 05 절약)
- * 서버 응답 그대로의 모양이다. 서버 API가 생기면 이 타입에 맞춰 붙인다.
+ * 화면 모양이다. 서버 응답(아래 ...Response)은 savingMapper로 바꾼다.
+ * 서버에 없는 요약(overview)·목표 초기값(draft)은 다른 API를 묶어 앱에서 만든다.
  */
 
 /** 확정 절약분. 생활비에서 꺼내 절약분 대기 자금(SAVING)으로 옮긴 금액 */
@@ -21,8 +22,6 @@ export interface SavingGoalProgress {
     savingGoalId: number;
     /** 카테고리 이름 (예: 배달) */
     category: string;
-    /** 예: 지금 속도면 +41,000 */
-    paceLabel: string;
     /** 지금 속도로 월말까지 쓰면 아낄 금액. 음수면 기준보다 더 쓰는 중 */
     paceSaving: number;
     /** 지금까지 쓴 돈 */
@@ -31,7 +30,7 @@ export interface SavingGoalProgress {
     limit: number;
     /** 계획대로라면 오늘까지 써도 되는 돈 (진행 바의 오늘 마커) */
     spentUntilTodayPlan: number;
-    /** 기준 지출액 (최근 3달 평균) */
+    /** 기준 지출액 (지난달 지출) */
     baseAmount: number;
     /** yyyy-MM-dd */
     endDate: string;
@@ -61,7 +60,7 @@ export interface SavingOverview {
     suggestionTotal: number;
 }
 
-/** INCREASED: 3달 평균보다 늘어남 · REPEATED: 반복 소비 · DUPLICATE: 중복 구독 */
+/** INCREASED: 지난달 같은 기간보다 늘어남 · REPEATED: 반복 소비 · DUPLICATE: 중복 구독 */
 export type SavingSuggestionReason = 'INCREASED' | 'REPEATED' | 'DUPLICATE';
 
 export type SavingSuggestionStatus = 'PENDING' | 'DISMISSED' | 'GOAL_SET';
@@ -70,13 +69,13 @@ export interface SavingSuggestion {
     suggestionId: number;
     category: { categoryId: number; code: string; name: string };
     reason: SavingSuggestionReason;
-    /** 오른쪽 위 태그 (예: 3달 평균보다 +25%, 반복 소비) */
+    /** 오른쪽 위 태그 (예: 지난달 같은 기간보다 +25%, 반복 소비) */
     reasonLabel: string;
     /** 예: 월 6회 → 월 3회로 줄이기 */
     action: string;
-    /** 최근 3달 평균 지출 */
+    /** 이번 달 1일~오늘 쓴 돈 */
     baseAmount: number;
-    /** 예: 월 6회. 중복 구독처럼 횟수가 없으면 null */
+    /** 예: 이번 달 6회. 중복 구독처럼 횟수가 없으면 null */
     baseCount: string | null;
     /** 월 예상 절약액 */
     expectedSaving: number;
@@ -92,6 +91,8 @@ export interface ExcludedSpending {
     reason: string;
     /** 다시 포함할 때 쓰는 거래 id */
     transactionIds: number[];
+    /** [관심 없음]으로 뺀 후보면 그 후보 id. 다시 포함은 후보를 PENDING으로 되돌린다. 거래로 뺀 지출은 null */
+    suggestionId: number | null;
 }
 
 /** GET /savings/suggestions */
@@ -116,11 +117,12 @@ export interface SavingGoalTargetBlockResponse {
 /** GET /saving-goals/draft?suggestionId= — 절약 목표 설정 시트(12) 초기값 */
 export interface SavingGoalDraft {
     suggestionId: number;
+    categoryId: number;
     /** 카테고리 이름 (예: 택시) */
     category: string;
     /** 예: 월 6회 → 월 3회로 줄이기 */
     action: string;
-    /** 기준 지출액 (최근 3달 평균) */
+    /** 기준 지출액 (지난달 지출) */
     baseAmount: number;
     /** 제안하는 한 달 목표 지출액 */
     recommendedLimit: number;
@@ -147,13 +149,66 @@ export type SavingGoalDraftResponse = Omit<SavingGoalDraft, 'targetBlocks'> & {
     targetBlocks: SavingGoalTargetBlockResponse[];
 };
 
-/** POST /saving-goals */
+/** 절약 목표 시작하기 (화면 값). 서버 요청 모양은 SavingGoalCreateBody */
 export interface SavingGoalCreateRequest {
     suggestionId: number;
+    categoryId: number;
     /** 한 달 목표 지출액 */
     limit: number;
     startDate: string;
     endDate: string;
     /** 확정되면 절약분을 넣을 블록. 나중에 고르면 null */
     targetBlockId: number | null;
+}
+
+/** POST /saving-goals 요청 (Back_end SavingGoalCreateRequest). 목표는 금액(targetAmount)으로 보낸다. */
+export interface SavingGoalCreateBody {
+    categoryId: number;
+    targetAmount: number;
+    startDate: string;
+    endDate: string;
+    /** 확정 절약액을 먼저 채울 목표형 블록. 나중에 고르면 null */
+    linkedBlockId: number | null;
+    suggestionId: number;
+}
+
+export type SavingGoalStatus = 'ACTIVE' | 'CONFIRMED' | 'ALLOCATED' | 'CANCELED';
+
+/** 절약 목표 (Back_end SavingGoalResponse) */
+export interface SavingGoalResponse {
+    savingGoalId: number;
+    category: { categoryId: number; code: string; name: string };
+    /** 기준 지출액 = 지난달 지출 */
+    baseAmount: number;
+    baseCount: number;
+    averageAmount: number | null;
+    /** 목표 지출액 */
+    targetAmount: number;
+    targetCount: number | null;
+    /** 기준 - 목표 */
+    expectedSaving: number;
+    /** yyyy-MM-dd */
+    startDate: string;
+    /** yyyy-MM-dd */
+    endDate: string;
+    status: SavingGoalStatus;
+    /** 기간 중 지금까지 쓴 돈 */
+    spent: number;
+    spentCount: number | null;
+    progressRate: number | null;
+    linkedBlock: { blockId: number; name: string } | null;
+    suggestionId: number | null;
+    confirmedSaving: number | null;
+    waitingFundId: number | null;
+}
+
+/** GET /saving-goals */
+export interface SavingGoalListResponse {
+    savingGoals: SavingGoalResponse[];
+}
+
+/** GET /savings/suggestions (Back_end SavingSuggestionListResponse). 후보는 화면 모양과 같다. */
+export interface SavingSuggestionListResponse {
+    suggestions: SavingSuggestion[];
+    excluded: Omit<ExcludedSpending, 'suggestionId'>[];
 }

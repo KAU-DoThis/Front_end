@@ -23,6 +23,11 @@
         },
         "channel": "General"
     },
+    "saving": {
+        "dismissedReason": "Lo marcaste como sin interés",
+        "confirmedText": "Lo sacamos de gastos de vida y lo guardamos para repartir",
+        "countLabel": "{{count}} veces/mes"
+    },
     "block": {
         "payee": {
             "label": "Destinatario",

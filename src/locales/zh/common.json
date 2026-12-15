@@ -22,6 +22,11 @@
         },
         "channel": "基本通知"
     },
+    "saving": {
+        "dismissedReason": "已标记为不感兴趣的候选",
+        "confirmedText": "已从生活费中取出，存为待分配资金",
+        "countLabel": "每月{{count}}次"
+    },
     "block": {
         "payee": {
             "label": "收款人",

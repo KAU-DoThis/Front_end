@@ -104,6 +104,7 @@ function SavingGoalForm({ draft, onDone }: SavingGoalFormProps) {
         create(
             {
                 suggestionId: draft.suggestionId,
+                categoryId: draft.categoryId,
                 limit,
                 startDate: draft.startDate,
                 endDate: draft.endDate,
@@ -128,7 +129,7 @@ function SavingGoalForm({ draft, onDone }: SavingGoalFormProps) {
         <View>
             <View className="h-[42px] flex-row items-center justify-between rounded-12 bg-surface-app px-4">
                 <AppText className="text-13 text-ink-sub">
-                    기준 지출액 <AppText className="text-12 text-ink-sub">(최근 3달 평균)</AppText>
+                    기준 지출액 <AppText className="text-12 text-ink-sub">(지난달 지출)</AppText>
                 </AppText>
                 <AppText className="font-bold text-15">{formatWon(baseAmount)}</AppText>
             </View>

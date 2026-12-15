@@ -12,8 +12,9 @@ import {
     useDismissingSuggestionIds,
 } from '@/features/goal/api/useDismissSavingSuggestionMutation';
 import {
+    toExcludedKey,
     useIncludeExcludedSpendingMutation,
-    useIncludingTransactionIds,
+    useIncludingExcludedKeys,
 } from '@/features/goal/api/useIncludeExcludedSpendingMutation';
 import { useSavingOverviewQuery } from '@/features/goal/api/useSavingOverviewQuery';
 import { useSavingSuggestionsQuery } from '@/features/goal/api/useSavingSuggestionsQuery';
@@ -36,10 +37,10 @@ const currentMonth = () => new Date(Date.now() + KST_OFFSET_MS).getUTCMonth() + 
 
 const COUNT_WORDS: Record<number, string> = { 2: '둘 다', 3: '셋 다', 4: '넷 다' };
 
-/** "최근 3달 평균과 비교했어요. 셋 다 세우면 월 약 79,500원 더 아껴요" */
+/** "지난달 같은 기간과 비교했어요. 셋 다 세우면 월 약 79,500원 더 아껴요" */
 function getSuggestionSummary(count: number, total: number) {
     const target = count === 1 ? '목표로' : (COUNT_WORDS[count] ?? `${count}개 다`);
-    return `최근 3달 평균과 비교했어요. ${target} 세우면 월 약 ${formatWon(total)} 더 아껴요`;
+    return `지난달 같은 기간과 비교했어요. ${target} 세우면 월 약 ${formatWon(total)} 더 아껴요`;
 }
 
 /** 05 절약 · 확정 절약분 + 목표별 진행 + 절약 후보 (F-02) */
@@ -84,7 +85,7 @@ function SavingContent({ overview, suggestionList }: SavingContentProps) {
     const dismiss = useDismissSavingSuggestionMutation();
     const dismissingIds = useDismissingSuggestionIds();
     const include = useIncludeExcludedSpendingMutation();
-    const includingIds = useIncludingTransactionIds();
+    const includingKeys = useIncludingExcludedKeys();
     const { suggestions, excluded } = suggestionList;
     // 닫히는 동안에도 내용이 남아 있도록 고른 후보는 열림 상태와 따로 둔다.
     const [goalSuggestionId, setGoalSuggestionId] = useState<number | null>(null);
@@ -109,13 +110,11 @@ function SavingContent({ overview, suggestionList }: SavingContentProps) {
         });
     };
 
-    /** 묶인 거래 중 하나라도 보내는 중이면 그 줄은 보내는 중으로 본다. */
-    const isIncludingItem = (item: ExcludedSpending) =>
-        item.transactionIds.some((id) => includingIds.includes(id));
+    const isIncludingItem = (item: ExcludedSpending) => includingKeys.includes(toExcludedKey(item));
 
     const handleInclude = (item: ExcludedSpending) => {
         if (isIncludingItem(item)) return;
-        include.mutateAsync(item.transactionIds).catch(() => {
+        include.mutateAsync(item).catch(() => {
             showDialog({ title: '다시 포함하지 못했어요', message: '잠시 후 다시 시도해 주세요' });
         });
     };
@@ -179,7 +178,7 @@ function SavingContent({ overview, suggestionList }: SavingContentProps) {
                 </>
             ) : (
                 <AppText className="mt-1 text-13 text-ink-sub">
-                    지금은 3달 평균보다 크게 늘어난 지출이 없어요
+                    지금은 지난달보다 크게 늘어난 지출이 없어요
                 </AppText>
             )}
 
@@ -189,7 +188,7 @@ function SavingContent({ overview, suggestionList }: SavingContentProps) {
                     <View className="mt-2 gap-2">
                         {excluded.map((item) => (
                             <ExcludedSpendingRow
-                                key={item.transactionIds.join('-')}
+                                key={toExcludedKey(item)}
                                 item={item}
                                 isIncluding={isIncludingItem(item)}
                                 onInclude={handleInclude}

@@ -22,6 +22,11 @@
         },
         "channel": "基本の通知"
     },
+    "saving": {
+        "dismissedReason": "「興味なし」で外した候補です",
+        "confirmedText": "生活費から取り出して分けるお金にまとめました",
+        "countLabel": "月{{count}}回"
+    },
     "block": {
         "payee": {
             "label": "受取人",

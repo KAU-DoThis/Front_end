@@ -22,6 +22,11 @@
         },
         "channel": "Chung"
     },
+    "saving": {
+        "dismissedReason": "Bạn đã đánh dấu không quan tâm",
+        "confirmedText": "Đã lấy từ chi phí sinh hoạt và gom vào tiền chờ chia",
+        "countLabel": "{{count}} lần/tháng"
+    },
     "block": {
         "payee": {
             "label": "Người nhận",

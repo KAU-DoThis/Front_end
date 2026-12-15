@@ -38,9 +38,10 @@ export function SavingSuggestionCard({
 }: SavingSuggestionCardProps) {
     const { suggestionId, category, reason, reasonLabel, action } = suggestion;
     const actionParts = splitAction(action);
+    // 서버 기준: baseAmount는 이번 달 1일~오늘 쓴 돈, baseCount는 '이번 달 6회'처럼 온다.
     const baseText = suggestion.baseCount
-        ? `3달 평균 ${formatWon(suggestion.baseAmount)}  ${suggestion.baseCount}`
-        : `매달 ${formatWon(suggestion.baseAmount)}`;
+        ? `${formatWon(suggestion.baseAmount)}  ${suggestion.baseCount}`
+        : `이번 달 ${formatWon(suggestion.baseAmount)}`;
 
     return (
         <Card>

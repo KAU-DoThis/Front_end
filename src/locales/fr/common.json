@@ -23,6 +23,11 @@
         },
         "channel": "Général"
     },
+    "saving": {
+        "dismissedReason": "Vous l'avez marqué comme sans intérêt",
+        "confirmedText": "Retiré des dépenses courantes et mis de côté à répartir",
+        "countLabel": "{{count}} fois/mois"
+    },
     "block": {
         "payee": {
             "label": "Bénéficiaire",
