@@ -16,6 +16,9 @@ interface GoalProjectionCardProps {
     dueDate: string;
 }
 
+/** 차트 아래 월 글자 최대 개수 */
+const MAX_X_LABELS = 6;
+
 const toYearMonth = (value: string) => {
     const [year, month] = value.split('-').map(Number);
     return { year, month };
@@ -40,6 +43,7 @@ export function GoalProjectionCard({ projection, targetAmount, dueDate }: GoalPr
     const current = savedPoints[savedPoints.length - 1] ?? { x: 0, y: 0 };
     const paceColor = isLate ? colors.caution.dot : colors.primary[300];
     const start = toYearMonth(startMonth);
+    const labelStep = Math.ceil(monthCount / MAX_X_LABELS);
 
     return (
         <Card>
@@ -64,10 +68,17 @@ export function GoalProjectionCard({ projection, targetAmount, dueDate }: GoalPr
                     yLabels={[
                         { y: targetAmount, label: formatAmount(targetAmount, { showUnit: false }) },
                     ]}
-                    xLabels={Array.from({ length: monthCount }, (_, index) => ({
-                        x: index,
-                        label: `${((start.month - 1 + index) % 12) + 1}월`,
-                    }))}
+                    xLabels={Array.from({ length: monthCount }, (_, index) => index)
+                        // 기간이 길면 글자가 겹쳐서 몇 달씩 건너뛴다. 마지막 달은 항상 보인다.
+                        .filter(
+                            (index) =>
+                                index === monthCount - 1 ||
+                                (index % labelStep === 0 && monthCount - 1 - index >= labelStep),
+                        )
+                        .map((index) => ({
+                            x: index,
+                            label: `${((start.month - 1 + index) % 12) + 1}월`,
+                        }))}
                     series={[
                         {
                             points: [
