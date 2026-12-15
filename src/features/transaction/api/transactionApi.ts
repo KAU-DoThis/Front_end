@@ -29,6 +29,7 @@ import {
     type UpdateTransactionCategoryRequest,
 } from '@/features/transaction/types/transactionResponse';
 
+import { transactionKeys } from './transactionKeys';
 import {
     toBlockLookup,
     toQuickInputPreview,
@@ -74,7 +75,7 @@ export const getTransactionList = async (
     if (USE_MOCK) {
         return mockResponse(() => getTransactionListMock(params, page));
     }
-    const [response, blocks, linkedAccounts] = await Promise.all([
+    const [response, blocks, linkedAccounts, pendingQuestions] = await Promise.all([
         request<TransactionListResponse>({
             method: 'GET',
             url: '/transactions',
@@ -87,8 +88,15 @@ export const getTransactionList = async (
             .fetchQuery({ queryKey: mypageKeys.linkedAccounts(), queryFn: getLinkedAccounts })
             .then(({ linkedAccounts: accounts }) => accounts)
             .catch(() => null),
+        // 확인 필요 거래에 질문을 붙인다. 에이전트 배너·질문 시트와 캐시를 같이 쓰고, 받지 못하면 질문 없이 보여준다.
+        queryClient
+            .fetchQuery({
+                queryKey: transactionKeys.pendingQuestions(),
+                queryFn: getPendingQuestions,
+            })
+            .catch(() => []),
     ]);
-    return toTransactionListPage(response, blocks, linkedAccounts);
+    return toTransactionListPage(response, blocks, linkedAccounts, pendingQuestions);
 };
 
 /**
