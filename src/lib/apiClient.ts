@@ -178,7 +178,7 @@ export async function request<T>(config: AxiosRequestConfig): Promise<T> {
     try {
         const { data, status } = await apiClient.request<ApiResponse<T>>(config);
         if (!data.isSuccess) {
-            throw new ApiError(data.code, data.message, status);
+            throw new ApiError(data.code, data.message, status, data.result ?? undefined);
         }
         return data.result;
     } catch (error) {
@@ -196,6 +196,7 @@ export async function request<T>(config: AxiosRequestConfig): Promise<T> {
                 body?.code ?? HTTP_ERROR_CODE,
                 body?.message ?? '요청을 처리하지 못했습니다. 잠시 후 다시 시도해 주세요.',
                 response.status,
+                body?.result ?? undefined,
             );
         }
         throw error;

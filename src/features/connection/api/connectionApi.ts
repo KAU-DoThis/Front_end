@@ -1,93 +1,151 @@
+import { encryptPassword } from '@/features/connection/lib/encryptPassword';
 import {
     CONNECTION_ERROR_CODE,
-    type ConnectInstitutionsRequest,
-    type ConnectInstitutionsResponse,
+    type InstitutionCredentials,
+    type InstitutionListResponse,
+    type InstitutionType,
+    type LinkInstitutionsResponse,
+    type LinkOutcome,
     type LinkedAccountListResponse,
+    type PublicKeyResponse,
 } from '@/features/connection/types/connection';
+import { INSTITUTIONS } from '@/features/connection/constants/institutions';
 import { request } from '@/lib/apiClient';
 import { USE_MOCK } from '@/lib/mock';
+import { ApiError } from '@/shared/types/api';
 
-/**
- * 서버 모드는 연동 API(/linked-accounts)를 쓰고, 목업 모드(USE_MOCK)에서는 목업으로 처리한다.
- */
+/** 서버 모드는 연동 API(/linked-accounts)를 쓰고, 목업 모드(USE_MOCK)에서는 목업으로 처리한다. */
 const USE_CONNECTION_MOCK = USE_MOCK;
 
-/**
- * 목업 모드 전용: 항상 연결에 실패하는 기관 (케이뱅크 · 롯데카드)
- * - 다른 기관과 같이 고르면: 일부 실패 → 성공한 곳만으로 블록 구성으로 넘어가고 빠진 기관 안내가 보인다.
- * - 이 기관만 고르면: 전부 실패 → 연결 화면에 남아 실패 안내가 보인다.
- */
-export const DEV_MOCK_FAILING_INSTITUTION_CODES = new Set(['0089', '0311']);
+/** 카드는 CODEF 응답이 50초를 넘기도 해서 연동 요청만 2분 기다린다. (앱 기본 10초) */
+const LINK_TIMEOUT_MS = 120_000;
 
-/** 목업 모드 전용: DEV_MOCK_FAILING_INSTITUTION_CODES만 실패하고 나머지는 연결된 것으로 응답한다. */
-function mockConnectInstitutions(
-    body: ConnectInstitutionsRequest,
-): Promise<ConnectInstitutionsResponse> {
-    return new Promise((resolve) => {
-        // 로딩 상태도 확인할 수 있게 약간 지연한다.
-        setTimeout(() => {
-            resolve({
-                results: body.institutions.map(({ type, institutionCode }) =>
-                    DEV_MOCK_FAILING_INSTITUTION_CODES.has(institutionCode)
-                        ? {
-                              type,
-                              institutionCode,
-                              status: 'FAILED',
-                              errorCode: 'DEV_MOCK_FAILED',
-                              institutionMessage: '시스템 점검 중입니다. 잠시 후 이용해 주세요.',
-                          }
-                        : {
-                              type,
-                              institutionCode,
-                              status: 'CONNECTED',
-                              errorCode: null,
-                              institutionMessage: null,
-                          },
-                ),
-            });
-        }, 1_000);
-    });
-}
+/**
+ * 목업 모드 전용
+ * - 지원하지 않는 기관(서버 목록에 없음): 우리·카카오뱅크·토스뱅크·케이뱅크·현대·하나·BC카드 → 준비 중 화면
+ * - 롯데카드: 연결할 카드가 없다는 응답 → 준비 중 화면
+ * - 비밀번호 'wrong': 아이디·비밀번호 틀림
+ */
+const DEV_MOCK_UNSUPPORTED_CODES = new Set([
+    '0020',
+    '0090',
+    '0092',
+    '0089',
+    '0302',
+    '0313',
+    '0305',
+]);
+const DEV_MOCK_NO_ACCOUNT_CODES = new Set(['0311']);
+export const DEV_MOCK_WRONG_PASSWORD = 'wrong';
+
+const delay = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 /** 연동된 계좌·카드 목록 */
 export const getLinkedAccounts = () =>
     request<LinkedAccountListResponse>({ method: 'GET', url: '/linked-accounts' });
 
-/**
- * 고른 기관을 연결한다. 기관마다 성공·실패가 따로 온다.
- * 실제 연동(POST /linked-accounts)은 기관 아이디·비밀번호·생년월일이 필요한데 앱에 아직 입력 화면이 없다.
- * 그래서 지금은 이미 연결된 기관(개발 서버 테스트 계좌 등)만 연결된 것으로 보고, 나머지는 연결할 수 없다고 알려준다.
- * TODO: 기관 인증 입력 화면(간편인증·아이디 로그인)이 나오면 연결되지 않은 기관을 POST /linked-accounts로 연동한다.
- */
-export const connectInstitutions = async (
-    body: ConnectInstitutionsRequest,
-): Promise<ConnectInstitutionsResponse> => {
+/** 연동할 수 있는 기관 (서버가 지원하는 기관만) */
+export const getSupportedInstitutions = async (): Promise<InstitutionListResponse> => {
     if (USE_CONNECTION_MOCK) {
-        return mockConnectInstitutions(body);
+        await delay(300);
+        return {
+            institutions: [...INSTITUTIONS.BANK, ...INSTITUTIONS.CARD]
+                .filter(({ code }) => !DEV_MOCK_UNSUPPORTED_CODES.has(code))
+                .map(({ code, name, type }) => ({
+                    institutionCode: code,
+                    name,
+                    type,
+                    loginTypes: ['ID_PASSWORD'],
+                })),
+        };
     }
-    const { linkedAccounts } = await getLinkedAccounts();
-    const linkedCodes = new Set(
-        linkedAccounts
-            .filter(({ isActive }) => isActive)
-            .map(({ institutionCode }) => institutionCode),
-    );
-    return {
-        results: body.institutions.map(({ type, institutionCode }) =>
-            linkedCodes.has(institutionCode)
-                ? {
-                      type,
-                      institutionCode,
-                      status: 'CONNECTED',
-                      errorCode: null,
-                      institutionMessage: null,
-                  }
-                : {
-                      type,
-                      institutionCode,
-                      status: 'FAILED',
-                      errorCode: CONNECTION_ERROR_CODE.AUTH_INPUT_UNAVAILABLE,
-                      institutionMessage: '아직 앱에서 이 기관 인증을 할 수 없어요',
-                  },
-        ),
-    };
+    return request<InstitutionListResponse>({ method: 'GET', url: '/institutions' });
+};
+
+/** CODEF 공개키. 서버 CODEF 계정과 키가 다르면 연동이 실패하므로 앱에 두지 않고 연동할 때마다 받는다. */
+const getPublicKey = () =>
+    request<PublicKeyResponse>({ method: 'GET', url: '/linked-accounts/public-key' });
+
+/** 에러 응답의 result.reason (기관이 알려준 거절 사유) */
+const toInstitutionMessage = (error: ApiError) => {
+    const reason = (error.result as { reason?: unknown } | undefined)?.reason;
+    return typeof reason === 'string' && reason.trim() !== '' ? reason : null;
+};
+
+/** 서버 에러 코드 → 이 기관의 결과. 화면에서 따로 다룰 에러(동의 필요·네트워크 등)는 그대로 던진다. */
+function toLinkOutcome(code: string, institutionMessage: string | null): LinkOutcome | null {
+    switch (code) {
+        case CONNECTION_ERROR_CODE.ALREADY_LINKED:
+            return { status: 'CONNECTED' };
+        case CONNECTION_ERROR_CODE.INSTITUTION_AUTH_FAILED:
+            return { status: 'AUTH_FAILED', institutionMessage };
+        case CONNECTION_ERROR_CODE.ADDITIONAL_AUTH_UNSUPPORTED:
+        case CONNECTION_ERROR_CODE.NO_ELIGIBLE_ACCOUNT:
+        case CONNECTION_ERROR_CODE.INSTITUTION_NOT_SUPPORTED:
+            return { status: 'UNAVAILABLE' };
+        default:
+            return null;
+    }
+}
+
+async function mockLinkInstitution(
+    institutionCode: string,
+    { password }: InstitutionCredentials,
+): Promise<LinkOutcome> {
+    await delay(1_500);
+    if (password === DEV_MOCK_WRONG_PASSWORD) {
+        return {
+            status: 'AUTH_FAILED',
+            institutionMessage: '비밀번호가 일치하지 않습니다. (오류 2회 / 5회 초과 시 이용 제한)',
+        };
+    }
+    if (DEV_MOCK_NO_ACCOUNT_CODES.has(institutionCode)) return { status: 'UNAVAILABLE' };
+    return { status: 'CONNECTED' };
+}
+
+/**
+ * 기관 1곳 연결 (POST /linked-accounts). 틀린 비밀번호를 그 화면에서 바로 다시 받으려고 1곳씩 보낸다.
+ * 공개키는 보낼 때마다 새로 받는다. 중복 등록을 막으려고 자동 재시도하지 않는다.
+ * 동의 필요(LINK_CONSENT_REQUIRED)·네트워크·시간 초과·서버 오류는 ApiError로 던진다.
+ */
+export const linkInstitution = async ({
+    institution,
+    credentials,
+}: {
+    institution: { institutionCode: string; type: InstitutionType };
+    credentials: InstitutionCredentials;
+}): Promise<LinkOutcome> => {
+    if (USE_CONNECTION_MOCK) {
+        return mockLinkInstitution(institution.institutionCode, credentials);
+    }
+    const { publicKey } = await getPublicKey();
+    try {
+        const { linkedAccounts, failed } = await request<LinkInstitutionsResponse>({
+            method: 'POST',
+            url: '/linked-accounts',
+            data: {
+                institutions: [
+                    {
+                        ...institution,
+                        loginType: 'ID_PASSWORD',
+                        loginId: credentials.loginId,
+                        encryptedPassword: encryptPassword(credentials.password, publicKey),
+                        birthDate: credentials.birthDate,
+                    },
+                ],
+            },
+            timeout: LINK_TIMEOUT_MS,
+        });
+        if (linkedAccounts.length > 0 || failed.length === 0) return { status: 'CONNECTED' };
+        const [{ code, message }] = failed;
+        const outcome = toLinkOutcome(code, message);
+        if (outcome) return outcome;
+        throw new ApiError(code, message ?? '연결하지 못했습니다.');
+    } catch (error) {
+        if (error instanceof ApiError) {
+            const outcome = toLinkOutcome(error.code, toInstitutionMessage(error));
+            if (outcome) return outcome;
+        }
+        throw error;
+    }
 };

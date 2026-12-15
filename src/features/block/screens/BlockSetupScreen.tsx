@@ -20,6 +20,7 @@ import { Chip } from '@/shared/components/ui/Chip';
 import { Icon } from '@/shared/components/ui/Icon';
 import { Mascot } from '@/shared/components/ui/Mascot';
 import { ScreenState } from '@/shared/components/ui/ScreenState';
+import { withEun } from '@/features/connection/constants/institutions';
 import { ONBOARDING_STEP, ONBOARDING_TOTAL_STEPS } from '@/shared/constants/onboarding';
 import { useDelayedFlag } from '@/shared/hooks/useDelayedFlag';
 import { ApiError } from '@/shared/types/api';
@@ -35,6 +36,8 @@ const GOAL_SUGGESTIONS = ['저축', '비상금', '여행'];
 interface BlockSetupScreenProps {
     /** 연결하지 못해 거래를 빼고 나눈 기관 이름 (모두 연결됐으면 빈 배열) */
     missingInstitutionNames: string[];
+    /** 연결된 기관 이름. 빠진 기관 안내(5-10)에 쓴다. */
+    connectedInstitutionNames: string[];
     /** 블록을 만들고 나면 부른다. (온보딩을 마치고 홈으로 간다) */
     onComplete: () => void;
     /** 닫기를 확인하면 부른다. */
@@ -44,9 +47,11 @@ interface BlockSetupScreenProps {
 /** 04 블록 구성 (온보딩 3/3): AI가 나눈 블록을 고치고 확정한다. 확정 전에는 아무것도 저장하지 않는다. */
 export function BlockSetupScreen({
     missingInstitutionNames,
+    connectedInstitutionNames,
     onComplete,
     onExit,
 }: BlockSetupScreenProps) {
+    const missingNames = missingInstitutionNames.join('·');
     const proposalQuery = useBlockSetupProposalQuery();
     const proposal = proposalQuery.data;
     const draft = useBlockSetupDraft(proposal?.blocks);
@@ -240,10 +245,10 @@ export function BlockSetupScreen({
                         accessibilityLiveRegion="polite"
                     >
                         <AppText className="font-bold text-13 text-caution-body">
-                            연결하지 못한 기관이 있어요
+                            {`${withEun(missingNames)} 연결하지 못했어요`}
                         </AppText>
                         <AppText className="text-13 text-caution-body">
-                            {`${missingInstitutionNames.join(', ')} 거래는 빼고 나눴어요`}
+                            {`연결된 ${connectedInstitutionNames.join('·')} 거래로 먼저 블록을 만들어요. ${withEun(missingNames)} 나중에 다시 연결할 수 있어요.`}
                         </AppText>
                     </View>
                 )}
