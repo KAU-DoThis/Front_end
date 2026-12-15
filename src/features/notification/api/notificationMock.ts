@@ -22,7 +22,8 @@ function daysAgo(days: number, time: string) {
     return `${date.toISOString().slice(0, 10)}T${time}`;
 }
 
-type MockItem = NotificationItem & { daysAgo: number };
+// block은 홈 목업에서 응답을 만들 때 붙인다 (blockOf).
+type MockItem = Omit<NotificationItem, 'block'> & { daysAgo: number };
 
 const item = (
     days: number,
@@ -86,10 +87,11 @@ const MOCK_ITEMS: MockItem[] = [
         urgent: false,
         title: '비상금 목표 500,000원을 다 모았어요',
         body: '모은 돈을 어떻게 할지 정해주세요',
-        refId: null,
+        // 지워진 블록 예: 서버는 refId(blockId)를 주지만 block이 null이라 기본 아이콘으로 보인다.
+        refId: 99,
         read: true,
     }),
-    // 서버 주석상 입금 알림은 지금 refId가 없다. 목업은 배분 화면 이동을 확인하려고 홈 목업 대기 자금 2를 넣었다.
+    // 입금 알림 refId는 waitingFundId. 홈 목업 대기 자금 2와 맞췄다.
     item(8, '14:20:00', {
         notificationId: 305,
         category: 'NEWS',
@@ -139,7 +141,10 @@ const labelOf = (days: number) => (days === 0 ? '오늘' : days <= 3 ? '이번 �
  * 블록 알림이면 홈 목업에서 그 블록의 비커 값을 붙인다. (지운 블록·블록 알림이 아니면 null)
  * 응답을 만들 때 찾는다. 홈 목업이 이 파일을 불러서, 모듈을 읽을 때 찾으면 순환 참조로 비어 있다.
  */
-function blockOf({ type, refId }: NotificationItem): NotificationBlock | null {
+function blockOf({
+    type,
+    refId,
+}: Pick<NotificationItem, 'type' | 'refId'>): NotificationBlock | null {
     const block = BLOCK_NOTIFICATION_TYPES.includes(type)
         ? BLOCK_HOME_MOCK.blocks.find((each) => each.blockId === refId)
         : undefined;
@@ -203,17 +208,20 @@ export function getBurnRateDetailMock(notificationId: number): BurnRateDetailRes
     if (target.type !== 'BURN_RATE') {
         throw new ApiError('NOTIFICATION_NO_DETAIL', '상세 화면이 없는 알림입니다.', 400);
     }
+    const block = blockOf(target);
+    if (!block) {
+        throw new ApiError('NOTIFICATION_BLOCK_GONE', '블록이 삭제된 알림입니다.', 404);
+    }
     const usualDailyAvg = 58000;
     return {
         notificationId,
         type: 'BURN_RATE',
         urgent: false,
         block: {
-            blockId: 1,
+            ...block,
             name: '생활비',
             balance: 950000,
             remainingDays: 18,
-            ...blockOf(target),
         },
         headline: '평소보다 17% 빨리 줄고 있어요',
         recent7Days: {

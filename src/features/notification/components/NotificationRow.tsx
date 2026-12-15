@@ -31,24 +31,26 @@ function chipOf(item: NotificationItem, isExpired: boolean): ChipKind | null {
     return null;
 }
 
-/**
- * 블록 알림 비커. 서버가 준 그 블록의 색·상태·물 높이로 그린다.
- * 블록 정보가 없으면(지운 블록, 서버 반영 전) 청록 블록 색에 상태만 바꿔 그린다.
- */
+/** 블록 알림 비커. 서버가 준 그 블록의 색·상태·물 높이로 그린다. */
 function BlockAlertBeaker({ item }: { item: NotificationItem }) {
-    if (item.block) {
-        const { color, status, fillRate } = item.block;
+    if (!item.block) {
+        // TODO: 가정 — 블록이 지워진 알림 아이콘은 시안에 없어 리포트·절약과 같은 회색 박스에 종을 쓴다.
         return (
-            <MiniBeaker
-                size="list"
-                color={color.toLowerCase() as BlockColor}
-                status={status}
-                fillRate={fillRate ?? 60}
-            />
+            <View className="h-9 w-9 items-center justify-center rounded-12 bg-surface-neutral">
+                <Icon name="bell" size={20} />
+            </View>
         );
     }
-    const status = item.urgent ? 'DANGER' : item.category === 'WARNING' ? 'CAUTION' : 'SAFE';
-    return <MiniBeaker size="list" color="i" status={status} fillRate={60} />;
+    const { color, status, fillRate } = item.block;
+    return (
+        <MiniBeaker
+            size="list"
+            color={color.toLowerCase() as BlockColor}
+            status={status}
+            // TODO: 가정 — capacity가 없어 null이면 홈처럼 잔액으로 정해야 하는데 알림엔 잔액이 없어 빈 비커로 둔다.
+            fillRate={fillRate ?? 0}
+        />
+    );
 }
 
 /** 질문 = 초불이, 입금 · 절약 · 리포트 = 회색 아이콘, 나머지(블록 알림) = 미니 비커 */

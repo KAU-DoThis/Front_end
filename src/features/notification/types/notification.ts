@@ -39,13 +39,10 @@ export interface NotificationItem {
     read: boolean;
     /** 한국 시간 (yyyy-MM-ddTHH:mm:ss, 시간대 없음) */
     createdAt: string;
-    /**
-     * 블록 알림의 블록 비커 (블록 알림이 아니거나 블록이 지워졌으면 null)
-     * TODO: Back_end fix/알림-FE-요청 기준. dev에 머지되기 전엔 오지 않는다.
-     */
-    block?: NotificationBlock | null;
-    /** CONTEXT_QUESTION이면 답할 수 있는 마지막 시각 (한국 시간, 생성 후 7일). 나머지는 null. (block과 같은 TODO) */
-    expiresAt?: string | null;
+    /** 블록 알림의 블록 비커 (블록 알림이 아니거나 블록이 지워졌으면 null) */
+    block: NotificationBlock | null;
+    /** CONTEXT_QUESTION이면 답할 수 있는 마지막 시각 (한국 시간, 생성 후 7일). 나머지는 null */
+    expiresAt: string | null;
 }
 
 export interface NotificationBlock {
@@ -73,10 +70,10 @@ export interface NotificationGroup {
     items: NotificationItem[];
 }
 
-/** GET /notifications 응답 (백엔드 PR #98 NotificationListResponse) */
+/** GET /notifications 응답 (백엔드 NotificationListResponse) */
 export interface NotificationListResponse {
     /** 탭과 관계없이 분류별 읽지 않은 수. ALL은 합계(= 홈 unreadNotificationCount) */
-    counts: Partial<Record<NotificationTab, number>>;
+    counts: Record<NotificationTab, number>;
     groups: NotificationGroup[];
     /** 이 기간이 지난 알림은 서버가 지운다 */
     retentionDays: number;
@@ -87,8 +84,9 @@ export interface NotificationListResponse {
 export type BurnRateAction = 'FILL_FROM_OTHER' | 'CREATE_SAVING_GOAL';
 
 /**
- * GET /notifications/{notificationId} 응답 (백엔드 PR #98 BurnRateDetailResponse)
- * 지금은 BURN_RATE만 상세가 있고, 볼 때마다 서버가 지금 잔액·거래로 다시 계산한다.
+ * GET /notifications/{notificationId} 응답 (백엔드 BurnRateDetailResponse)
+ * BURN_RATE 상세. FIXED_SHORTAGE 상세도 있지만 시안이 없어 쓰지 않고 블록 상세로 보낸다.
+ * 볼 때마다 서버가 지금 잔액·거래로 다시 계산한다.
  */
 export interface BurnRateDetailResponse {
     notificationId: number;
@@ -100,11 +98,10 @@ export interface BurnRateDetailResponse {
         balance: number;
         /** 기간 끝까지 남은 일수 (오늘 포함) */
         remainingDays: number;
-        /** TODO: Back_end fix/알림-FE-요청 기준. dev에 머지되기 전엔 오지 않는다. (아래 ?도 같음) */
-        color?: BlockColorCode;
-        status?: Status;
+        color: BlockColorCode;
+        status: Status;
         /** 물 높이 0~100. capacity가 없으면 null */
-        fillRate?: number | null;
+        fillRate: number | null;
     };
     /** 서버가 만든 한 줄 요약 (예: 평소보다 17% 빨리 줄고 있어요) */
     headline: string;
@@ -137,14 +134,14 @@ export interface BurnRateDetailResponse {
         /** 평소 일주일보다 더 쓴 금액 */
         extraAmount: number;
     }[];
-    /** 초불이 한마디 (많이 더 쓴 곳 + 하루에 써도 되는 돈) */
-    advice?: string;
+    /** 초불이 한마디 (많이 더 쓴 곳 + 하루에 써도 되는 돈). 없으면 숨긴다 */
+    advice: string | null;
     actions: BurnRateAction[];
     /**
      * CREATE_SAVING_GOAL을 누르면 GET /saving-goals/draft?suggestionId=에 넣는다.
      * 이어 갈 절약 후보가 없으면 null이고 actions에서 CREATE_SAVING_GOAL도 빠진다.
      */
-    savingSuggestionId?: number | null;
+    savingSuggestionId: number | null;
     /** 한국 시간 (yyyy-MM-ddTHH:mm:ss, 시간대 없음) */
     calculatedAt: string;
 }

@@ -6,6 +6,7 @@ import { cn } from '@/lib/cn';
 import { Screen } from '@/shared/components/layout/Screen';
 import { ScreenHeader } from '@/shared/components/layout/ScreenHeader';
 import { AppText } from '@/shared/components/ui/AppText';
+import { showDialog } from '@/shared/components/ui/Dialog';
 import { ScreenState } from '@/shared/components/ui/ScreenState';
 import { colors } from '@/styles/tokens';
 
@@ -17,6 +18,7 @@ import { useMarkNotificationReadMutation } from '@/features/notification/api/use
 import { useNotificationListQuery } from '@/features/notification/api/useNotificationListQuery';
 import { NotificationRow } from '@/features/notification/components/NotificationRow';
 import { openNotification } from '@/features/notification/lib/openNotification';
+import { BLOCK_NOTIFICATION_TYPES } from '@/features/notification/types/notification';
 import type {
     NotificationItem,
     NotificationListResponse,
@@ -26,7 +28,15 @@ import type {
 const TABS: NotificationTab[] = ['ALL', 'WARNING', 'QUESTION', 'NEWS'];
 
 const isExpiredQuestion = (item: NotificationItem) =>
-    item.type === 'CONTEXT_QUESTION' && isAnswerExpired(item.createdAt, item.expiresAt);
+    item.type === 'CONTEXT_QUESTION' && isAnswerExpired(item.expiresAt);
+
+// 블록이 지워져도 서버는 refId(blockId)를 그대로 줘서, block이 null이면 상세로 보내지 않는다.
+// BURN_RATE는 13-1 상세가 지워진 블록을 따로 안내한다.
+const isDeletedBlockNotification = (item: NotificationItem) =>
+    item.type !== 'BURN_RATE' &&
+    BLOCK_NOTIFICATION_TYPES.includes(item.type) &&
+    item.refId !== null &&
+    item.block === null;
 
 interface TabChipProps {
     label: string;
@@ -76,7 +86,15 @@ export function NotificationsScreen() {
     // 화면을 켜 둔 채 7일이 지날 수 있어 만료는 누르는 시각으로 다시 본다.
     const handlePress = (item: NotificationItem) => {
         if (!item.read) markRead(item.notificationId);
-        if (!isExpiredQuestion(item)) openNotification(item);
+        if (isExpiredQuestion(item)) return;
+        if (isDeletedBlockNotification(item)) {
+            showDialog({
+                title: t('item.deletedBlockTitle'),
+                message: t('item.deletedBlockMessage'),
+            });
+            return;
+        }
+        openNotification(item);
     };
 
     const renderContent = () => {
@@ -177,7 +195,7 @@ export function NotificationsScreen() {
                     <TabChip
                         key={each}
                         label={t(`tab.${each}`)}
-                        // 전체 탭은 서버가 숫자를 주지 않는다. (시안도 숫자 없음)
+                        // 전체 탭은 시안에 숫자가 없어 counts.ALL을 보여주지 않는다.
                         count={each === 'ALL' ? 0 : (firstPage?.counts[each] ?? 0)}
                         isSelected={tab === each}
                         onPress={() => setTab(each)}

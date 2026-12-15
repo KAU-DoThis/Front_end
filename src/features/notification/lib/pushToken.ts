@@ -9,23 +9,31 @@ import { USE_MOCK } from '@/lib/mock';
 import { deletePushToken, registerPushToken } from '@/features/notification/api/pushTokenApi';
 import type { NotificationType } from '@/features/notification/types/notification';
 
-/** 푸시 data (백엔드 PR #98 PushDispatcher). type은 NotificationType 이름 그대로다. */
+/** 푸시 data (백엔드 PushDispatcher). type은 NotificationType 이름 그대로다. */
 export interface PushData {
     notificationId: number;
     type: NotificationType;
-    /** CONTEXT_QUESTION이면 questionId. 알림에 refId가 없으면 오지 않는다. */
+    /** 알림함 item.refId와 같은 대상 ID. 없으면 오지 않는다. */
     refId?: number;
+    /**
+     * 질문 알림이면 그 거래의 지금 카테고리 ID (data.categoryId). 알림 액션용 Expo categoryId가 아니다.
+     * 질문 시트는 대기 질문 목록으로 카테고리를 그려서 지금은 쓰는 곳이 없다.
+     */
+    transactionCategoryId?: number;
 }
+
+const toId = (value: unknown) =>
+    value != null && Number.isInteger(Number(value)) ? Number(value) : undefined;
 
 /** 푸시 data는 밖에서 오는 값이라 꼴을 확인한다. 모르는 type은 openNotification이 아무 데도 열지 않는다. */
 export function parsePushData(data: Record<string, unknown> | null | undefined): PushData | null {
     const notificationId = Number(data?.notificationId);
     if (!Number.isInteger(notificationId) || typeof data?.type !== 'string') return null;
-    const refId = Number(data.refId);
     return {
         notificationId,
         type: data.type as NotificationType,
-        refId: data.refId == null || !Number.isInteger(refId) ? undefined : refId,
+        refId: toId(data.refId),
+        transactionCategoryId: toId(data.categoryId),
     };
 }
 

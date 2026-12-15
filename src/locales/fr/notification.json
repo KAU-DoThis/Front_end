@@ -18,7 +18,9 @@
     "item": {
         "monthDay": "{{day}}/{{month}}",
         "unread": "Non lue",
-        "expiredBody": "Plus de 7 jours sont passés, vous ne pouvez plus répondre"
+        "expiredBody": "Plus de 7 jours sont passés, vous ne pouvez plus répondre",
+        "deletedBlockTitle": "Ce bloc a été supprimé",
+        "deletedBlockMessage": "Le bloc a été supprimé, cette notification ne peut donc pas être ouverte"
     },
     "retention": "Les notifications de plus de {{days}} jours sont supprimées automatiquement",
     "state": {

@@ -5,6 +5,7 @@ import { ScrollView, View } from 'react-native';
 
 import { shade, tint } from '@/lib/color';
 import { formatMonthDay, formatWon } from '@/lib/format';
+import { USE_MOCK } from '@/lib/mock';
 import { Screen } from '@/shared/components/layout/Screen';
 import { ScreenHeader } from '@/shared/components/layout/ScreenHeader';
 import { AppText } from '@/shared/components/ui/AppText';
@@ -14,11 +15,10 @@ import { Button } from '@/shared/components/ui/Button';
 import { Mascot } from '@/shared/components/ui/Mascot';
 import { MiniBeaker } from '@/shared/components/ui/MiniBeaker';
 import { ScreenState } from '@/shared/components/ui/ScreenState';
-import { StatusTag, type Status } from '@/shared/components/ui/StatusTag';
+import { StatusTag } from '@/shared/components/ui/StatusTag';
 import { ApiError } from '@/shared/types/api';
 import { colors } from '@/styles/tokens';
 
-import { useBlockHomeQuery } from '@/features/block/api/useBlockHomeQuery';
 import { TransferSheet } from '@/features/block/components/TransferSheet';
 import { SetSavingGoalSheet } from '@/features/goal/components/SetSavingGoalSheet';
 import { useBurnRateDetailQuery } from '@/features/notification/api/useBurnRateDetailQuery';
@@ -88,13 +88,8 @@ function DetailContent({ detail, onTransferred }: DetailContentProps) {
     const [goalFormKey, setGoalFormKey] = useState(0);
     const { block, recent7Days, depletion, topIncreases, actions, savingSuggestionId } = detail;
 
-    // 서버가 블록 색·상태·물 높이를 주기 전(Back_end fix/알림-FE-요청 머지 전)엔 홈 블록 목록에서 찾는다.
-    const { data: home } = useBlockHomeQuery();
-    const homeBlock = home?.blocks.find((each) => each.blockId === block.blockId);
-    // 둘 다 없으면 알림함 행과 같은 기준(urgent)으로 그린다.
-    const status: Status =
-        block.status ?? homeBlock?.status ?? (detail.urgent ? 'DANGER' : 'CAUTION');
-    const color: BlockColor = (block.color?.toLowerCase() as BlockColor) ?? homeBlock?.color ?? 'i';
+    const { status } = block;
+    const color = block.color.toLowerCase() as BlockColor;
     const waterColor = colors.block[color][STATUS_WATER_KEY[status]];
 
     const hasUsual = recent7Days.usualDailyAvg !== null;
@@ -109,7 +104,8 @@ function DetailContent({ detail, onTransferred }: DetailContentProps) {
                         color={color}
                         status={status}
                         // shortcut: 홈에 없는 블록은 물 높이를 몰라 알림함 행처럼 60으로 둔다.
-                        fillRate={block.fillRate ?? homeBlock?.fillRate ?? 60}
+                        // capacity가 없어 null이면 홈과 같이 잔액이 있으면 가득, 없으면 비운다.
+                        fillRate={block.fillRate ?? (block.balance > 0 ? 100 : 0)}
                     />
                     <View className="ml-3 flex-1">
                         <View className="flex-row items-center gap-2">
@@ -262,8 +258,9 @@ function DetailContent({ detail, onTransferred }: DetailContentProps) {
                             title={t('detail.action.savingGoal')}
                             className="flex-1"
                             onPress={() => {
-                                // 서버가 savingSuggestionId를 주기 전엔 절약 화면에서 고르게 한다.
-                                if (savingSuggestionId == null) {
+                                // TODO: Back_end dev에 GET /saving-goals/draft가 아직 없다. 생기면 USE_MOCK 조건을 지운다.
+                                // 그 전엔 실서버에서 절약 화면으로 보내 고르게 한다.
+                                if (!USE_MOCK || savingSuggestionId === null) {
                                     router.dismissTo('/saving');
                                     return;
                                 }
@@ -286,7 +283,7 @@ function DetailContent({ detail, onTransferred }: DetailContentProps) {
             <SetSavingGoalSheet
                 isOpen={isGoalSheetOpen}
                 onClose={() => setIsGoalSheetOpen(false)}
-                suggestionId={savingSuggestionId ?? null}
+                suggestionId={savingSuggestionId}
                 formKey={goalFormKey}
             />
         </>

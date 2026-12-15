@@ -18,7 +18,9 @@
     "item": {
         "monthDay": "{{month}}月{{day}}日",
         "unread": "未读",
-        "expiredBody": "已超过 7 天，无法再回答"
+        "expiredBody": "已超过 7 天，无法再回答",
+        "deletedBlockTitle": "该区块已删除",
+        "deletedBlockMessage": "区块已删除，无法打开此通知"
     },
     "retention": "超过 {{days}} 天的通知会自动删除",
     "state": {

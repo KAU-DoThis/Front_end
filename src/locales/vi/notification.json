@@ -18,7 +18,9 @@
     "item": {
         "monthDay": "{{day}}/{{month}}",
         "unread": "Chưa đọc",
-        "expiredBody": "Đã quá 7 ngày nên bạn không thể trả lời nữa"
+        "expiredBody": "Đã quá 7 ngày nên bạn không thể trả lời nữa",
+        "deletedBlockTitle": "Khối này đã bị xóa",
+        "deletedBlockMessage": "Khối đã bị xóa nên không thể mở thông báo này"
     },
     "retention": "Thông báo quá {{days}} ngày sẽ tự động bị xóa",
     "state": {

@@ -18,7 +18,9 @@
     "item": {
         "monthDay": "{{month}}/{{day}}",
         "unread": "Unread",
-        "expiredBody": "It's been over 7 days, so you can no longer answer"
+        "expiredBody": "It's been over 7 days, so you can no longer answer",
+        "deletedBlockTitle": "This block was deleted",
+        "deletedBlockMessage": "The block was deleted, so this notification can't be opened"
     },
     "retention": "Notifications older than {{days}} days are deleted automatically",
     "state": {
