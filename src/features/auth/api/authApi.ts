@@ -7,7 +7,6 @@ import type {
     KakaoLoginResponse,
     LoginRequest,
     LoginResponse,
-    SendVerificationCodeRequest,
     SignUpRequest,
     SignUpResponse,
     UserSettings,
@@ -58,6 +57,8 @@ const devOnboardingPendingEmails = new Set<string>();
  * 약관 화면에서 나갔다가 다시 로그인하면 동의부터 받는 흐름을 확인할 수 있다.
  */
 const devConsentPendingEmails = new Set<string>();
+/** 목업 모드에서 가입만 하고 이메일 인증을 안 한 계정. 로그인하면 AUTH_EMAIL_NOT_VERIFIED로 막는다. */
+const devUnverifiedEmails = new Set<string>();
 /** 지금 목업으로 로그인한 계정. 앱을 다시 켜면 null이 되고, 그때는 온보딩을 마친 것으로 본다. */
 let devMockCurrentEmail: string | null = null;
 
@@ -99,7 +100,19 @@ function mockLogin(body: LoginRequest): Promise<LoginResponse> {
                 email === DEV_MOCK_ACCOUNT.email
                     ? DEV_MOCK_ACCOUNT.password
                     : devSignedUpAccounts.get(email);
-            if (expectedPassword !== undefined && body.password === expectedPassword) {
+            if (
+                expectedPassword !== undefined &&
+                body.password === expectedPassword &&
+                devUnverifiedEmails.has(email)
+            ) {
+                reject(
+                    new ApiError(
+                        AUTH_ERROR_CODE.EMAIL_NOT_VERIFIED,
+                        '이메일 인증이 필요합니다. 인증번호를 다시 보냈습니다.',
+                        403,
+                    ),
+                );
+            } else if (expectedPassword !== undefined && body.password === expectedPassword) {
                 devMockCurrentEmail = email;
                 resolve({
                     accessToken: DEV_MOCK_ACCESS_TOKEN,
@@ -162,16 +175,10 @@ export const kakaoLogin = (body: KakaoLoginRequest) => {
 export const logout = (refreshToken: string) =>
     request<null>({ method: 'POST', url: '/auth/logout', data: { refreshToken } });
 
-/** 목업 모드(USE_MOCK)에서는 가입·약관 동의 저장도 목업으로 처리한다. */
+/** 목업 모드(USE_MOCK)에서는 가입·인증·약관 동의 저장도 목업으로 처리한다. */
 const USE_SIGN_UP_MOCK = USE_MOCK;
 
-/**
- * 이메일 인증 API가 아직 서버에 없어서, 목업 모드가 아니어도 인증번호 발송·확인은 항상 목업으로 처리한다.
- * TODO: 이메일 인증 API가 붙으면 USE_SIGN_UP_MOCK을 따르게 바꾸고 목업을 지운다.
- */
-const USE_EMAIL_VERIFY_MOCK = true;
-
-/** 목업 인증 코드. 이 코드를 넣으면 인증에 성공한다. */
+/** 목업 인증번호. 이 번호를 넣으면 인증에 성공한다. */
 export const DEV_MOCK_VERIFICATION_CODE = '123456';
 
 /** 로딩 상태도 확인할 수 있게 약간 지연한다. */
@@ -188,74 +195,55 @@ function delay<T>(run: () => T): Promise<T> {
 }
 
 /**
- * 회원가입·이메일 인증 목업. 실제 메일은 보내지 않고, 인증번호는 DEV_MOCK_VERIFICATION_CODE다.
- * 목업 계정(test@example.com)과 목업으로 가입한 이메일은 이미 가입된 이메일로 응답해 중복 오류를 확인할 수 있다.
- * 실제 API로 가입할 때 다른 이메일의 중복 여부는 가입 요청(AUTH_EMAIL_DUPLICATED)에서 알 수 있다.
- * TODO: 이메일 인증 API가 붙으면 제거한다.
+ * 이메일 가입. 서버가 가입한 이메일로 6자리 인증번호를 보낸다. 토큰은 인증 후 로그인에서 받는다.
+ * 이미 가입된 이메일이면 AUTH_EMAIL_DUPLICATED(409). 목업은 메일을 보내지 않고 인증번호가 DEV_MOCK_VERIFICATION_CODE다.
  */
-function mockSendVerificationCode(body: SendVerificationCodeRequest) {
-    return delay<null>(() => {
-        if (isMockLoginEmail(body.email)) {
-            throw new ApiError(
-                AUTH_ERROR_CODE.EMAIL_ALREADY_EXISTS,
-                '이미 가입된 이메일입니다.',
-                409,
-            );
-        }
-        return null;
-    });
-}
-
-function mockVerifyEmail(body: VerifyEmailRequest) {
-    return delay<VerifyEmailResponse>(() => {
-        if (body.code !== DEV_MOCK_VERIFICATION_CODE) {
-            throw new ApiError(
-                AUTH_ERROR_CODE.INVALID_VERIFICATION_CODE,
-                '인증 코드가 일치하지 않습니다.',
-                400,
-            );
-        }
-        return {
-            accessToken: DEV_MOCK_ACCESS_TOKEN,
-            refreshToken: 'dev-mock-refresh-token',
-            email: body.email,
-        };
-    });
-}
-
-// TODO: 이메일 인증 URL이 명세에 나오면 맞춘다. (지금은 가정값)
-/** 인증번호 메일 발송. 이미 가입된 이메일이면 EMAIL_ALREADY_EXISTS로 실패한다. */
-export const sendVerificationCode = (body: SendVerificationCodeRequest) => {
-    if (USE_EMAIL_VERIFY_MOCK) {
-        return mockSendVerificationCode(body);
-    }
-    return request<null>({ method: 'POST', url: '/auth/email/send', data: body });
-};
-
-/** 인증번호 확인. 성공하면 토큰을 준다. */
-export const verifyEmail = (body: VerifyEmailRequest) => {
-    if (USE_EMAIL_VERIFY_MOCK) {
-        return mockVerifyEmail(body);
-    }
-    return request<VerifyEmailResponse>({ method: 'POST', url: '/auth/email/verify', data: body });
-};
-
-/** 가입 요청. 이메일 인증을 마친 뒤에 보낸다. 이미 가입된 이메일이면 AUTH_EMAIL_DUPLICATED(409)로 실패한다. */
 export const signUp = (body: SignUpRequest) => {
     if (USE_SIGN_UP_MOCK) {
         return delay<SignUpResponse>(() => {
+            if (isMockLoginEmail(body.email)) {
+                throw new ApiError(
+                    AUTH_ERROR_CODE.EMAIL_ALREADY_EXISTS,
+                    '이미 가입된 이메일입니다.',
+                    409,
+                );
+            }
             // 로그아웃 뒤 같은 이메일·비밀번호로 다시 로그인할 수 있게 기억해 둔다.
             const email = normalizeEmail(body.email);
             devSignedUpAccounts.set(email, body.password);
+            devUnverifiedEmails.add(email);
             devOnboardingPendingEmails.add(email);
-            devMockCurrentEmail = email;
-            return {
-                accessToken: DEV_MOCK_ACCESS_TOKEN,
-                refreshToken: 'dev-mock-refresh-token',
-            };
+            devConsentPendingEmails.add(email);
+            return { email };
         });
     }
     return request<SignUpResponse>({ method: 'POST', url: '/auth/signup', data: body });
+};
+
+/**
+ * 인증번호 확인 (유효 10분). 틀리면 AUTH_VERIFY_CODE_INVALID, 만료됐거나 5번 틀리면 AUTH_VERIFY_CODE_EXPIRED.
+ * 새 번호는 로그인 요청으로 받는다. (인증 전 계정이 로그인하면 서버가 새 번호를 보낸다)
+ */
+export const verifyEmail = (body: VerifyEmailRequest) => {
+    if (USE_SIGN_UP_MOCK) {
+        return delay<VerifyEmailResponse>(() => {
+            if (body.code !== DEV_MOCK_VERIFICATION_CODE) {
+                throw new ApiError(
+                    AUTH_ERROR_CODE.INVALID_VERIFICATION_CODE,
+                    '인증번호가 올바르지 않습니다.',
+                    400,
+                );
+            }
+            const email = normalizeEmail(body.email);
+            devUnverifiedEmails.delete(email);
+            return { email };
+        });
+    }
+    return request<VerifyEmailResponse>({
+        method: 'POST',
+        url: '/auth/verify-email',
+        data: body,
+    });
 };
 
 /** 동의 항목 목록 (로그인 없이 열림) */

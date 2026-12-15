@@ -2,7 +2,7 @@ import { useMutation } from '@tanstack/react-query';
 
 import { signUp } from '@/features/auth/api/authApi';
 
-/** 가입 요청. 로그인 처리는 화면에서 이메일 인증 때 받은 토큰으로 한다. */
+/** 이메일 가입. 성공하면 서버가 인증번호 메일을 보낸다. 토큰은 인증 후 로그인에서 받는다. */
 export function useSignUpMutation() {
     return useMutation({ mutationFn: signUp });
 }

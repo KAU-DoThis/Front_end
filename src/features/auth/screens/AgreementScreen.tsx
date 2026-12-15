@@ -3,16 +3,14 @@ import { useEffect, useState } from 'react';
 import { BackHandler, Image, ScrollView, View } from 'react-native';
 
 import { useSaveSignUpConsentsMutation } from '@/features/auth/api/useSaveSignUpConsentsMutation';
-import { useSignUpMutation } from '@/features/auth/api/useSignUpMutation';
 import { AGREEMENT_ITEMS, AgreementList } from '@/features/auth/components/AgreementList';
 import { BackButton } from '@/features/auth/components/BackButton';
 import { useAuthStore } from '@/features/auth/stores/authStore';
 import { useSignUpStore } from '@/features/auth/stores/signUpStore';
-import { AUTH_ERROR_CODE, type SignUpResponse } from '@/features/auth/types/auth';
+import type { LoginResponse } from '@/features/auth/types/auth';
 import { Screen } from '@/shared/components/layout/Screen';
 import { AppText } from '@/shared/components/ui/AppText';
 import { Button } from '@/shared/components/ui/Button';
-import { ApiError } from '@/shared/types/api';
 
 const LOCK_ICON = require('@/assets/icons/auth-lock.png');
 
@@ -20,33 +18,26 @@ const LOCK_ICON = require('@/assets/icons/auth-lock.png');
 type FinishError = 'consent' | 'login';
 
 /**
- * 00-2 약관 동의: 동의하면 가입 요청을 보내고, 가입 응답 토큰으로 동의를 저장한 뒤 로그인한다.
+ * 00-2 약관 동의: 넘겨받은 토큰(signedUpTokens)으로 동의를 저장한 뒤 로그인한다.
  * 로그인 상태로 바뀌면 이 화면이 사라지므로, 동의 저장은 로그인보다 먼저 한다.
- * 카카오 로그인은 서버가 이미 가입시켜 토큰(signedUpTokens)을 넘겨주므로, 가입 요청 없이 동의 저장부터 한다.
+ * 이메일은 가입·인증 후 로그인으로, 카카오는 서버가 바로 가입시켜 토큰을 받아 온다.
  */
 export function AgreementScreen() {
-    // 화면을 나갔다 다시 들어와도 동의 선택과 가입 여부가 남도록 store에 둔다.
-    const email = useSignUpStore((state) => state.email);
-    const password = useSignUpStore((state) => state.password);
+    // 화면을 나갔다 다시 들어와도 동의 선택이 남도록 store에 둔다.
     const agreements = useSignUpStore((state) => state.agreements);
     const setAgreements = useSignUpStore((state) => state.setAgreements);
     const signedUpTokens = useSignUpStore((state) => state.signedUpTokens);
-    const setSignedUpTokens = useSignUpStore((state) => state.setSignedUpTokens);
     const login = useAuthStore((state) => state.login);
     const isLoggedIn = useAuthStore((state) => state.isLoggedIn);
 
-    const { mutate: signUp, isPending, error } = useSignUpMutation();
     const { mutateAsync: saveConsents } = useSaveSignUpConsentsMutation();
-    // 가입 요청이 끝나도(isPending=false) 동의 저장·로그인이 끝날 때까지는 다시 누르지 못하게 한다.
-    const [isFinishing, setIsFinishing] = useState(false);
-    const isSubmitting = isPending || isFinishing;
-    // 가입은 됐는데 동의 저장이나 로그인이 실패하면, 다시 누를 때 가입 요청 없이 남은 단계만 다시 한다.
-    // (이미 가입된 이메일로 또 요청하면 409로 막힌다)
-    const isSignedUp = signedUpTokens !== null;
+    // 동의 저장·로그인이 끝날 때까지는 다시 누르지 못하게 한다.
+    const [isSubmitting, setIsSubmitting] = useState(false);
+    // 동의 저장은 됐는데 로그인이 실패하면, 다시 누를 때 로그인만 다시 한다.
     const [isConsentSaved, setIsConsentSaved] = useState(false);
     const [finishError, setFinishError] = useState<FinishError | null>(null);
 
-    // 가입 요청 중에는 Android 뒤로 가기를 막는다. (도중에 나가도 요청이 끝나면 로그인되어 홈으로 튄다)
+    // 저장 중에는 Android 뒤로 가기를 막는다. (도중에 나가도 요청이 끝나면 로그인되어 홈으로 튄다)
     useEffect(() => {
         if (!isSubmitting) return;
         const subscription = BackHandler.addEventListener('hardwareBackPress', () => true);
@@ -56,31 +47,24 @@ export function AgreementScreen() {
     const hasRequiredAgreements = AGREEMENT_ITEMS.every(
         ({ type, isRequired }) => !isRequired || agreements[type],
     );
-    const isDuplicatedEmail =
-        error instanceof ApiError && error.code === AUTH_ERROR_CODE.EMAIL_ALREADY_EXISTS;
     const submitErrorMessage =
         finishError === 'consent'
             ? '가입은 완료됐지만 동의를 저장하지 못했어요. 다시 눌러 주세요'
             : finishError === 'login'
               ? '가입은 완료됐지만 로그인하지 못했어요. 다시 눌러 주세요'
-              : isDuplicatedEmail
-                ? '이미 가입된 이메일이에요. 로그인해 주세요'
-                : error
-                  ? '가입하지 못했어요. 잠시 후 다시 시도해 주세요'
-                  : undefined;
+              : undefined;
 
     if (isLoggedIn) {
         return null;
     }
 
-    // 입력 화면에서 이메일 인증을 마치지 않고 들어오면 처음부터 다시 입력받는다.
-    // 카카오로 들어오면 서버가 이미 가입시켜 토큰만 있고 이메일은 없다.
-    if (!email && !isSignedUp) {
+    // 가입·인증(또는 카카오 로그인)을 마치지 않고 들어오면 처음부터 다시 입력받는다.
+    if (!signedUpTokens) {
         return <Redirect href="/sign-up" />;
     }
 
-    const finishSignUp = async (tokens: SignUpResponse) => {
-        setIsFinishing(true);
+    const finishSignUp = async (tokens: LoginResponse) => {
+        setIsSubmitting(true);
         setFinishError(null);
         try {
             if (!isConsentSaved) {
@@ -99,33 +83,19 @@ export function AgreementScreen() {
                 setFinishError('login');
             }
         } finally {
-            setIsFinishing(false);
+            setIsSubmitting(false);
         }
     };
 
     const handleSubmit = () => {
         if (!hasRequiredAgreements || isSubmitting) return;
-
-        if (signedUpTokens) {
-            finishSignUp(signedUpTokens);
-            return;
-        }
-
-        signUp(
-            { email, password },
-            {
-                // 로그인 상태가 바뀌면 루트 레이아웃이 온보딩으로 보내고, 가입 입력값은 SignUpScreen이 지운다.
-                onSuccess: (tokens) => {
-                    setSignedUpTokens(tokens);
-                    finishSignUp(tokens);
-                },
-            },
-        );
+        // 로그인 상태가 바뀌면 루트 레이아웃이 온보딩으로 보내고, 가입 입력값은 SignUpScreen이 지운다.
+        finishSignUp(signedUpTokens);
     };
 
     return (
         <Screen>
-            {/* 가입 요청 중에는 iOS 스와이프 뒤로 가기를 막는다. */}
+            {/* 저장 중에는 iOS 스와이프 뒤로 가기를 막는다. */}
             <Stack.Screen options={{ gestureEnabled: !isSubmitting }} />
             <View className="px-3">
                 <BackButton disabled={isSubmitting} />
@@ -145,8 +115,7 @@ export function AgreementScreen() {
                     <AgreementList
                         value={agreements}
                         onChange={setAgreements}
-                        // 동의를 저장한 뒤에는 바꾸지 못하게 잠근다. 카카오는 들어올 때부터 가입돼 있어서
-                        // 가입 여부(isSignedUp)로 잠그면 약관을 고를 수 없다.
+                        // 동의를 저장한 뒤에는 바꾸지 못하게 잠근다. (들어올 때부터 가입돼 있어 가입 여부로는 잠그지 않는다)
                         disabled={isSubmitting || isConsentSaved}
                     />
                 </View>
@@ -170,7 +139,7 @@ export function AgreementScreen() {
                     )}
                     <Button
                         title="동의하고 계속"
-                        loadingTitle="가입 중"
+                        loadingTitle="저장 중"
                         isLoading={isSubmitting}
                         disabled={!hasRequiredAgreements}
                         onPress={handleSubmit}
