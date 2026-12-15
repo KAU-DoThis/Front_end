@@ -129,6 +129,7 @@ export function toSavingGoalDraftFromResponse({
         baseAmount: response.lastMonthAmount,
         recommendedLimit: hasRecommendation ? response.targetAmount : null,
         recommendedCount: hasRecommendation ? response.targetCount : null,
+        recommendedSaving: hasRecommendation ? response.expectedSaving : null,
         recommendedLabel:
             hasRecommendation && response.targetCount !== null
                 ? countLabel(response.targetCount)

@@ -254,6 +254,7 @@ export function getSavingGoalDraftMock(suggestionId: number): SavingGoalDraftMoc
         baseAmount: suggestion.baseAmount,
         recommendedLimit: recommendation.limit,
         recommendedCount: null,
+        recommendedSaving: null,
         recommendedLabel: recommendation.label,
         ...oneMonthFromToday(),
         periodMonths: 1,

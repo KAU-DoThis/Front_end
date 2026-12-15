@@ -128,6 +128,8 @@ export interface SavingGoalDraft {
     recommendedLimit: number | null;
     /** 제안 목표 횟수. 제안대로 시작하면 이 값을 보낸다. 없으면 null */
     recommendedCount: number | null;
+    /** 제안대로 했을 때 예상 절약액 (서버 계산). 없으면 null */
+    recommendedSaving: number | null;
     /** 제안 버튼 문구 (예: 월 3회). 없으면 null */
     recommendedLabel: string | null;
     /** yyyy-MM-dd */

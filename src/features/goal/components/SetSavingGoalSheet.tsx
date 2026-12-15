@@ -60,15 +60,16 @@ export function SetSavingGoalSheet({
             hasCloseButton
             scrollable
         >
-            {draft.data ? (
-                <SavingGoalForm key={formKey} draft={draft.data} onDone={onClose} />
-            ) : isDuplicate ? (
+            {/* 다시 불러와 409가 나면 캐시된 초안이 남아 있어도 안내를 먼저 보여 준다. */}
+            {isDuplicate ? (
                 <ScreenState
                     className="h-80"
                     variant="error"
                     title={t('saving.duplicateGoal.title')}
                     description={t('saving.duplicateGoal.description')}
                 />
+            ) : draft.data ? (
+                <SavingGoalForm key={formKey} draft={draft.data} onDone={onClose} />
             ) : draft.isError ? (
                 <ScreenState
                     className="h-80"
@@ -103,7 +104,13 @@ function SavingGoalForm({ draft, onDone }: SavingGoalFormProps) {
     // 기준 지출액만큼 쓰면 아끼는 게 없으므로 기준보다 적어야 한다.
     const isOverBase = limit !== null && limit >= baseAmount;
     // 입력하는 동안 바로 바뀌는 미리보기라 화면에서 뺀다. 실제 절약액은 기간이 끝나고 서버가 확정한다.
-    const expectedSaving = limit !== null && !isOverBase ? baseAmount - limit : 0;
+    // 제안 금액 그대로면 서버가 계산한 예상 절약액을 쓴다.
+    const expectedSaving =
+        limit !== null && limit === draft.recommendedLimit && draft.recommendedSaving !== null
+            ? draft.recommendedSaving
+            : limit !== null && !isOverBase
+              ? baseAmount - limit
+              : 0;
     const canSubmit = limit !== null && !isOverBase && !isPending;
 
     const handleChangeText = (text: string) => {
