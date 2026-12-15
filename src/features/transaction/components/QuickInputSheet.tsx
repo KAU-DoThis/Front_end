@@ -14,6 +14,7 @@ import { useDebouncedValue } from '@/shared/hooks/useDebouncedValue';
 import { ApiError } from '@/shared/types/api';
 import { colors, fontFamily } from '@/styles/tokens';
 
+import { useUserSettingsQuery } from '@/features/auth/api/useUserSettingsQuery';
 import { useCreateQuickInputMutation } from '@/features/transaction/api/useCreateQuickInputMutation';
 import { useQuickInputPreviewQuery } from '@/features/transaction/api/useQuickInputPreviewQuery';
 import { DateCalendar } from '@/features/transaction/components/DateCalendar';
@@ -115,6 +116,8 @@ function SavePreviewCard({
     onPressBlock,
 }: SavePreviewCardProps) {
     const { t } = useTranslation('transaction');
+    // 못 받으면 안내 없이 둔다. (저장은 그대로 된다)
+    const blocksConfirmedAt = useUserSettingsQuery().data?.blocksConfirmedAt ?? null;
     return (
         <View className="rounded-16 border border-line px-4 pt-4">
             <AppText className="font-bold text-12 text-primary-700">이렇게 저장할게요</AppText>
@@ -171,12 +174,14 @@ function SavePreviewCard({
                                 : t('quickInput.noBlock')}
                         </AppText>
                     </PreviewRow>
-                    {/* 확정일은 응답에 없어서, 지난 날짜면 확정 전일 수 있다고만 알린다. (확정 전 거래는 블록에 반영되지 않음) */}
-                    {date < preview.today && (
-                        <AppText className="-mt-1 pb-3 text-12 text-ink-sub">
-                            {t('quickInput.pastDateHint')}
-                        </AppText>
-                    )}
+                    {/* 확정 전 거래는 블록에 반영되지 않는다. 서버는 오늘이면 지금, 지난 날짜면 정오로 저장한다. */}
+                    {blocksConfirmedAt !== null &&
+                        date < preview.today &&
+                        `${date}T12:00:00` < blocksConfirmedAt && (
+                            <AppText className="-mt-1 pb-3 text-12 text-ink-sub">
+                                {t('quickInput.pastDateHint')}
+                            </AppText>
+                        )}
                 </>
             )}
         </View>

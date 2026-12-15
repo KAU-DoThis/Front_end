@@ -90,6 +90,6 @@
     "quickInput": {
         "blockDeducted": "Deducted from {{name}}",
         "noBlock": "Not deducted from any block",
-        "pastDateHint": "If this date is before your blocks were set up, block balances won't change"
+        "pastDateHint": "This is before your blocks were set up, so block balances won't change"
     }
 }

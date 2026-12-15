@@ -57,6 +57,8 @@ export interface UserSettings {
     tutorialDone: boolean;
     /** 초기 블록 확정 여부. 초기 블록 확정 API가 바꾼다. */
     blocksConfirmed: boolean;
+    /** 초기 블록을 확정한 시각 (오프셋 없는 한국 시간). 이 시각 이후 거래만 블록에서 빠진다. 확정 전이면 null */
+    blocksConfirmedAt: string | null;
     nickname: string | null;
     plan: 'FREE' | 'PREMIUM';
 }

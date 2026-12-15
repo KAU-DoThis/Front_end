@@ -16,6 +16,7 @@ import type {
 import { AUTH_ERROR_CODE } from '@/features/auth/types/auth';
 import { request } from '@/lib/apiClient';
 import { USE_MOCK } from '@/lib/mock';
+import { todayInKorea } from '@/lib/date';
 import { tokenStorage } from '@/lib/tokenStorage';
 import { ApiError } from '@/shared/types/api';
 
@@ -68,6 +69,7 @@ function mockUserSettings(): UserSettings {
         hasLinkedAccount: !isPending,
         tutorialDone: !isPending,
         blocksConfirmed: !isPending,
+        blocksConfirmedAt: isPending ? null : `${todayInKorea().slice(0, 8)}01T00:00:00`,
         nickname: null,
         plan: 'FREE',
     };
