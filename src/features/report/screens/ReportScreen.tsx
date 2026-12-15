@@ -36,9 +36,7 @@ function ReportContent({ report }: { report: MonthlyReport }) {
                 />
             )}
             {/* 문장 생성에 실패하면 숫자 요약만 보여준다. (F-12) */}
-            {report.agentComment && (
-                <AgentSummaryCard month={report.month} comment={report.agentComment} />
-            )}
+            {report.agentComment && <AgentSummaryCard comment={report.agentComment} />}
         </ScrollView>
     );
 }

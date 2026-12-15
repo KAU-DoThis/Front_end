@@ -2,20 +2,17 @@ import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { Pressable, View } from 'react-native';
 
-import { formatMonth } from '@/lib/format';
 import { AppText } from '@/shared/components/ui/AppText';
 import { Card } from '@/shared/components/ui/Card';
 import { Mascot } from '@/shared/components/ui/Mascot';
 
 interface AgentSummaryCardProps {
-    /** 리포트 달 (yyyy-MM) — 버튼에도 보고 있는 달을 쓴다. */
-    month: string;
     /** 서버(AI)가 만든 문장 */
     comment: string;
 }
 
 /** 에이전트의 한 달 정리 (F-13 AI 코멘트) */
-export function AgentSummaryCard({ month, comment }: AgentSummaryCardProps) {
+export function AgentSummaryCard({ comment }: AgentSummaryCardProps) {
     const { t } = useTranslation('report');
 
     return (
@@ -35,7 +32,8 @@ export function AgentSummaryCard({ month, comment }: AgentSummaryCardProps) {
                 className="mt-3 self-start active:opacity-60"
             >
                 <AppText className="font-semibold text-13 text-primary-700">
-                    {t('agent.action', { month: formatMonth(`${month}-01`) })}
+                    {/* 절약 탭은 이번 달 후보만 보여 줘서 리포트 달이 아니라 '이번 달'로 쓴다. */}
+                    {t('agent.action')}
                 </AppText>
             </Pressable>
         </Card>
