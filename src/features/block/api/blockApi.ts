@@ -26,6 +26,7 @@ import type {
 import type {
     AllocationDraft,
     AllocationDraftResponse,
+    AllocationProposalResponse,
     AllocationRequest,
     AllocationResponse,
     WaitingFundListResponse,
@@ -36,6 +37,7 @@ import { USE_MOCK } from '@/lib/mock';
 import {
     allocateWaitingFundMock,
     getAllocationDraftMock,
+    getAllocationProposalMock,
     simulateAllocationMock,
 } from './blockAllocationMock';
 import { toBlockDetail } from './blockDetailMapper';
@@ -194,6 +196,28 @@ export const getAllocationDraft = async (waitingFundId: number): Promise<Allocat
               url: `/waiting-funds/${waitingFundId}/allocation-draft`,
           });
     return toAllocationDraft(response);
+};
+
+/** 서버가 AI 답을 최대 약 20초 기다린다. 앱 기본 타임아웃(10초)보다 길게 잡는다. */
+const ALLOCATION_PROPOSAL_TIMEOUT_MS = 25_000;
+/** 목업: AI가 생각하는 시간 (로딩 카드 확인용) */
+const ALLOCATION_PROPOSAL_MOCK_DELAY_MS = 3_000;
+
+/** 나눌 돈 AI 제안 (06 'AI 제안'). 저장하지 않는다. 확정은 allocateWaitingFund로 한다. */
+export const proposeAllocation = async (
+    waitingFundId: number,
+    signal?: AbortSignal,
+): Promise<AllocationProposalResponse> => {
+    if (USE_MOCK) {
+        await new Promise((resolve) => setTimeout(resolve, ALLOCATION_PROPOSAL_MOCK_DELAY_MS));
+        return mockResponse(() => getAllocationProposalMock(waitingFundId));
+    }
+    return request<AllocationProposalResponse>({
+        method: 'POST',
+        url: `/waiting-funds/${waitingFundId}/allocation-proposal`,
+        timeout: ALLOCATION_PROPOSAL_TIMEOUT_MS,
+        signal,
+    });
 };
 
 /** 나눌 돈 배분 확정 (06) */
