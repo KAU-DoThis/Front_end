@@ -88,6 +88,8 @@
         }
     },
     "quickInput": {
-        "blockDeducted": "Trừ vào {{name}}"
+        "blockDeducted": "Trừ vào {{name}}",
+        "noBlock": "Không trừ vào khối nào",
+        "pastDateHint": "Nếu ngày này trước khi tạo khối, số dư khối sẽ không thay đổi"
     }
 }

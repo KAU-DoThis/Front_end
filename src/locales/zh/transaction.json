@@ -88,6 +88,8 @@
         }
     },
     "quickInput": {
-        "blockDeducted": "从{{name}}中扣除"
+        "blockDeducted": "从{{name}}中扣除",
+        "noBlock": "不从任何区块扣除",
+        "pastDateHint": "如果日期早于区块创建，不会计入区块余额"
     }
 }

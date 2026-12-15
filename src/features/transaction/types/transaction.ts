@@ -212,6 +212,8 @@ export interface QuickInputPreview {
     categoryId: number | null;
     /** 넣을 블록 */
     block: QuickInputBlock;
+    /** 서버가 뺄 블록을 정했는지. false면 블록이 없어 기본 블록을 자리 값으로 넣은 것이다. */
+    isServerBlock: boolean;
     /** 블록 줄을 눌러 바꿀 수 있는 블록. 서버는 분류로 블록을 정하므로 지금은 정해진 블록 하나만 온다. */
     blockOptions: QuickInputBlock[];
 }

@@ -163,11 +163,21 @@ function SavePreviewCard({
                 </PreviewRow>
             ) : (
                 // 서버 저장 API는 blockId를 받지 않고 서버가 정한 블록에서 뺀다. 그래서 고르기 없이 보여만 준다.
-                <PreviewRow label="블록" isLast>
-                    <AppText className="font-semibold text-15">
-                        {t('quickInput.blockDeducted', { name: block.name })}
-                    </AppText>
-                </PreviewRow>
+                <>
+                    <PreviewRow label="블록" isLast>
+                        <AppText className="font-semibold text-15">
+                            {preview.isServerBlock
+                                ? t('quickInput.blockDeducted', { name: block.name })
+                                : t('quickInput.noBlock')}
+                        </AppText>
+                    </PreviewRow>
+                    {/* 확정일은 응답에 없어서, 지난 날짜면 확정 전일 수 있다고만 알린다. (확정 전 거래는 블록에 반영되지 않음) */}
+                    {date < preview.today && (
+                        <AppText className="-mt-1 pb-3 text-12 text-ink-sub">
+                            {t('quickInput.pastDateHint')}
+                        </AppText>
+                    )}
+                </>
             )}
         </View>
     );

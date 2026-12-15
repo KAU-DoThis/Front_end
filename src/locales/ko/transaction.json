@@ -88,6 +88,8 @@
         }
     },
     "quickInput": {
-        "blockDeducted": "{{name}}에서 빠져요"
+        "blockDeducted": "{{name}}에서 빠져요",
+        "noBlock": "빠지는 블록이 없어요",
+        "pastDateHint": "블록을 만들기 전 날짜면 블록 잔액에는 반영되지 않아요"
     }
 }

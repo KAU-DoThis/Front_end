@@ -237,6 +237,7 @@ export function toQuickInputPreview(
         categoryName: response?.category?.name ?? null,
         categoryId: response?.category?.categoryId ?? null,
         block,
+        isServerBlock: !!response?.block,
         blockOptions: [block],
     };
 }
