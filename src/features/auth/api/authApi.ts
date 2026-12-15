@@ -3,6 +3,8 @@ import type {
     ConsentItemListResponse,
     ConsentSaveRequest,
     ConsentSaveResponse,
+    KakaoLoginRequest,
+    KakaoLoginResponse,
     LoginRequest,
     LoginResponse,
     SendVerificationCodeRequest,
@@ -114,6 +116,38 @@ export const login = (body: LoginRequest) => {
         return mockLogin(body);
     }
     return request<LoginResponse>({ method: 'POST', url: '/auth/login', data: body });
+};
+
+/** 목업 카카오 로그인 계정. 실제 사용자와 겹치지 않도록 예약된 도메인을 쓴다. */
+const DEV_MOCK_KAKAO_EMAIL = 'kakao@example.com';
+
+/**
+ * 목업 카카오 로그인. 앱을 켠 뒤 처음 누르면 신규 가입(약관 동의부터), 다음부터는 기존 회원으로 응답한다.
+ * 메모리에만 두므로 앱을 끄면 다시 신규 가입부터 시작한다.
+ */
+function mockKakaoLogin() {
+    return delay<KakaoLoginResponse>(() => {
+        const isNewUser = !devSignedUpAccounts.has(DEV_MOCK_KAKAO_EMAIL);
+        if (isNewUser) {
+            // 비밀번호로는 로그인할 수 없게 빈 값으로 둔다. (카카오 계정은 비밀번호가 없다)
+            devSignedUpAccounts.set(DEV_MOCK_KAKAO_EMAIL, '');
+            devOnboardingPendingEmails.add(DEV_MOCK_KAKAO_EMAIL);
+        }
+        devMockCurrentEmail = DEV_MOCK_KAKAO_EMAIL;
+        return {
+            accessToken: DEV_MOCK_ACCESS_TOKEN,
+            refreshToken: 'dev-mock-refresh-token',
+            isNewUser,
+        };
+    });
+}
+
+/** 카카오 로그인. 카카오 SDK로 받은 토큰을 보내고, 처음이면 서버가 카카오 이메일로 가입시킨다. */
+export const kakaoLogin = (body: KakaoLoginRequest) => {
+    if (USE_MOCK) {
+        return mockKakaoLogin();
+    }
+    return request<KakaoLoginResponse>({ method: 'POST', url: '/auth/kakao', data: body });
 };
 
 /** 로그아웃. 서버의 리프레시 토큰을 폐기한다. */
@@ -257,12 +291,19 @@ export async function saveSignUpConsents(
     );
 }
 
-/** 온보딩 상태. 목업으로 로그인했으면 목업 상태를 준다. */
-export const getUserSettings = async () => {
-    if (await isMockSession()) {
+/**
+ * 온보딩 상태. 목업으로 로그인했으면 목업 상태를 준다.
+ * accessToken을 주면 저장된 토큰 대신 이 토큰으로 보낸다. (로그인 상태로 바꾸기 전에 동의 단계인지 볼 때)
+ */
+export const getUserSettings = async (accessToken?: string) => {
+    if (accessToken ? accessToken === DEV_MOCK_ACCESS_TOKEN : await isMockSession()) {
         return delay(mockUserSettings);
     }
-    return request<UserSettings>({ method: 'GET', url: '/users/me/settings' });
+    return request<UserSettings>({
+        method: 'GET',
+        url: '/users/me/settings',
+        headers: accessToken ? { Authorization: `Bearer ${accessToken}` } : undefined,
+    });
 };
 
 /** 온보딩 상태 수정 (튜토리얼 완료 등). 바뀐 상태를 돌려준다. */

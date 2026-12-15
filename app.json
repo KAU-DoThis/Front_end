@@ -2,7 +2,7 @@
     "expo": {
         "name": "FINTRIS",
         "slug": "fintris",
-        "version": "1.0.0",
+        "version": "1.1.0",
         "orientation": "portrait",
         "icon": "./assets/images/icon.png",
         "scheme": "fintris",
@@ -37,6 +37,22 @@
                     "backgroundColor": "#FFFFFF",
                     "image": "./assets/images/splash-icon.png",
                     "imageWidth": 76
+                }
+            ],
+            [
+                "@react-native-seoul/kakao-login",
+                {
+                    "kakaoAppKey": "570ca8bae2e2f9b1c5dc24948d5e1e5b"
+                }
+            ],
+            [
+                "expo-build-properties",
+                {
+                    "android": {
+                        "extraMavenRepos": [
+                            "https://devrepo.kakao.com/nexus/content/groups/public/"
+                        ]
+                    }
                 }
             ]
         ],

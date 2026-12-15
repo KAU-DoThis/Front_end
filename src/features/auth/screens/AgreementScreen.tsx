@@ -22,6 +22,7 @@ type FinishError = 'consent' | 'login';
 /**
  * 00-2 약관 동의: 동의하면 가입 요청을 보내고, 가입 응답 토큰으로 동의를 저장한 뒤 로그인한다.
  * 로그인 상태로 바뀌면 이 화면이 사라지므로, 동의 저장은 로그인보다 먼저 한다.
+ * 카카오 로그인은 서버가 이미 가입시켜 토큰(signedUpTokens)을 넘겨주므로, 가입 요청 없이 동의 저장부터 한다.
  */
 export function AgreementScreen() {
     // 화면을 나갔다 다시 들어와도 동의 선택과 가입 여부가 남도록 store에 둔다.
@@ -73,7 +74,8 @@ export function AgreementScreen() {
     }
 
     // 입력 화면에서 이메일 인증을 마치지 않고 들어오면 처음부터 다시 입력받는다.
-    if (!email) {
+    // 카카오로 들어오면 서버가 이미 가입시켜 토큰만 있고 이메일은 없다.
+    if (!email && !isSignedUp) {
         return <Redirect href="/sign-up" />;
     }
 
