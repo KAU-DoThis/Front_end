@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
 import { AmountInput } from '@/shared/components/ui/AmountInput';
@@ -43,7 +44,7 @@ const AMOUNT_LABEL: Record<BlockType, string> = {
 const NAME_PLACEHOLDER: Record<BlockType, string> = {
     SPENDING: '예: 교통비',
     GOAL: '예: 저축',
-    FIXED: '예: 여행',
+    FIXED: '예: 월세',
 };
 
 type Picker = 'dueDate' | 'dueDay' | 'day' | null;
@@ -77,6 +78,8 @@ interface FormValues {
     day: number | null;
     /** 목표형 기한 (yyyy-MM-dd) */
     dueDate: string | null;
+    /** 고정지출형 받는 분 */
+    payee: string;
 }
 
 const INITIAL_VALUES: FormValues = {
@@ -86,14 +89,16 @@ const INITIAL_VALUES: FormValues = {
     amount: null,
     day: 1,
     dueDate: null,
+    payee: '',
 };
 
-function getErrors(values: FormValues) {
+function getErrors(values: FormValues, payeeRequired: string) {
     return {
         name: values.name.trim() === '' ? '블록 이름을 넣어주세요' : undefined,
         amount: (values.amount ?? 0) <= 0 ? '0원보다 큰 금액을 넣어주세요' : undefined,
         dueDate: values.type === 'GOAL' && !values.dueDate ? '기한을 골라주세요' : undefined,
         day: values.type === 'FIXED' && values.day === null ? '납부일을 골라주세요' : undefined,
+        payee: values.type === 'FIXED' && values.payee.trim() === '' ? payeeRequired : undefined,
     };
 }
 
@@ -102,6 +107,7 @@ interface AddBlockFormProps {
 }
 
 function AddBlockForm({ onDone }: AddBlockFormProps) {
+    const { t } = useTranslation();
     const [values, setValues] = useState(INITIAL_VALUES);
     const [isColorPicked, setIsColorPicked] = useState(false);
     const [openPicker, setOpenPicker] = useState<Picker>(null);
@@ -113,7 +119,7 @@ function AddBlockForm({ onDone }: AddBlockFormProps) {
         if (error) reset();
         setValues((prev) => ({ ...prev, ...next }));
     };
-    const errors = getErrors(values);
+    const errors = getErrors(values, t('block.payee.required'));
     const visibleErrors: Partial<typeof errors> = isErrorVisible ? errors : {};
     const hasError = Object.values(errors).some(Boolean);
     const errorMessage = error
@@ -159,7 +165,7 @@ function AddBlockForm({ onDone }: AddBlockFormProps) {
                 inSheet
             />
 
-            {/* 유형을 바꿔도 시트 높이가 그대로이도록 모든 유형을 금액 한 줄 + 고르기 한 줄로 둔다. */}
+            {/* 유형을 바꿔도 시트 높이가 거의 그대로이도록 금액 한 줄 + 고르기 한 줄로 둔다. (고정지출형만 받는 분 칸이 더 있다) */}
             <AmountInput
                 label={AMOUNT_LABEL[values.type]}
                 value={values.amount}
@@ -167,6 +173,20 @@ function AddBlockForm({ onDone }: AddBlockFormProps) {
                 errorMessage={visibleErrors.amount}
                 inSheet
             />
+
+            {values.type === 'FIXED' && (
+                <View className="gap-1.5">
+                    <NameField
+                        label={t('block.payee.label')}
+                        value={values.payee}
+                        placeholder={t('block.payee.placeholder')}
+                        errorMessage={visibleErrors.payee}
+                        onChange={(payee) => change({ payee })}
+                        inSheet
+                    />
+                    <AppText className="text-12 text-ink-sub">{t('block.payee.hint')}</AppText>
+                </View>
+            )}
 
             {values.type === 'FIXED' && (
                 <SelectField

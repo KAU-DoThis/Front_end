@@ -121,6 +121,8 @@ interface NameFieldProps {
     onChange: (value: string) => void;
     /** 바텀시트 안에서 쓰면 true. 키보드가 열릴 때 시트가 같이 올라간다. */
     inSheet?: boolean;
+    /** 칸 이름 (기본: 블록 이름). 고정지출형 받는 분 칸도 같은 모양을 쓴다. */
+    label?: string;
 }
 
 /** 블록 이름 칸 (금액 칸과 같은 상태 규칙). AI가 제안한 블록도 이름을 바꿀 수 있다. */
@@ -130,13 +132,14 @@ export function NameField({
     errorMessage,
     onChange,
     inSheet = false,
+    label = '블록 이름',
 }: NameFieldProps) {
     const [isFocused, setIsFocused] = useState(false);
     const Input = inSheet ? BottomSheetTextInput : TextInput;
 
     return (
         <View className="gap-2">
-            <FieldLabel>블록 이름</FieldLabel>
+            <FieldLabel>{label}</FieldLabel>
             <Input
                 // Android TextInput 기본 위아래 여백 때문에 플레이스홀더가 위로 뜨지 않도록 여백을 없앤다. (AmountInput과 같음)
                 className={cn(
@@ -153,7 +156,7 @@ export function NameField({
                 placeholder={placeholder}
                 placeholderTextColor={colors.ink.disabled}
                 maxLength={20}
-                accessibilityLabel="블록 이름"
+                accessibilityLabel={label}
                 onFocus={() => setIsFocused(true)}
                 onBlur={() => setIsFocused(false)}
             />

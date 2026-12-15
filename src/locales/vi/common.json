@@ -21,5 +21,13 @@
             "allow": "Bật thông báo"
         },
         "channel": "Chung"
+    },
+    "block": {
+        "payee": {
+            "label": "Người nhận",
+            "placeholder": "VD: Kim*su",
+            "hint": "Tên hiện trên sao kê. Tiền chuyển cho tên này được tính là đã thanh toán",
+            "required": "Hãy nhập người nhận"
+        }
     }
 }
