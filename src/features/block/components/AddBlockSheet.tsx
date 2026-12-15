@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { View } from 'react-native';
+import { Keyboard, View } from 'react-native';
 
 import { AmountInput } from '@/shared/components/ui/AmountInput';
 import { AppText } from '@/shared/components/ui/AppText';
@@ -139,7 +139,15 @@ function AddBlockForm({ onDone }: AddBlockFormProps) {
         });
     };
 
+    // QA: 키보드가 떠 있는 동안 시트 터치 위치가 화면과 어긋나 [만들기]·색 칩이 잘못 눌린 적이 있다.
+    // 입력칸이 아닌 것을 누르면 키보드부터 내려 시트를 키보드 없는 자리로 돌린다.
+    const openPickerSheet = (picker: Picker) => {
+        Keyboard.dismiss();
+        setOpenPicker(picker);
+    };
+
     const handleCreate = () => {
+        Keyboard.dismiss();
         setIsErrorVisible(true);
         if (isPending || hasError || values.amount === null) return;
         create(toBlockCreateRequest({ ...values, amount: values.amount }), { onSuccess: onDone });
@@ -194,7 +202,7 @@ function AddBlockForm({ onDone }: AddBlockFormProps) {
                     value={values.day === null ? null : formatPayDay(values.day)}
                     placeholder="날짜 고르기"
                     errorMessage={visibleErrors.day}
-                    onPress={() => setOpenPicker('day')}
+                    onPress={() => openPickerSheet('day')}
                 />
             )}
 
@@ -203,7 +211,7 @@ function AddBlockForm({ onDone }: AddBlockFormProps) {
                     label="기간"
                     value={values.day === null ? null : formatSpendingPeriod(values.day)}
                     placeholder="기간 고르기"
-                    onPress={() => setOpenPicker('day')}
+                    onPress={() => openPickerSheet('day')}
                 />
             )}
 
@@ -213,13 +221,14 @@ function AddBlockForm({ onDone }: AddBlockFormProps) {
                     value={values.dueDate ? `${formatFullDate(values.dueDate)}까지` : null}
                     placeholder="언제까지 모을지 고르기"
                     errorMessage={visibleErrors.dueDate}
-                    onPress={() => setOpenPicker('dueDate')}
+                    onPress={() => openPickerSheet('dueDate')}
                 />
             )}
 
             <ColorField
                 value={values.color}
                 onChange={(color) => {
+                    Keyboard.dismiss();
                     setIsColorPicked(true);
                     change({ color });
                 }}
