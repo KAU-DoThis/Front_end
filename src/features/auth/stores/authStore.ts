@@ -138,7 +138,8 @@ export const useAuthStore = create<AuthState>((set) => ({
         // closeSession 안에서는 재발급이 막혀 만료된 토큰이면 실패하므로 그 전에 보낸다. 실패해도 로그아웃은 이어 간다.
         await removePushToken();
         await resetPushPermissionPrompt();
-        // 카카오로 로그인했으면 SDK 토큰도 지워, 다음에 다른 카카오 계정으로 로그인할 수 있게 한다.
+        // 카카오로 로그인했으면 SDK 토큰도 지운다. 카카오 서버가 늦어도 몇 초 뒤 넘어가서 로그아웃이 멈추지 않는다.
+        // (카카오톡에 로그인된 계정은 그대로라, 다른 계정을 쓰려면 카카오톡에서 계정을 바꿔야 한다)
         if (!USE_MOCK) {
             await logoutKakaoSdk();
         }

@@ -145,7 +145,9 @@ export function AgreementScreen() {
                     <AgreementList
                         value={agreements}
                         onChange={setAgreements}
-                        disabled={isSubmitting || isSignedUp}
+                        // 동의를 저장한 뒤에는 바꾸지 못하게 잠근다. 카카오는 들어올 때부터 가입돼 있어서
+                        // 가입 여부(isSignedUp)로 잠그면 약관을 고를 수 없다.
+                        disabled={isSubmitting || isConsentSaved}
                     />
                 </View>
 

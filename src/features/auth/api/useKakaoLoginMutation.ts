@@ -1,10 +1,11 @@
 import { useMutation } from '@tanstack/react-query';
 
 import { getUserSettings, kakaoLogin } from '@/features/auth/api/authApi';
-import { loginWithKakaoSdk, logoutKakaoSdk } from '@/features/auth/lib/kakaoSdk';
+import { loginWithKakaoSdk, logoutKakaoSdk, unlinkKakaoSdk } from '@/features/auth/lib/kakaoSdk';
 import { useAuthStore } from '@/features/auth/stores/authStore';
-import type { LoginResponse } from '@/features/auth/types/auth';
+import { AUTH_ERROR_CODE, type LoginResponse } from '@/features/auth/types/auth';
 import { USE_MOCK } from '@/lib/mock';
+import { ApiError } from '@/shared/types/api';
 
 export interface KakaoLoginResult extends LoginResponse {
     /** 약관 동의를 아직 저장하지 않았는지. true면 로그인 상태로 바꾸지 않고 약관 화면으로 보낸다. */
@@ -23,9 +24,15 @@ async function loginWithKakao(): Promise<KakaoLoginResult> {
             isNewUser || (await getUserSettings(accessToken)).onboardingStep === 'CONSENT';
         return { accessToken, refreshToken, needsConsent };
     } catch (error) {
-        // 카카오 로그인은 됐지만 서버가 거절했으면(이메일 미동의 등) 다음에 다른 계정으로 고를 수 있게 비운다.
         if (!USE_MOCK) {
-            await logoutKakaoSdk();
+            if (error instanceof ApiError && error.code === AUTH_ERROR_CODE.KAKAO_EMAIL_REQUIRED) {
+                // 로그아웃만 하면 카카오가 지난 동의를 기억해 다음에도 이메일 동의 화면이 안 나온다.
+                // 서버는 이 에러일 때 계정을 만들지 않으므로 연결을 끊어, 다시 누르면 동의 화면부터 나오게 한다.
+                await unlinkKakaoSdk();
+            } else {
+                // 카카오 로그인은 됐지만 서버가 거절했으면 SDK 토큰을 남기지 않는다.
+                await logoutKakaoSdk();
+            }
         }
         throw error;
     }

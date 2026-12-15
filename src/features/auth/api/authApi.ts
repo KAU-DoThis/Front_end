@@ -53,6 +53,11 @@ async function isMockSession() {
  * 메모리에만 두므로 앱을 끄면 사라지고, 그때는 온보딩을 마친 것으로 본다.
  */
 const devOnboardingPendingEmails = new Set<string>();
+/**
+ * 목업 모드에서 가입은 됐지만 약관 동의를 저장하지 않은 계정. (카카오는 서버가 먼저 가입시킨다)
+ * 약관 화면에서 나갔다가 다시 로그인하면 동의부터 받는 흐름을 확인할 수 있다.
+ */
+const devConsentPendingEmails = new Set<string>();
 /** 지금 목업으로 로그인한 계정. 앱을 다시 켜면 null이 되고, 그때는 온보딩을 마친 것으로 본다. */
 let devMockCurrentEmail: string | null = null;
 
@@ -66,8 +71,10 @@ export function completeMockOnboarding() {
 function mockUserSettings(): UserSettings {
     const isPending =
         devMockCurrentEmail !== null && devOnboardingPendingEmails.has(devMockCurrentEmail);
+    const needsConsent =
+        devMockCurrentEmail !== null && devConsentPendingEmails.has(devMockCurrentEmail);
     return {
-        onboardingStep: isPending ? 'LINK' : 'DONE',
+        onboardingStep: needsConsent ? 'CONSENT' : isPending ? 'LINK' : 'DONE',
         hasLinkedAccount: !isPending,
         tutorialDone: !isPending,
         blocksConfirmed: !isPending,
@@ -132,6 +139,7 @@ function mockKakaoLogin() {
             // 비밀번호로는 로그인할 수 없게 빈 값으로 둔다. (카카오 계정은 비밀번호가 없다)
             devSignedUpAccounts.set(DEV_MOCK_KAKAO_EMAIL, '');
             devOnboardingPendingEmails.add(DEV_MOCK_KAKAO_EMAIL);
+            devConsentPendingEmails.add(DEV_MOCK_KAKAO_EMAIL);
         }
         devMockCurrentEmail = DEV_MOCK_KAKAO_EMAIL;
         return {
@@ -276,7 +284,12 @@ export async function saveSignUpConsents(
     accessToken: string,
 ): Promise<ConsentSaveResponse> {
     if (USE_SIGN_UP_MOCK) {
-        return delay(() => ({ onboardingStep: 'LINK' }));
+        return delay(() => {
+            if (devMockCurrentEmail) {
+                devConsentPendingEmails.delete(devMockCurrentEmail);
+            }
+            return { onboardingStep: 'LINK' as const };
+        });
     }
     const { items } = await getConsentItems();
     return saveConsents(

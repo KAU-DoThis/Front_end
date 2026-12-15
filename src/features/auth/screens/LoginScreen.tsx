@@ -38,7 +38,7 @@ function getKakaoLoginErrorDialog(error: Error) {
         if (error.code === AUTH_ERROR_CODE.KAKAO_EMAIL_REQUIRED) {
             return {
                 title: '이메일 제공 동의가 필요해요',
-                message: '카카오 로그인 화면에서 이메일 제공에 동의하면 가입할 수 있어요',
+                message: '다시 카카오로 시작하고, 동의 화면에서 이메일 제공에 동의해 주세요',
             };
         }
         if (error.code === AUTH_ERROR_CODE.EMAIL_ALREADY_EXISTS) {
