@@ -376,7 +376,13 @@ export function RoomScene({
                     key={centerMessage}
                     message={centerMessage}
                     onTyped={() => setTypedMessage(centerMessage)}
-                    tailLeft={CENTER_BUBBLE.tailLeft}
+                    tailLeft={
+                        (CHARACTER_SPOTS.center.x +
+                            CHARACTER_FEET.x * CHARACTER_SPOTS.center.scale -
+                            CENTER_BUBBLE.x) *
+                        unit
+                    }
+                    maxHeight={(CENTER_BUBBLE.maxBottom - CENTER_BUBBLE.y) * unit}
                     style={{
                         position: 'absolute',
                         left: CENTER_BUBBLE.x * unit,
