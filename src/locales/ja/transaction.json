@@ -90,6 +90,6 @@
     "quickInput": {
         "blockDeducted": "{{name}}から引かれます",
         "noBlock": "引かれるブロックはありません",
-        "pastDateHint": "ブロックを作る前の日付なら、ブロック残高には反映されません"
+        "pastDateHint": "ブロックを作る前の取引なので、ブロック残高には反映されません"
     }
 }

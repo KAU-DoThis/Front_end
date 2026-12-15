@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Pressable, View } from 'react-native';
 
 import { cn } from '@/lib/cn';
@@ -41,7 +42,11 @@ export function SetSavingGoalSheet({
     suggestionId,
     formKey,
 }: SetSavingGoalSheetProps) {
+    const { t } = useTranslation('common');
     const draft = useSavingGoalDraftQuery(suggestionId);
+    // 같은 카테고리에 진행 중인 목표가 있으면 다시 불러도 같아서 다시 시도를 빼고 안내만 한다.
+    const isDuplicate =
+        draft.error instanceof ApiError && draft.error.code === 'SAVING_GOAL_DUPLICATE_CATEGORY';
     // 보내는 중에 닫히면 실패 안내를 못 보고, 다른 후보를 열어 또 보낼 수 있어서 막아 둔다.
     const isCreating = useIsCreatingSavingGoal();
 
@@ -51,11 +56,19 @@ export function SetSavingGoalSheet({
             onClose={onClose}
             isDismissible={!isCreating}
             title={draft.data ? `${draft.data.category} 절약 목표` : '절약 목표'}
-            description={draft.data?.action}
+            description={draft.data?.action ?? undefined}
             hasCloseButton
             scrollable
         >
-            {draft.data ? (
+            {/* 다시 불러와 409가 나면 캐시된 초안이 남아 있어도 안내를 먼저 보여 준다. */}
+            {isDuplicate ? (
+                <ScreenState
+                    className="h-80"
+                    variant="error"
+                    title={t('saving.duplicateGoal.title')}
+                    description={t('saving.duplicateGoal.description')}
+                />
+            ) : draft.data ? (
                 <SavingGoalForm key={formKey} draft={draft.data} onDone={onClose} />
             ) : draft.isError ? (
                 <ScreenState
@@ -91,7 +104,13 @@ function SavingGoalForm({ draft, onDone }: SavingGoalFormProps) {
     // 기준 지출액만큼 쓰면 아끼는 게 없으므로 기준보다 적어야 한다.
     const isOverBase = limit !== null && limit >= baseAmount;
     // 입력하는 동안 바로 바뀌는 미리보기라 화면에서 뺀다. 실제 절약액은 기간이 끝나고 서버가 확정한다.
-    const expectedSaving = limit !== null && !isOverBase ? baseAmount - limit : 0;
+    // 제안 금액 그대로면 서버가 계산한 예상 절약액을 쓴다.
+    const expectedSaving =
+        limit !== null && limit === draft.recommendedLimit && draft.recommendedSaving !== null
+            ? draft.recommendedSaving
+            : limit !== null && !isOverBase
+              ? baseAmount - limit
+              : 0;
     const canSubmit = limit !== null && !isOverBase && !isPending;
 
     const handleChangeText = (text: string) => {
@@ -106,6 +125,8 @@ function SavingGoalForm({ draft, onDone }: SavingGoalFormProps) {
                 suggestionId: draft.suggestionId,
                 categoryId: draft.categoryId,
                 limit,
+                // 제안 금액 그대로면 제안 횟수로 보낸다.
+                targetCount: limit === draft.recommendedLimit ? draft.recommendedCount : null,
                 startDate: draft.startDate,
                 endDate: draft.endDate,
                 targetBlockId,
@@ -169,15 +190,19 @@ function SavingGoalForm({ draft, onDone }: SavingGoalFormProps) {
             )}
 
             <View className="mt-3 flex-row gap-2">
-                <QuickButton
-                    label={
-                        draft.recommendedLabel ? `제안대로  ${draft.recommendedLabel}` : '제안대로'
-                    }
-                    accessibilityLabel={`제안대로 ${formatWon(draft.recommendedLimit)}`}
-                    isSelected={limit === draft.recommendedLimit}
-                    disabled={isPending}
-                    onPress={() => setLimit(draft.recommendedLimit)}
-                />
+                {draft.recommendedLimit !== null && (
+                    <QuickButton
+                        label={
+                            draft.recommendedLabel
+                                ? `제안대로  ${draft.recommendedLabel}`
+                                : '제안대로'
+                        }
+                        accessibilityLabel={`제안대로 ${formatWon(draft.recommendedLimit)}`}
+                        isSelected={limit === draft.recommendedLimit}
+                        disabled={isPending}
+                        onPress={() => setLimit(draft.recommendedLimit)}
+                    />
+                )}
                 <QuickButton
                     label="−1만"
                     accessibilityLabel="만 원 줄이기"

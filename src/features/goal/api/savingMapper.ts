@@ -1,18 +1,18 @@
 import type { BlockColor } from '@/shared/components/ui/BlockBeaker';
 
-import type { HomeBlock } from '@/features/block/types/block';
 import type { PendingMoney } from '@/features/block/types/blockHome';
 import type {
     ActiveSavingGoals,
     ConfirmedSaving,
+    SavingGoalBlockSourceResponse,
     SavingGoalDraft,
+    SavingGoalDraftMock,
     SavingGoalDraftResponse,
     SavingGoalResponse,
-    SavingSuggestion,
 } from '@/features/goal/types/saving';
 
-/** 절약 목표 설정 시트 초기값 응답 → 화면 모양. 서버 블록 색(대문자)을 비커 색(소문자)으로 바꾼다. */
-export function toSavingGoalDraft(response: SavingGoalDraftResponse): SavingGoalDraft {
+/** 목업 초기값 → 화면 모양. 블록 색(대문자)을 비커 색(소문자)으로 바꾼다. */
+export function toSavingGoalDraft(response: SavingGoalDraftMock): SavingGoalDraft {
     return {
         ...response,
         targetBlocks: response.targetBlocks.map((block) => ({
@@ -33,15 +33,6 @@ const daysBetween = (from: string, to: string) =>
     Math.round((toUtcDate(to).getTime() - toUtcDate(from).getTime()) / DAY_MS);
 
 export const nextDay = (date: string) => toDateString(new Date(toUtcDate(date).getTime() + DAY_MS));
-
-/** 서버 기본 기간(SavingGoalCalculator.defaultEndDate): 시작일부터 1개월 전날. 10/15 → 11/14, 1/31 → 2/27 */
-export function defaultEndDate(startDate: string) {
-    const start = toUtcDate(startDate);
-    const year = start.getUTCFullYear();
-    const month = start.getUTCMonth() + 1;
-    const lastDay = new Date(Date.UTC(year, month + 1, 0)).getUTCDate();
-    return toDateString(new Date(Date.UTC(year, month, Math.min(start.getUTCDate(), lastDay) - 1)));
-}
 
 /**
  * 진행 중인 절약 목표(GET /saving-goals의 ACTIVE) → 절약 탭 목표 카드.
@@ -110,61 +101,52 @@ export function toConfirmedSaving(
     };
 }
 
-/** 지난달 카테고리 지출 (GET /analysis/spending?month=지난달의 categories 한 줄) */
-interface LastMonthSpent {
-    amount: number;
-    count: number;
-}
-
-/** 횟수로 줄이자고 하려면 지난달에 이만큼은 써야 한다. (SavingGoalProposalService와 같은 값) */
-const MIN_COUNT_FOR_COUNT_TARGET = 2;
-
 /**
- * 절약 목표 설정 시트 초기값. 서버에 GET /saving-goals/draft가 없어 앱에서 만든다.
- * 기준·제안은 서버 초불이 제안(SavingGoalProposalService)과 같다: 기준은 지난달 지출,
- * 지난달 2회 이상이면 횟수를 2/3(내림)로 줄인 금액, 아니면 기준 - 후보 예상 절약액.
+ * GET /saving-goals/draft 응답 + 목표형 블록(GET /blocks) → 절약 목표 설정 시트 초기값.
+ * 제안(targetCount·targetAmount)이 없으면 금액을 직접 정하게 비워 둔다.
  */
-export function toSavingGoalDraftFromSuggestion({
-    suggestion,
-    lastMonth,
-    goalBlocks,
-    today,
+export function toSavingGoalDraftFromResponse({
+    response,
+    suggestionId,
+    action,
+    blocks,
     countLabel,
 }: {
-    suggestion: SavingSuggestion;
-    lastMonth: LastMonthSpent;
-    goalBlocks: HomeBlock[];
-    today: string;
+    response: SavingGoalDraftResponse;
+    /** 시트를 연 후보 */
+    suggestionId: number;
+    /** 후보의 줄이기 문구. 후보 목록에 없으면 null */
+    action: string | null;
+    blocks: SavingGoalBlockSourceResponse[];
     countLabel: (count: number) => string;
 }): SavingGoalDraft {
-    const { amount: baseAmount, count: baseCount } = lastMonth;
-    const targetCount =
-        baseCount >= MIN_COUNT_FOR_COUNT_TARGET ? Math.floor((baseCount * 2) / 3) : null;
-    const recommendedLimit =
-        targetCount !== null
-            ? Math.floor((baseAmount * targetCount) / baseCount)
-            : Math.max(0, baseAmount - suggestion.expectedSaving);
+    const hasRecommendation = response.targetCount !== null && response.targetAmount !== null;
     return {
-        suggestionId: suggestion.suggestionId,
-        categoryId: suggestion.category.categoryId,
-        category: suggestion.category.name,
-        action: suggestion.action,
-        baseAmount,
-        recommendedLimit,
-        recommendedLabel: targetCount !== null ? countLabel(targetCount) : null,
-        startDate: today,
-        endDate: defaultEndDate(today),
+        suggestionId: response.suggestionId ?? suggestionId,
+        categoryId: response.categoryId,
+        category: response.categoryName,
+        action,
+        baseAmount: response.lastMonthAmount,
+        recommendedLimit: hasRecommendation ? response.targetAmount : null,
+        recommendedCount: hasRecommendation ? response.targetCount : null,
+        recommendedSaving: hasRecommendation ? response.expectedSaving : null,
+        recommendedLabel:
+            hasRecommendation && response.targetCount !== null
+                ? countLabel(response.targetCount)
+                : null,
+        startDate: response.startDate,
+        endDate: response.endDate,
         periodMonths: 1,
         recommendedBlockId: null,
-        targetBlocks: goalBlocks
+        targetBlocks: blocks
             .filter(({ type }) => type === 'GOAL')
             .map((block) => ({
                 blockId: block.blockId,
                 name: block.name,
-                color: block.color,
+                color: block.color.toLowerCase() as BlockColor,
                 status: block.status,
-                fillRate: block.fillRate,
-                statusLabel: null,
+                fillRate: block.fillRate ?? 0,
+                statusLabel: block.statusSubLabel,
             })),
     };
 }

@@ -3,16 +3,15 @@ import { todayInKorea } from '@/lib/date';
 import i18n from '@/lib/i18n';
 import { USE_MOCK } from '@/lib/mock';
 import { queryClient } from '@/lib/queryClient';
-import { ApiError } from '@/shared/types/api';
-import type { SpendingAnalysisResponse } from '@/shared/types/spendingAnalysisResponse';
 
-import { getBlockHome, getWaitingFunds } from '@/features/block/api/blockApi';
-import { blockKeys } from '@/features/block/api/blockKeys';
+import { getWaitingFunds } from '@/features/block/api/blockApi';
 import type {
     ExcludedSpending,
     SavingGoalCreateBody,
+    SavingGoalBlockSourceResponse,
     SavingGoalCreateRequest,
     SavingGoalDraft,
+    SavingGoalDraftResponse,
     SavingGoalListResponse,
     SavingOverview,
     SavingSuggestion,
@@ -32,7 +31,7 @@ import {
     toActiveSavingGoals,
     toConfirmedSaving,
     toSavingGoalDraft,
-    toSavingGoalDraftFromSuggestion,
+    toSavingGoalDraftFromResponse,
 } from './savingMapper';
 import { savingKeys } from './savingKeys';
 
@@ -51,12 +50,6 @@ function mockResponse<T>(create: () => T): Promise<T> {
     });
 }
 
-/**
- * [관심 없음]으로 뺀 후보. 서버 목록은 PENDING 후보만 줘서 앱이 들고 있다가 '후보에서 뺀 지출'에 보여준다.
- * shortcut: 앱을 다시 켜면 사라진다. 서버가 DISMISSED 후보를 목록에 주면 그 값으로 바꾼다.
- */
-const dismissedSuggestions = new Map<number, SavingSuggestion>();
-
 const toDismissedRow = (suggestion: SavingSuggestion): ExcludedSpending => ({
     label: suggestion.category.name,
     amount: suggestion.baseAmount,
@@ -65,7 +58,10 @@ const toDismissedRow = (suggestion: SavingSuggestion): ExcludedSpending => ({
     suggestionId: suggestion.suggestionId,
 });
 
-/** 줄일 수 있는 지출(절약 후보)과 후보에서 뺀 지출 (거래로 뺀 것 + 관심 없음으로 뺀 후보) */
+/**
+ * 줄일 수 있는 지출(절약 후보)과 후보에서 뺀 지출.
+ * 서버는 PENDING 뒤에 관심 없음(DISMISSED) 후보를 붙여 준다. 관심 없음 후보는 '후보에서 뺀 지출'로 옮긴다.
+ */
 export const getSavingSuggestions = async (): Promise<SavingSuggestionList> => {
     const response: SavingSuggestionListResponse = USE_MOCK
         ? await mockResponse(getSavingSuggestionsMock)
@@ -73,14 +69,12 @@ export const getSavingSuggestions = async (): Promise<SavingSuggestionList> => {
               method: 'GET',
               url: '/savings/suggestions',
           });
-    const dismissed = [...dismissedSuggestions.values()].filter(
-        ({ suggestionId }) =>
-            !response.suggestions.some((item) => item.suggestionId === suggestionId),
-    );
     return {
-        suggestions: response.suggestions,
+        suggestions: response.suggestions.filter(({ status }) => status === 'PENDING'),
         excluded: [
-            ...dismissed.map(toDismissedRow),
+            ...response.suggestions
+                .filter(({ status }) => status === 'DISMISSED')
+                .map(toDismissedRow),
             ...response.excluded.map((item) => ({ ...item, suggestionId: null })),
         ],
     };
@@ -114,11 +108,8 @@ export const getSavingOverview = async (): Promise<SavingOverview> => {
     };
 };
 
-/** 절약 후보 관심 없음. 뺀 후보는 '후보에서 뺀 지출'로 옮겨 보여준다. */
+/** 절약 후보 관심 없음. 다시 받으면 서버가 DISMISSED로 내려 줘서 '후보에서 뺀 지출'로 옮겨진다. */
 export const dismissSavingSuggestion = async (suggestionId: number): Promise<null> => {
-    const suggestion = queryClient
-        .getQueryData<SavingSuggestionList>(savingKeys.suggestions())
-        ?.suggestions.find((item) => item.suggestionId === suggestionId);
     if (USE_MOCK) {
         await mockResponse(() => changeSuggestionStatusMock(suggestionId, 'DISMISSED'));
     } else {
@@ -127,9 +118,6 @@ export const dismissSavingSuggestion = async (suggestionId: number): Promise<nul
             url: `/savings/suggestions/${suggestionId}`,
             data: { status: 'DISMISSED' },
         });
-    }
-    if (suggestion) {
-        dismissedSuggestions.set(suggestionId, suggestion);
     }
     return null;
 };
@@ -151,7 +139,6 @@ export const includeExcludedSpending = async (item: ExcludedSpending): Promise<n
                 data: { status: 'PENDING' },
             });
         }
-        dismissedSuggestions.delete(suggestionId);
         return null;
     }
     if (USE_MOCK) {
@@ -169,47 +156,37 @@ export const includeExcludedSpending = async (item: ExcludedSpending): Promise<n
     return null;
 };
 
-/** yyyy-MM-dd → 지난달 yyyy-MM */
-const previousMonth = (date: string) => {
-    const [year, month] = date.split('-').map(Number);
-    return month === 1 ? `${year - 1}-12` : `${year}-${String(month - 1).padStart(2, '0')}`;
-};
-
 /**
- * 절약 목표 설정 시트(12) 초기값. 서버에 GET /saving-goals/draft가 없어 묶어서 만든다.
- * 후보(GET /savings/suggestions) + 지난달 카테고리 지출(GET /analysis/spending) + 목표형 블록(GET /home)
+ * 절약 목표 설정 시트(12) 초기값. GET /saving-goals/draft + 연결할 목표형 블록(GET /blocks)
+ * 진행 중인 목표가 있는 카테고리면 409 SAVING_GOAL_DUPLICATE_CATEGORY
  */
 export const getSavingGoalDraft = async (suggestionId: number): Promise<SavingGoalDraft> => {
     if (USE_MOCK) {
         return toSavingGoalDraft(await mockResponse(() => getSavingGoalDraftMock(suggestionId)));
     }
-    const today = todayInKorea();
-    const [{ suggestions }, analysis, home] = await Promise.all([
-        fetchSavingSuggestions(),
-        request<SpendingAnalysisResponse>({
+    const [response, { blocks }] = await Promise.all([
+        request<SavingGoalDraftResponse>({
             method: 'GET',
-            url: '/analysis/spending',
-            params: { month: previousMonth(today) },
+            url: '/saving-goals/draft',
+            params: { suggestionId },
         }),
-        queryClient.fetchQuery({ queryKey: blockKeys.home(), queryFn: getBlockHome }),
+        request<{ blocks: SavingGoalBlockSourceResponse[] }>({ method: 'GET', url: '/blocks' }),
     ]);
-    const suggestion = suggestions.find((item) => item.suggestionId === suggestionId);
-    if (!suggestion) {
-        throw new ApiError('SAVING_SUGGESTION_NOT_FOUND', '절약 후보를 찾지 못했어요', 404);
-    }
-    const lastMonth = analysis.categories.find(
-        ({ categoryId }) => categoryId === suggestion.category.categoryId,
-    );
-    return toSavingGoalDraftFromSuggestion({
-        suggestion,
-        lastMonth: { amount: lastMonth?.amount ?? 0, count: lastMonth?.count ?? 0 },
-        goalBlocks: home.blocks,
-        today,
+    // 줄이기 문구는 draft에 없어서, 받아 둔 후보 목록에 있으면 쓴다.
+    const action =
+        queryClient
+            .getQueryData<SavingSuggestionList>(savingKeys.suggestions())
+            ?.suggestions.find((item) => item.suggestionId === suggestionId)?.action ?? null;
+    return toSavingGoalDraftFromResponse({
+        response,
+        suggestionId,
+        action,
+        blocks,
         countLabel: (count) => i18n.t('common:saving.countLabel', { count }),
     });
 };
 
-/** 절약 목표 시작하기 (POST /saving-goals). 목표는 금액으로 보낸다. */
+/** 절약 목표 시작하기 (POST /saving-goals). 목표는 제안 횟수나 정한 금액으로 보낸다. */
 export const createSavingGoal = async (body: SavingGoalCreateRequest): Promise<null> => {
     if (USE_MOCK) {
         return mockResponse(() => {
@@ -217,9 +194,12 @@ export const createSavingGoal = async (body: SavingGoalCreateRequest): Promise<n
             return null;
         });
     }
+    // 제안 횟수 그대로면 횟수로 보내 서버가 금액을 계산하게 한다. (초불이 제안과 같은 금액)
     const data: SavingGoalCreateBody = {
         categoryId: body.categoryId,
-        targetAmount: body.limit,
+        ...(body.targetCount !== null
+            ? { targetCount: body.targetCount }
+            : { targetAmount: body.limit }),
         startDate: body.startDate,
         endDate: body.endDate,
         linkedBlockId: body.targetBlockId,

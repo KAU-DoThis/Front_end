@@ -37,6 +37,10 @@
     "saving": {
         "dismissedReason": "「興味なし」で外した候補です",
         "confirmedText": "生活費から取り出して分けるお金にまとめました",
-        "countLabel": "月{{count}}回"
+        "countLabel": "月{{count}}回",
+        "duplicateGoal": {
+            "title": "すでに進行中の目標があります",
+            "description": "このカテゴリの目標が終わった後に新しく設定できます"
+        }
     }
 }

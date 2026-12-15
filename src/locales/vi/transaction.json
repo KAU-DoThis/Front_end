@@ -90,6 +90,6 @@
     "quickInput": {
         "blockDeducted": "Trừ vào {{name}}",
         "noBlock": "Không trừ vào khối nào",
-        "pastDateHint": "Nếu ngày này trước khi tạo khối, số dư khối sẽ không thay đổi"
+        "pastDateHint": "Giao dịch trước khi tạo khối nên số dư khối không thay đổi"
     }
 }

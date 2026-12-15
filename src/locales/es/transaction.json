@@ -90,6 +90,6 @@
     "quickInput": {
         "blockDeducted": "Se descuenta de {{name}}",
         "noBlock": "No se descuenta de ningún bloque",
-        "pastDateHint": "Si la fecha es anterior a crear tus bloques, no afectará su saldo"
+        "pastDateHint": "Es anterior a crear tus bloques, así que no afectará su saldo"
     }
 }

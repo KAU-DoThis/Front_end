@@ -37,6 +37,10 @@
     "saving": {
         "dismissedReason": "관심 없음으로 뺀 후보예요",
         "confirmedText": "생활비에서 꺼내 나눌 돈으로 모아뒀어요",
-        "countLabel": "월 {{count}}회"
+        "countLabel": "월 {{count}}회",
+        "duplicateGoal": {
+            "title": "이미 진행 중인 목표가 있어요",
+            "description": "이 카테고리 목표가 끝난 뒤에 새로 정할 수 있어요"
+        }
     }
 }

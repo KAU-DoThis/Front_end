@@ -38,6 +38,10 @@
     "saving": {
         "dismissedReason": "You marked this as not interested",
         "confirmedText": "Moved from living expenses into money to split",
-        "countLabel": "{{count}}×/month"
+        "countLabel": "{{count}}×/month",
+        "duplicateGoal": {
+            "title": "You already have a goal in progress",
+            "description": "You can set a new one after this category's goal ends"
+        }
     }
 }

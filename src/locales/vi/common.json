@@ -37,6 +37,10 @@
     "saving": {
         "dismissedReason": "Bạn đã đánh dấu không quan tâm",
         "confirmedText": "Đã lấy từ chi phí sinh hoạt và gom vào tiền chờ chia",
-        "countLabel": "{{count}} lần/tháng"
+        "countLabel": "{{count}} lần/tháng",
+        "duplicateGoal": {
+            "title": "Bạn đã có mục tiêu đang thực hiện",
+            "description": "Bạn có thể đặt mục tiêu mới sau khi mục tiêu của danh mục này kết thúc"
+        }
     }
 }

@@ -38,6 +38,10 @@
     "saving": {
         "dismissedReason": "Vous l'avez marqué comme sans intérêt",
         "confirmedText": "Retiré des dépenses courantes et mis de côté à répartir",
-        "countLabel": "{{count}} fois/mois"
+        "countLabel": "{{count}} fois/mois",
+        "duplicateGoal": {
+            "title": "Vous avez déjà un objectif en cours",
+            "description": "Vous pourrez en définir un nouveau à la fin de l'objectif de cette catégorie"
+        }
     }
 }

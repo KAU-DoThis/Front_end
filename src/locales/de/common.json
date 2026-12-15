@@ -38,6 +38,10 @@
     "saving": {
         "dismissedReason": "Als „kein Interesse“ markiert",
         "confirmedText": "Aus den Lebenshaltungskosten genommen und zum Aufteilen bereitgelegt",
-        "countLabel": "{{count}}×/Monat"
+        "countLabel": "{{count}}×/Monat",
+        "duplicateGoal": {
+            "title": "Du hast bereits ein laufendes Ziel",
+            "description": "Nach Ende des Ziels dieser Kategorie kannst du ein neues festlegen"
+        }
     }
 }
