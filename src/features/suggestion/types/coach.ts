@@ -38,6 +38,30 @@ export interface CoachMessageResponse {
     moodScore?: number | null;
 }
 
+/** 초불이 플랜 단계 하나. 단순 대화는 플랜이 없다. */
+export interface CoachPlanStep {
+    title: string;
+    status: 'PENDING' | 'RUNNING' | 'COMPLETED' | 'FAILED' | 'INTERRUPTED';
+}
+
+export interface CoachPlan {
+    title: string;
+    steps: CoachPlanStep[];
+}
+
+/** POST /coach/room/jobs · GET /coach/room/jobs/{jobId} 응답. THINKING이면 다시 조회하고 DONE이면 reply를 띄운다. */
+export interface CoachJobResponse {
+    /** AI 서버가 접수하지 못해 바로 끝났으면 null */
+    jobId: string | null;
+    messageSeq: number | null;
+    status: 'THINKING' | 'DONE';
+    /** 진행 안내 문구. 없으면 null */
+    message: string | null;
+    plan: CoachPlan | null;
+    /** DONE일 때만 온다. */
+    reply: CoachMessageResponse | null;
+}
+
 /** PENDING이 아니면 수락·거절 버튼을 숨긴다. */
 export type ProposalStatus = 'PENDING' | 'ACCEPTED' | 'REJECTED' | 'EXPIRED' | 'UNDONE';
 

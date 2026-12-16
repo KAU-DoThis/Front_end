@@ -2,6 +2,7 @@ import { request } from '@/lib/apiClient';
 import { USE_MOCK } from '@/lib/mock';
 
 import type {
+    CoachJobResponse,
     CoachMessageRequest,
     CoachMessageResponse,
     CoachRoomResponse,
@@ -9,16 +10,17 @@ import type {
 } from '@/features/suggestion/types/coach';
 
 import {
-    COACH_MESSAGE_MOCK,
     COACH_ROOM_MOCK,
     coachAcceptMock,
-    coachChoicesMock,
-    coachTextMock,
+    coachJobFramesMock,
     coachUndoMock,
 } from './coachMock';
 
-/** 백엔드가 AI 답을 최대 40초 기다리고 마지막 조회가 겹치면 더 걸린다. 앱 기본 타임아웃(10초)보다 길게 잡는다. */
-const COACH_MESSAGE_TIMEOUT_MS = 60_000;
+const POLL_INTERVAL_MS = 1_000;
+/** 서버는 진행 상태 조회형에서 끊지 않아서 앱이 끊는다. (예전 /messages 타임아웃과 같은 60초) */
+const MAX_WAIT_MS = 60_000;
+/** 조회는 읽기만 해서 다시 해도 안전하다. 연달아 이만큼 실패하면 그만둔다. */
+const MAX_POLL_FAILURES = 3;
 const MOCK_DELAY_MS = 800;
 
 const mockResponse = <T>(value: T, signal?: AbortSignal) =>
@@ -36,27 +38,80 @@ export const getCoachRoom = (): Promise<CoachRoomResponse> =>
         ? mockResponse(COACH_ROOM_MOCK)
         : request<CoachRoomResponse>({ method: 'GET', url: '/coach/room' });
 
-/** 초불이에게 말을 보낸다. 이동을 시키면 이동 제안 카드가 같이 온다. signal로 [그만두기]한다. */
-export const sendCoachMessage = (
-    body: CoachMessageRequest,
-    signal?: AbortSignal,
-): Promise<CoachMessageResponse> => {
+/** 기다리는 동안 보여 줄 진행 안내 문구·플랜 단계 */
+export type CoachProgress = Pick<CoachJobResponse, 'message' | 'plan'>;
+
+let mockFrames: CoachJobResponse[] = [];
+
+const submitCoachJob = (body: CoachMessageRequest, signal: AbortSignal) => {
     if (USE_MOCK) {
-        // 목업: "옮겨"가 들어가면 제안 카드, "나눠"면 되묻기, 아니면 문장만
-        const response = body.text.includes('옮겨')
-            ? COACH_MESSAGE_MOCK
-            : body.text.includes('나눠')
-              ? coachChoicesMock
-              : coachTextMock;
-        return mockResponse(response, signal);
+        mockFrames = coachJobFramesMock(body.text);
+        return mockResponse<CoachJobResponse>(
+            { jobId: 'mock-job', messageSeq: 1, status: 'THINKING', message: null, plan: null, reply: null },
+            signal,
+        );
     }
-    return request<CoachMessageResponse>({
-        method: 'POST',
-        url: '/coach/room/messages',
-        data: body,
-        timeout: COACH_MESSAGE_TIMEOUT_MS,
+    return request<CoachJobResponse>({ method: 'POST', url: '/coach/room/jobs', data: body, signal });
+};
+
+const getCoachJob = (
+    sessionId: string,
+    { jobId, messageSeq }: CoachJobResponse,
+    signal: AbortSignal,
+): Promise<CoachJobResponse> => {
+    if (USE_MOCK) {
+        const [next, ...rest] = mockFrames;
+        mockFrames = rest;
+        return Promise.resolve(next);
+    }
+    return request<CoachJobResponse>({
+        method: 'GET',
+        url: `/coach/room/jobs/${jobId}`,
+        params: { sessionId, messageSeq: messageSeq ?? undefined },
         signal,
     });
+};
+
+const wait = (ms: number, signal: AbortSignal) =>
+    new Promise<void>((resolve, reject) => {
+        if (signal.aborted) {
+            reject(signal.reason);
+            return;
+        }
+        const timer = setTimeout(resolve, ms);
+        signal.addEventListener('abort', () => {
+            clearTimeout(timer);
+            reject(signal.reason);
+        });
+    });
+
+/**
+ * 초불이에게 말을 보낸다. 접수한 뒤 1초마다 진행 상태를 조회해 onProgress로 알리고, 답이 나오면 돌려준다.
+ * 이동을 시키면 이동 제안 카드가 같이 온다. signal로 [그만두기]하면 조회를 멈춘다.
+ * TODO: 서버에 작업 취소 API가 없어 그만둬도 AI 작업은 계속 돈다. 생기면 abort 때 취소를 보낸다.
+ */
+export const sendCoachMessage = async (
+    body: CoachMessageRequest,
+    signal: AbortSignal,
+    onProgress?: (progress: CoachProgress) => void,
+): Promise<CoachMessageResponse> => {
+    const deadline = Date.now() + MAX_WAIT_MS;
+    let job = await submitCoachJob(body, signal);
+    let failures = 0;
+    while (job.status !== 'DONE') {
+        onProgress?.({ message: job.message, plan: job.plan });
+        if (Date.now() >= deadline) throw new Error('초불이 답을 기다리다 시간이 지났습니다.');
+        await wait(POLL_INTERVAL_MS, signal);
+        try {
+            job = await getCoachJob(body.sessionId, job, signal);
+            failures = 0;
+        } catch (error) {
+            failures += 1;
+            if (signal.aborted || failures >= MAX_POLL_FAILURES) throw error;
+        }
+    }
+    if (!job.reply) throw new Error('초불이 답이 비었습니다.');
+    return job.reply;
 };
 
 /** 제안 수락 (옮기기). requiresConfirm 카드는 confirmed: true로 보낸다. */
