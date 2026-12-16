@@ -153,7 +153,7 @@ function SavingContent({ overview, suggestionList }: SavingContentProps) {
 
             <View className="mt-6 flex-row items-center justify-between">
                 <AppText className="font-bold text-17">
-                    줄일 수 있는 지출 {overview.suggestionCount}개
+                    줄일 수 있는 지출 {suggestions.length}개
                 </AppText>
                 <Pressable accessibilityRole="link" hitSlop={12} onPress={handlePressAnalysis}>
                     <AppText className="font-semibold text-13">소비 분석</AppText>
@@ -162,7 +162,13 @@ function SavingContent({ overview, suggestionList }: SavingContentProps) {
             {suggestions.length > 0 ? (
                 <>
                     <AppText className="mt-1 text-13 text-ink-sub">
-                        {getSuggestionSummary(overview.suggestionCount, overview.suggestionTotal)}
+                        {getSuggestionSummary(
+                            suggestions.length,
+                            suggestions.reduce(
+                                (sum, { expectedSaving }) => sum + expectedSaving,
+                                0,
+                            ),
+                        )}
                     </AppText>
                     <View className="mt-3 gap-2">
                         {suggestions.map((suggestion) => (

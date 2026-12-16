@@ -54,10 +54,6 @@ export interface SavingOverview {
     confirmed: ConfirmedSaving | null;
     /** 진행 중인 목표가 없으면 null */
     activeGoals: ActiveSavingGoals | null;
-    /** 줄일 수 있는 지출(후보) 개수 */
-    suggestionCount: number;
-    /** 후보를 모두 목표로 세우면 아낄 수 있는 월 금액 */
-    suggestionTotal: number;
 }
 
 /** INCREASED: 지난달 같은 기간보다 늘어남 · REPEATED: 반복 소비 · DUPLICATE: 중복 구독 */
