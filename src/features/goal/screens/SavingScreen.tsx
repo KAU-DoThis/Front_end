@@ -86,7 +86,7 @@ function SavingContent({ overview, suggestionList }: SavingContentProps) {
     const dismissingIds = useDismissingSuggestionIds();
     const include = useIncludeExcludedSpendingMutation();
     const includingKeys = useIncludingExcludedKeys();
-    const { suggestions, excluded } = suggestionList;
+    const { suggestions, suggestionTotal, excluded } = suggestionList;
     // 닫히는 동안에도 내용이 남아 있도록 고른 후보는 열림 상태와 따로 둔다.
     const [goalSuggestionId, setGoalSuggestionId] = useState<number | null>(null);
     const [isGoalSheetOpen, setIsGoalSheetOpen] = useState(false);
@@ -162,13 +162,7 @@ function SavingContent({ overview, suggestionList }: SavingContentProps) {
             {suggestions.length > 0 ? (
                 <>
                     <AppText className="mt-1 text-13 text-ink-sub">
-                        {getSuggestionSummary(
-                            suggestions.length,
-                            suggestions.reduce(
-                                (sum, { expectedSaving }) => sum + expectedSaving,
-                                0,
-                            ),
-                        )}
+                        {getSuggestionSummary(suggestions.length, suggestionTotal)}
                     </AppText>
                     <View className="mt-3 gap-2">
                         {suggestions.map((suggestion) => (

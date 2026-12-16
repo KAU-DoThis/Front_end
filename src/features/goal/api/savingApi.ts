@@ -69,8 +69,11 @@ export const getSavingSuggestions = async (): Promise<SavingSuggestionList> => {
               method: 'GET',
               url: '/savings/suggestions',
           });
+    const suggestions = response.suggestions.filter(({ status }) => status === 'PENDING');
     return {
-        suggestions: response.suggestions.filter(({ status }) => status === 'PENDING'),
+        suggestions,
+        // 서버가 합계를 주지 않아 화면에 보이는 대기 후보만 더한다
+        suggestionTotal: suggestions.reduce((sum, { expectedSaving }) => sum + expectedSaving, 0),
         excluded: [
             ...response.suggestions
                 .filter(({ status }) => status === 'DISMISSED')

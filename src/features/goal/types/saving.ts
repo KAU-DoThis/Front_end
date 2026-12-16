@@ -94,6 +94,8 @@ export interface ExcludedSpending {
 /** GET /savings/suggestions */
 export interface SavingSuggestionList {
     suggestions: SavingSuggestion[];
+    /** suggestions의 expectedSaving 합계 */
+    suggestionTotal: number;
     excluded: ExcludedSpending[];
 }
 
