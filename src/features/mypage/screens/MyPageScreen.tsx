@@ -30,7 +30,7 @@ const TOAST_MS = 3_000;
 
 /**
  * 마이 · 설정 (시안 15). 홈 상단의 마이 아이콘으로 들어온다.
- * TODO: 블록 다시 구성 · FAQ · 약관 · 탈퇴 화면이 나오면 각 줄에 연결한다.
+ * TODO: FAQ · 약관 · 탈퇴 화면이 나오면 각 줄에 연결한다.
  * 그 전까지는 누르면 '준비 중이에요'를 띄운다.
  */
 export function MyPageScreen() {
@@ -73,7 +73,7 @@ export function MyPageScreen() {
                     <SettingsRow
                         title={t('resetBlocks.title')}
                         subtitle={t('resetBlocks.subtitle')}
-                        onPress={showComingSoon}
+                        onPress={() => router.push('/block-setup')}
                     />
                     <AgentRulesRow />
                 </SettingsSection>

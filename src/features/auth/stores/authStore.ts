@@ -36,6 +36,8 @@ interface AuthState {
     login: (accessToken: string, refreshToken: string | undefined) => Promise<void>;
     /** 블록 구성까지 마치면 부른다. 상태가 바뀌면 루트 레이아웃이 홈으로 보낸다. */
     completeOnboarding: () => void;
+    /** 블록 구성을 초기화한 뒤 부른다. 루트 레이아웃이 온보딩 블록 구성(04)으로 보낸다. */
+    restartBlockSetup: () => void;
     /** 서버의 리프레시 토큰을 폐기하고 로그아웃한다. 서버 요청이 실패해도 앱에서는 로그아웃한다. */
     logout: () => Promise<void>;
     /** 토큰 재발급까지 실패했을 때. 서버에 알리지 않고 저장된 토큰만 지운다. */
@@ -128,6 +130,10 @@ export const useAuthStore = create<AuthState>((set) => ({
 
         // 홈이 잠깐 보였다가 온보딩으로 튀지 않도록 두 값을 한 번에 바꾼다.
         set({ isLoggedIn: true, ...onboarding, onboardingCheckFailed: false });
+    },
+
+    restartBlockSetup() {
+        set({ needsOnboarding: true, onboardingStep: 'BLOCKS' });
     },
 
     completeOnboarding() {
