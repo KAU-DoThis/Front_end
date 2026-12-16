@@ -171,7 +171,7 @@ const DEMO_MOCK_ACCOUNT: LinkedAccountResponse = {
 /**
  * 개발자 계좌로 진행해보기: 개발자가 연동해 둔 계좌를 이 계정에 연결하고 연결된 기관 이름을 돌려준다.
  * 일반 연동처럼 중복 등록을 막으려고 자동 재시도하지 않는다. 이미 연결돼 있으면 성공으로 본다.
- * TODO: 가정한 API (POST /linked-accounts/demo, 본문 없음, 응답은 POST /linked-accounts와 같음). 지현 확정 후 맞춘다.
+ * 서버가 꺼 두면(DEMO_LINK_DISABLED 403) 화면에서 "지금은 이용할 수 없어요"로 안내한다.
  */
 export const linkDemoAccount = async (): Promise<string[]> => {
     if (USE_CONNECTION_MOCK) {
