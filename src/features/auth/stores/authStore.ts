@@ -12,12 +12,15 @@ import { closeSession, setSessionExpiredHandler } from '@/lib/apiClient';
 import { USE_MOCK } from '@/lib/mock';
 import { queryClient } from '@/lib/queryClient';
 import { tokenStorage } from '@/lib/tokenStorage';
+import type { OnboardingStep } from '@/features/auth/types/auth';
 import { ApiError } from '@/shared/types/api';
 
 interface AuthState {
     isLoggedIn: boolean;
     /** 로그인했지만 온보딩을 아직 마치지 않았는지. true면 홈 대신 온보딩 화면만 열린다. */
     needsOnboarding: boolean;
+    /** 서버가 계산한 온보딩 단계. 온보딩 화면은 이 단계부터 연다. (아직 받지 않았으면 null) */
+    onboardingStep: OnboardingStep | null;
     /**
      * 앱 시작 때 서버 온보딩 상태를 받지 못했는지. true면 홈·온보딩 대신 다시 시도 화면을 연다.
      * (온보딩 중인 사용자가 홈으로 들어가면 다시 온보딩으로 돌아올 길이 없어서)
@@ -55,14 +58,15 @@ async function clearSession() {
  * 그래서 블록을 이미 확정했으면 튜토리얼 여부와 상관없이 홈으로 보낸다. (다시 확정하면 서버가 거절한다)
  * TODO: 동의(CONSENT) 단계면 동의 화면으로 보낸다. 지금은 연결 화면부터 시작한다.
  */
-async function fetchNeedsOnboarding() {
-    const settings = await getUserSettings();
-    return !settings.blocksConfirmed && settings.onboardingStep !== 'DONE';
+async function fetchOnboarding() {
+    const { blocksConfirmed, onboardingStep } = await getUserSettings();
+    return { needsOnboarding: !blocksConfirmed && onboardingStep !== 'DONE', onboardingStep };
 }
 
 export const useAuthStore = create<AuthState>((set) => ({
     isLoggedIn: false,
     needsOnboarding: false,
+    onboardingStep: null,
     onboardingCheckFailed: false,
     isRestored: false,
 
@@ -75,8 +79,8 @@ export const useAuthStore = create<AuthState>((set) => ({
             }
             try {
                 // 온보딩 중에 앱을 껐다 켜도 서버 단계를 보고 온보딩으로 돌아간다.
-                const needsOnboarding = await fetchNeedsOnboarding();
-                set({ isLoggedIn: true, needsOnboarding, onboardingCheckFailed: false });
+                const onboarding = await fetchOnboarding();
+                set({ isLoggedIn: true, ...onboarding, onboardingCheckFailed: false });
             } catch (error) {
                 // 토큰이 만료돼 재발급까지 실패했으면(401) 세션 만료 처리가 로그인 화면으로 보낸다.
                 if (error instanceof ApiError && error.status === 401) {
@@ -101,8 +105,8 @@ export const useAuthStore = create<AuthState>((set) => ({
 
     async retryOnboardingCheck() {
         try {
-            const needsOnboarding = await fetchNeedsOnboarding();
-            set({ needsOnboarding, onboardingCheckFailed: false });
+            const onboarding = await fetchOnboarding();
+            set({ ...onboarding, onboardingCheckFailed: false });
         } catch {
             // 재발급까지 실패했으면(401) 세션 만료 처리가 로그인 화면으로 보낸다. 그 밖에는 다시 시도 화면에 머문다.
         }
@@ -113,9 +117,9 @@ export const useAuthStore = create<AuthState>((set) => ({
         await tokenStorage.clear();
         await tokenStorage.setTokens(accessToken, refreshToken);
 
-        let needsOnboarding: boolean;
+        let onboarding: Awaited<ReturnType<typeof fetchOnboarding>>;
         try {
-            needsOnboarding = await fetchNeedsOnboarding();
+            onboarding = await fetchOnboarding();
         } catch (error) {
             // 어느 화면으로 갈지 모른 채 로그인 상태로 두지 않는다. 토큰을 지우고 다시 시도하게 한다.
             await clearSession();
@@ -123,7 +127,7 @@ export const useAuthStore = create<AuthState>((set) => ({
         }
 
         // 홈이 잠깐 보였다가 온보딩으로 튀지 않도록 두 값을 한 번에 바꾼다.
-        set({ isLoggedIn: true, needsOnboarding, onboardingCheckFailed: false });
+        set({ isLoggedIn: true, ...onboarding, onboardingCheckFailed: false });
     },
 
     completeOnboarding() {
