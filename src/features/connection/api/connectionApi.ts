@@ -7,6 +7,7 @@ import {
     type LinkInstitutionsResponse,
     type LinkOutcome,
     type LinkedAccountListResponse,
+    type LinkedAccountResponse,
     type PublicKeyResponse,
 } from '@/features/connection/types/connection';
 import { INSTITUTIONS } from '@/features/connection/constants/institutions';
@@ -22,7 +23,7 @@ const LINK_TIMEOUT_MS = 120_000;
 
 /**
  * 목업 모드 전용
- * - 지원하지 않는 기관(서버 목록에 없음): 우리·카카오뱅크·토스뱅크·케이뱅크·현대·하나·BC카드 → 준비 중 화면
+ * - 지원하지 않는 기관(서버 목록에 없음): 카카오뱅크·토스뱅크·케이뱅크·현대·하나·BC카드 → 준비 중 화면
  * - 롯데카드: 연결할 카드가 없다는 응답 → 준비 중 화면
  * - 비밀번호 'wrong': 아이디·비밀번호 틀림
  */
@@ -145,6 +146,51 @@ export const linkInstitution = async ({
         if (error instanceof ApiError) {
             const outcome = toLinkOutcome(error.code, toInstitutionMessage(error));
             if (outcome) return outcome;
+        }
+        throw error;
+    }
+};
+
+const toInstitutionNames = (accounts: LinkedAccountResponse[]) => [
+    ...new Set(accounts.map(({ institutionName }) => institutionName)),
+];
+
+const DEMO_MOCK_ACCOUNT: LinkedAccountResponse = {
+    linkedAccountId: 9001,
+    institutionCode: '0020',
+    institutionName: '우리은행',
+    type: 'BANK',
+    accountName: '입출금 통장',
+    accountNumberLast4: '1234',
+    balance: 1_250_000,
+    isActive: true,
+    status: 'ACTIVE',
+    lastSyncedAt: null,
+};
+
+/**
+ * 개발자 계좌로 진행해보기: 개발자가 연동해 둔 계좌를 이 계정에 연결하고 연결된 기관 이름을 돌려준다.
+ * 일반 연동처럼 중복 등록을 막으려고 자동 재시도하지 않는다. 이미 연결돼 있으면 성공으로 본다.
+ * 서버가 꺼 두면(DEMO_LINK_DISABLED 403) 화면에서 "지금은 이용할 수 없어요"로 안내한다.
+ */
+export const linkDemoAccount = async (): Promise<string[]> => {
+    if (USE_CONNECTION_MOCK) {
+        await delay(1_000);
+        return toInstitutionNames([DEMO_MOCK_ACCOUNT]);
+    }
+    try {
+        const { linkedAccounts, failed } = await request<LinkInstitutionsResponse>({
+            method: 'POST',
+            url: '/linked-accounts/demo',
+            timeout: LINK_TIMEOUT_MS,
+        });
+        if (linkedAccounts.length > 0) return toInstitutionNames(linkedAccounts);
+        const [first] = failed;
+        throw new ApiError(first?.code ?? 'UNKNOWN', first?.message ?? '연결하지 못했습니다.');
+    } catch (error) {
+        if (error instanceof ApiError && error.code === CONNECTION_ERROR_CODE.ALREADY_LINKED) {
+            const { linkedAccounts } = await getLinkedAccounts();
+            return toInstitutionNames(linkedAccounts);
         }
         throw error;
     }

@@ -1,13 +1,18 @@
 import { useEffect, useState } from 'react';
 import { ScrollView, View } from 'react-native';
 
+import { useLinkDemoAccountMutation } from '@/features/connection/api/useLinkDemoAccountMutation';
 import { InstitutionTile } from '@/features/connection/components/InstitutionTile';
 import { INSTITUTIONS, withEul } from '@/features/connection/constants/institutions';
 import {
     useConnectionFlowStore,
     type LinkFailure,
 } from '@/features/connection/stores/connectionFlowStore';
-import type { Institution, InstitutionType } from '@/features/connection/types/connection';
+import {
+    CONNECTION_ERROR_CODE,
+    type Institution,
+    type InstitutionType,
+} from '@/features/connection/types/connection';
 import { OnboardingHeader } from '@/shared/components/layout/OnboardingHeader';
 import { Screen } from '@/shared/components/layout/Screen';
 import { AppText } from '@/shared/components/ui/AppText';
@@ -15,10 +20,13 @@ import { Button } from '@/shared/components/ui/Button';
 import { Icon } from '@/shared/components/ui/Icon';
 import { SegmentedControl } from '@/shared/components/ui/SegmentedControl';
 import { ONBOARDING_STEP, ONBOARDING_TOTAL_STEPS } from '@/shared/constants/onboarding';
+import { ApiError } from '@/shared/types/api';
 import { colors } from '@/styles/tokens';
 import { showDialog } from '@/shared/components/ui/Dialog';
 
 const GRID_COLUMNS = 3;
+const TOAST_MS = 3_000;
+const DEMO_FAILED_MESSAGE = '연결을 준비하지 못했어요. 잠시 후 다시 시도해 주세요';
 
 const TYPE_LABEL: Record<InstitutionType, string> = { BANK: '은행', CARD: '카드' };
 const MESSAGE_SOURCE_LABEL: Record<InstitutionType, string> = { BANK: '은행', CARD: '카드사' };
@@ -51,6 +59,10 @@ interface ConnectAccountScreenProps {
     onStartLogin: () => void;
     /** 이미 연결된 곳만으로 다음 단계로 간다. */
     onContinue: () => void;
+    /** 개발자 계좌로 연결했다. 연결된 기관 이름을 받는다. */
+    onDemoConnected: (institutionNames: string[]) => void;
+    /** 연동에 약관 동의가 필요하다. */
+    onConsentRequired: () => void;
     /** 닫기를 확인하면 부른다. (연동은 필수라 온보딩을 나간다) */
     onExit: () => void;
 }
@@ -59,8 +71,45 @@ interface ConnectAccountScreenProps {
 export function ConnectAccountScreen({
     onStartLogin,
     onContinue,
+    onDemoConnected,
+    onConsentRequired,
     onExit,
 }: ConnectAccountScreenProps) {
+    const demo = useLinkDemoAccountMutation();
+    const [toast, setToast] = useState<string | null>(null);
+
+    useEffect(() => {
+        if (!toast) return;
+        const timer = setTimeout(() => setToast(null), TOAST_MS);
+        return () => clearTimeout(timer);
+    }, [toast]);
+
+    // 고른 기관과 상관없이 개발자가 연동해 둔 계좌를 연결한다. (회원가입한 사람이 자기 계좌 없이 둘러볼 수 있게)
+    const handleDemo = () => {
+        setToast(null);
+        demo.mutate(undefined, {
+            onSuccess: (names) => {
+                if (names.length === 0) {
+                    setToast(DEMO_FAILED_MESSAGE);
+                    return;
+                }
+                onDemoConnected(names);
+            },
+            onError: (error) => {
+                if (!(error instanceof ApiError)) {
+                    setToast(DEMO_FAILED_MESSAGE);
+                } else if (error.code === CONNECTION_ERROR_CODE.CONSENT_REQUIRED) {
+                    onConsentRequired();
+                } else if (error.status === 403 || error.status === 404) {
+                    // 서버가 데모 연결을 막아 둔 경우
+                    setToast('지금은 이용할 수 없어요');
+                } else {
+                    setToast(DEMO_FAILED_MESSAGE);
+                }
+            },
+        });
+    };
+
     const [tab, setTab] = useState<InstitutionType>('BANK');
     const [selectedCodes, setSelectedCodes] = useState<Set<string>>(new Set());
     const connectedCodes = useConnectionFlowStore((state) => state.connectedCodes);
@@ -216,11 +265,27 @@ export function ConnectAccountScreen({
             </ScrollView>
 
             <View className="gap-3 border-t border-line px-5 pb-6 pt-3">
+                {toast && (
+                    <View
+                        className="rounded-12 bg-primary-900 px-4 py-3"
+                        accessibilityLiveRegion="polite"
+                    >
+                        <AppText className="text-13 text-white">{toast}</AppText>
+                    </View>
+                )}
                 <AppText className="text-center text-13 text-ink-sub">{summary}</AppText>
+                <Button
+                    title="개발자의 계좌로 진행해보기"
+                    variant="secondary"
+                    isLoading={demo.isPending}
+                    disabled={demo.isPending}
+                    onPress={handleDemo}
+                />
                 {/* 다 연결하고 이 화면으로 돌아왔으면 더 고를 것 없이 다음으로 넘어간다. */}
                 {selectedCount === 0 && connectedCodes.length > 0 ? (
                     <Button
                         title={`연결된 ${connectedCodes.length}곳으로 계속하기`}
+                        disabled={demo.isPending}
                         onPress={onContinue}
                     />
                 ) : (
@@ -232,7 +297,7 @@ export function ConnectAccountScreen({
                                   ? `${selectedCount}곳 연결하기`
                                   : '연결하기'
                         }
-                        disabled={selectedCount === 0}
+                        disabled={selectedCount === 0 || demo.isPending}
                         onPress={handleConnect}
                     />
                 )}
