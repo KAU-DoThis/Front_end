@@ -13,14 +13,14 @@ import { Screen } from '@/shared/components/layout/Screen';
 import { AppText } from '@/shared/components/ui/AppText';
 import { Button } from '@/shared/components/ui/Button';
 import { Icon } from '@/shared/components/ui/Icon';
+import { SegmentedControl } from '@/shared/components/ui/SegmentedControl';
 import { ONBOARDING_STEP, ONBOARDING_TOTAL_STEPS } from '@/shared/constants/onboarding';
 import { colors } from '@/styles/tokens';
 import { showDialog } from '@/shared/components/ui/Dialog';
 
 const GRID_COLUMNS = 3;
 
-// shortcut: 은행은 서버가 거래 응답 형식을 아직 못 받아 카드사만 보여 준다. 은행이 되면 은행/카드 탭을 되살린다.
-const VISIBLE_INSTITUTIONS = INSTITUTIONS.CARD;
+const TYPE_LABEL: Record<InstitutionType, string> = { BANK: '은행', CARD: '카드' };
 const MESSAGE_SOURCE_LABEL: Record<InstitutionType, string> = { BANK: '은행', CARD: '카드사' };
 
 /** 3개씩 한 줄로 나눈다. 마지막 줄이 모자라면 빈칸(null)으로 채워 칸 너비를 맞춘다. */
@@ -61,6 +61,7 @@ export function ConnectAccountScreen({
     onContinue,
     onExit,
 }: ConnectAccountScreenProps) {
+    const [tab, setTab] = useState<InstitutionType>('BANK');
     const [selectedCodes, setSelectedCodes] = useState<Set<string>>(new Set());
     const connectedCodes = useConnectionFlowStore((state) => state.connectedCodes);
     const failures = useConnectionFlowStore((state) => state.failures);
@@ -81,7 +82,11 @@ export function ConnectAccountScreen({
     }
 
     const connectedSet = new Set(connectedCodes);
-    const selectedCount = VISIBLE_INSTITUTIONS.filter(({ code }) => selectedCodes.has(code)).length;
+    const countByType = (type: InstitutionType) =>
+        INSTITUTIONS[type].filter(({ code }) => selectedCodes.has(code)).length;
+    const bankCount = countByType('BANK');
+    const cardCount = countByType('CARD');
+    const selectedCount = bankCount + cardCount;
     const hasFailures = failures.length > 0 && connectedCodes.length === 0;
 
     const handleToggle = (code: string) => {
@@ -101,7 +106,7 @@ export function ConnectAccountScreen({
     const handleConnect = () => {
         if (selectedCount === 0) return;
         // 이미 연결된 곳은 다시 로그인하지 않는다.
-        const queue: Institution[] = VISIBLE_INSTITUTIONS.filter(
+        const queue: Institution[] = [...INSTITUTIONS.BANK, ...INSTITUTIONS.CARD].filter(
             ({ code }) => selectedCodes.has(code) && !connectedSet.has(code),
         );
         if (queue.length === 0) {
@@ -126,7 +131,9 @@ export function ConnectAccountScreen({
 
     const failureMessage = hasFailures ? toFailureMessage(failures) : null;
     const summary =
-        selectedCount > 0 ? `카드 ${selectedCount}곳 선택함` : '쓰고 있는 카드를 골라 주세요';
+        selectedCount > 0
+            ? `${TYPE_LABEL.BANK} ${bankCount}곳  ${TYPE_LABEL.CARD} ${cardCount}곳 선택함`
+            : '쓰고 있는 은행이나 카드를 골라 주세요';
 
     return (
         <Screen>
@@ -137,7 +144,9 @@ export function ConnectAccountScreen({
             />
             <ScrollView contentContainerClassName="px-5 pb-6 pt-5">
                 <View className="gap-2">
-                    <AppText className="font-bold text-24">{'쓰고 있는 카드를\n연결해요'}</AppText>
+                    <AppText className="font-bold text-24">
+                        {'쓰고 있는 계좌와 카드를\n연결해요'}
+                    </AppText>
                     <AppText className="text-15 text-ink-sub">
                         최근 3개월 거래를 가져와서 블록을 만들어 드려요
                     </AppText>
@@ -165,8 +174,18 @@ export function ConnectAccountScreen({
                     </View>
                 )}
 
+                <SegmentedControl
+                    className="mt-4"
+                    options={[
+                        { value: 'BANK', label: TYPE_LABEL.BANK, count: bankCount },
+                        { value: 'CARD', label: TYPE_LABEL.CARD, count: cardCount },
+                    ]}
+                    value={tab}
+                    onChange={setTab}
+                />
+
                 <View className="mt-4 gap-2">
-                    {toRows(VISIBLE_INSTITUTIONS).map((row, rowIndex) => (
+                    {toRows(INSTITUTIONS[tab]).map((row, rowIndex) => (
                         <View key={rowIndex} className="flex-row gap-2">
                             {row.map((institution, columnIndex) =>
                                 institution ? (
@@ -190,7 +209,7 @@ export function ConnectAccountScreen({
                         <Icon name="lock" size={16} color={colors.ink.sub} />
                     </View>
                     <AppText className="flex-1 text-13 text-ink-sub">
-                        카드사 아이디·비밀번호는 저장하지 않아요. 잔액과 거래 내역 조회만 하고 돈을
+                        은행 아이디·비밀번호는 저장하지 않아요. 잔액과 거래 내역 조회만 하고 돈을
                         옮기지 않아요.
                     </AppText>
                 </View>

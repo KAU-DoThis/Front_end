@@ -12,7 +12,11 @@ import {
 
 import { useLinkInstitutionMutation } from '@/features/connection/api/useLinkInstitutionMutation';
 import { useSupportedInstitutionsQuery } from '@/features/connection/api/useSupportedInstitutionsQuery';
-import { toFullName, withEun } from '@/features/connection/constants/institutions';
+import {
+    toFullName,
+    withEun,
+    WITHDRAW_ACCOUNT_REQUIRED_CODES,
+} from '@/features/connection/constants/institutions';
 import { useConnectionFlowStore } from '@/features/connection/stores/connectionFlowStore';
 import { CONNECTION_ERROR_CODE, type Institution } from '@/features/connection/types/connection';
 import { cn } from '@/lib/cn';
@@ -26,6 +30,8 @@ import { ApiError } from '@/shared/types/api';
 import { colors } from '@/styles/tokens';
 
 const BIRTH_DATE_REGEX = /^\d{6}$/;
+/** 서버 검증과 같은 숫자 6~20자리 */
+const WITHDRAW_ACCOUNT_NO_REGEX = /^\d{6,20}$/;
 const TOAST_MS = 3_000;
 
 interface InstitutionLoginScreenProps {
@@ -90,6 +96,8 @@ function InstitutionLoginForm({
     const [password, setPassword] = useState('');
     const [birthDate, setBirthDate] = useState(savedBirthDate);
     const [isBirthDateTouched, setIsBirthDateTouched] = useState(false);
+    const [withdrawAccountNo, setWithdrawAccountNo] = useState('');
+    const [withdrawPassword, setWithdrawPassword] = useState('');
     /** 아이디·비밀번호가 틀렸을 때. 기관이 보낸 문구가 없으면 message는 null */
     const [authFailure, setAuthFailure] = useState<{ message: string | null } | null>(null);
     const [isUnavailable, setIsUnavailable] = useState(false);
@@ -101,6 +109,7 @@ function InstitutionLoginForm({
 
     const fullName = toFullName(institution);
     const isCard = institution.type === 'CARD';
+    const needsWithdrawAccount = WITHDRAW_ACCOUNT_REQUIRED_CODES.has(institution.code);
     // 서버 목록에 없는 기관은 로그인 없이 준비 중 화면 (목록을 못 받았으면 서버 응답으로 판단)
     const isSupported =
         !supported.data ||
@@ -123,7 +132,15 @@ function InstitutionLoginForm({
     }, [toast]);
 
     const isBirthDateValid = BIRTH_DATE_REGEX.test(birthDate);
-    const canSubmit = loginId.trim() !== '' && password !== '' && isBirthDateValid && !isPending;
+    const isWithdrawAccountValid =
+        !needsWithdrawAccount ||
+        (WITHDRAW_ACCOUNT_NO_REGEX.test(withdrawAccountNo) && withdrawPassword !== '');
+    const canSubmit =
+        loginId.trim() !== '' &&
+        password !== '' &&
+        isBirthDateValid &&
+        isWithdrawAccountValid &&
+        !isPending;
     const birthDateError =
         isBirthDateTouched && birthDate !== '' && !isBirthDateValid
             ? '생년월일 6자리를 입력해 주세요'
@@ -137,7 +154,17 @@ function InstitutionLoginForm({
         link.mutate(
             {
                 institution: { institutionCode: institution.code, type: institution.type },
-                credentials: { loginId: loginId.trim(), password, birthDate },
+                credentials: {
+                    loginId: loginId.trim(),
+                    password,
+                    birthDate,
+                    ...(needsWithdrawAccount && {
+                        withdrawAccount: {
+                            accountNo: withdrawAccountNo,
+                            password: withdrawPassword,
+                        },
+                    }),
+                },
             },
             {
                 onSuccess: (outcome) => {
@@ -146,6 +173,7 @@ function InstitutionLoginForm({
                         return;
                     }
                     setPassword('');
+                    setWithdrawPassword('');
                     if (outcome.status === 'AUTH_FAILED') {
                         setAuthFailure({ message: outcome.institutionMessage });
                         return;
@@ -154,6 +182,7 @@ function InstitutionLoginForm({
                 },
                 onError: (error) => {
                     setPassword('');
+                    setWithdrawPassword('');
                     if (
                         error instanceof ApiError &&
                         error.code === CONNECTION_ERROR_CODE.CONSENT_REQUIRED
@@ -303,9 +332,42 @@ function InstitutionLoginForm({
                             disabled={isPending}
                             keyboardType="number-pad"
                             maxLength={6}
-                            returnKeyType="done"
-                            onSubmitEditing={handleSubmit}
+                            returnKeyType={needsWithdrawAccount ? 'next' : 'done'}
+                            onSubmitEditing={needsWithdrawAccount ? undefined : handleSubmit}
                         />
+                        {needsWithdrawAccount && (
+                            <>
+                                <Input
+                                    label="출금계좌번호"
+                                    placeholder="숫자만 입력"
+                                    value={withdrawAccountNo}
+                                    onChangeText={(value) =>
+                                        setWithdrawAccountNo(value.replace(/\D/g, '').slice(0, 20))
+                                    }
+                                    disabled={isPending}
+                                    keyboardType="number-pad"
+                                    maxLength={20}
+                                    autoComplete="off"
+                                    importantForAutofill="no"
+                                    returnKeyType="next"
+                                />
+                                <Input
+                                    label="출금계좌 비밀번호"
+                                    placeholder="계좌 비밀번호"
+                                    value={withdrawPassword}
+                                    onChangeText={(value) =>
+                                        setWithdrawPassword(value.replace(/\D/g, ''))
+                                    }
+                                    disabled={isPending}
+                                    secureTextEntry
+                                    keyboardType="number-pad"
+                                    autoComplete="off"
+                                    importantForAutofill="no"
+                                    returnKeyType="done"
+                                    onSubmitEditing={handleSubmit}
+                                />
+                            </>
+                        )}
                     </View>
 
                     <View className="mt-auto gap-3 pt-8">

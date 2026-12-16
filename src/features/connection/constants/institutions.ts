@@ -29,6 +29,9 @@ export const INSTITUTIONS: Record<InstitutionType, Institution[]> = {
     ],
 };
 
+/** 로그인할 때 출금계좌번호·비밀번호도 받는 기관 (Back_end SupportedInstitution.withdrawAccountRequired) */
+export const WITHDRAW_ACCOUNT_REQUIRED_CODES = new Set(['0020']);
+
 /** 은행 코드와 카드사 코드는 겹치지 않아 코드만으로 기관을 찾는다. */
 export const findInstitution = (code: string) =>
     [...INSTITUTIONS.BANK, ...INSTITUTIONS.CARD].find((institution) => institution.code === code);
