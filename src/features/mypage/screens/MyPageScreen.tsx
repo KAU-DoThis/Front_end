@@ -38,7 +38,8 @@ export function MyPageScreen() {
     const { t: tCommon } = useTranslation('common');
     const logout = useAuthStore((state) => state.logout);
     const showComingSoon = useComingSoonAlert();
-    const [toast, setToast] = useState<string | null>(null);
+    // 같은 문구가 연달아 떠도 표시 시간을 다시 세려고 매번 새 객체로 둔다.
+    const [toast, setToast] = useState<{ text: string } | null>(null);
 
     useEffect(() => {
         if (!toast) return;
@@ -65,7 +66,7 @@ export function MyPageScreen() {
         <Screen>
             <ScreenHeader title={t('header.title')} />
             <ScrollView contentContainerClassName="pb-10">
-                <ProfileRow onNicknameSaved={() => setToast(t('nicknameSheet.saved'))} />
+                <ProfileRow onNicknameSaved={() => setToast({ text: t('nicknameSheet.saved') })} />
 
                 <SettingsSection title={t('section.money')}>
                     <LinkedAccountsRow />
@@ -117,7 +118,7 @@ export function MyPageScreen() {
                     className="absolute bottom-8 left-5 right-5 rounded-12 bg-primary-900 px-4 py-3"
                     accessibilityLiveRegion="polite"
                 >
-                    <AppText className="text-13 text-white">{toast}</AppText>
+                    <AppText className="text-13 text-white">{toast.text}</AppText>
                 </View>
             )}
         </Screen>
@@ -144,6 +145,8 @@ function ProfileRow({ onNicknameSaved }: { onNicknameSaved: () => void }) {
         setIsSheetOpen(true);
     };
     const handleSaved = (nickname: string) => {
+        // 진행 중이던 프로필 조회가 늦게 끝나 예전 이름으로 덮지 않게 먼저 취소한다.
+        void queryClient.cancelQueries({ queryKey: mypageKeys.profile() });
         queryClient.setQueryData<MyProfile>(mypageKeys.profile(), (old) =>
             old ? { ...old, nickname } : old,
         );
@@ -185,7 +188,14 @@ function ProfileRow({ onNicknameSaved }: { onNicknameSaved: () => void }) {
         <>
             <Pressable
                 accessibilityRole="button"
-                accessibilityLabel={t('nicknameSheet.title')}
+                accessibilityLabel={
+                    profile
+                        ? [profile.nickname ?? t('profile.fallbackName'), profile.email]
+                              .filter(Boolean)
+                              .join(', ')
+                        : undefined
+                }
+                accessibilityHint={t('nicknameSheet.title')}
                 disabled={!profile}
                 onPress={openSheet}
                 className="mt-4 flex-row items-center gap-3 px-5 active:opacity-60"
