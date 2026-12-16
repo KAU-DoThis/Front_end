@@ -137,6 +137,8 @@ function AgentRoomContent({ room }: { room: AgentRoom }) {
     const { width: screenWidth } = useWindowDimensions();
     const [areaHeight, setAreaHeight] = useState(0);
     const [mainPanelHeight, setMainPanelHeight] = useState(0);
+    // 방 크기 기준 영역. 키보드로 영역이 줄어도 방은 그대로 둔다. (QA 34행: 방 크기가 바뀜)
+    const [roomAreaHeight, setRoomAreaHeight] = useState(0);
     const isAtShelf = spot === 'shelf';
     // 개발용: 기분·그림 방식을 바꿔 보기 (null이면 서버 값)
     const [devMood, setDevMood] = useState<DevMood | null>(null);
@@ -386,9 +388,9 @@ function AgentRoomContent({ room }: { room: AgentRoom }) {
 
     // 화면이 낮으면 이름표가 하단 패널에 가려지지 않도록 방을 줄인다. (선반 목록은 더 길어도 기준은 기본 패널)
     const roomAreaTop = 8;
-    const visibleHeight = areaHeight - roomAreaTop - mainPanelHeight;
+    const visibleHeight = roomAreaHeight - roomAreaTop - mainPanelHeight;
     const roomWidth =
-        areaHeight > 0 && mainPanelHeight > 0
+        roomAreaHeight > 0 && mainPanelHeight > 0
             ? Math.min(screenWidth, (visibleHeight * ROOM_SIZE.width) / ROOM_LABEL_SAFE_HEIGHT)
             : screenWidth;
 
@@ -511,7 +513,11 @@ function AgentRoomContent({ room }: { room: AgentRoom }) {
             {/* 방은 화면 너비로 그리고 아래 패널이 방 바닥을 덮는다. (시안과 같은 겹침) */}
             <View
                 className="flex-1 items-center pt-2"
-                onLayout={(event) => setAreaHeight(event.nativeEvent.layout.height)}
+                onLayout={(event) => {
+                    const { height } = event.nativeEvent.layout;
+                    setAreaHeight(height);
+                    setRoomAreaHeight((prev) => Math.max(prev, height));
+                }}
             >
                 <RoomScene
                     width={roomWidth}
@@ -540,7 +546,9 @@ function AgentRoomContent({ room }: { room: AgentRoom }) {
                     style={{ paddingBottom: insets.bottom + 16 }}
                     onLayout={(event) => {
                         // 방 크기는 기본 패널 기준으로 정한다. (다른 패널은 방을 덮는다)
-                        if (isHomePanel) setMainPanelHeight(event.nativeEvent.layout.height);
+                        // 보낸 뒤 추천 칩이 빠져 패널이 낮아져도 방이 커지지 않게 가장 높았던 값을 쓴다.
+                        const { height } = event.nativeEvent.layout;
+                        if (isHomePanel) setMainPanelHeight((prev) => Math.max(prev, height));
                     }}
                 >
                     {/* 확인 카드처럼 긴 패널도 헤더 아래에서 스크롤된다. */}
