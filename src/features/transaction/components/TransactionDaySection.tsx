@@ -55,18 +55,18 @@ interface TransactionDaySectionProps {
 const canSplit = (transaction: TransactionItem) =>
     transaction.direction === 'OUT' && !transaction.isExcluded && transaction.dutchPayId === null;
 
-/** 행을 눌렀을 때 할 일. 더치페이 수정이 먼저, 그다음 맥락 질문 */
+/** 행을 눌렀을 때 할 일. '확인 필요' 칩이 붙은 맥락 질문이 먼저, 답한 뒤에는 더치페이 수정 */
 function pressHandler(
     transaction: TransactionItem,
     onPressTransaction: (transaction: TransactionItem) => void,
     onPressDutchPay: (dutchPayId: number) => void,
 ) {
+    if (transaction.review?.type === 'CATEGORY_QUESTION') {
+        return () => onPressTransaction(transaction);
+    }
     const { dutchPayId } = transaction;
     if (dutchPayId !== null) {
         return () => onPressDutchPay(dutchPayId);
-    }
-    if (transaction.review?.type === 'CATEGORY_QUESTION') {
-        return () => onPressTransaction(transaction);
     }
     return undefined;
 }
