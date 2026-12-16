@@ -712,6 +712,22 @@ function ExplainOverlay({
                 <TutorialSpotlight width={stageSize.width} height={stageSize.height} hole={hole} />
             </Pressable>
 
+            {/* 힌트를 보고 여행 블록을 바로 꾹 눌러도 미션으로 넘어가게 한다. (QA 7행: 눌러도 안 넘어감) */}
+            {step === 'move' && rects && !isDoneNoticeVisible && (
+                <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel="여행 블록을 꾹 눌러 직접 해보기"
+                    delayLongPress={400}
+                    onLongPress={onTryMission}
+                    className="absolute"
+                    style={{
+                        left: rects.travel.x,
+                        top: rects.travel.y,
+                        width: rects.travel.width,
+                        height: rects.travel.height,
+                    }}
+                />
+            )}
             {step === 'move' && rects && !isDoneNoticeVisible && (
                 <TutorialMoveHint
                     source={rects.travel}
