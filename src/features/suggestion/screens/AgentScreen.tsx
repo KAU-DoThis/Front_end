@@ -7,7 +7,6 @@ import {
     BackHandler,
     Keyboard,
     KeyboardAvoidingView,
-    Platform,
     Pressable,
     ScrollView,
     useWindowDimensions,
@@ -477,10 +476,8 @@ function AgentRoomContent({ room }: { room: AgentRoom }) {
     };
 
     return (
-        <KeyboardAvoidingView
-            className="flex-1"
-            behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-        >
+        // Android도 edge-to-edge라 창이 줄지 않아서, 두 플랫폼 모두 키보드 높이만큼 아래 여백을 준다.
+        <KeyboardAvoidingView className="flex-1" behavior="padding">
             <AgentRoomHeader
                 subtitle={subtitle}
                 isAttention={!panelSubtitle && hasAttention}
