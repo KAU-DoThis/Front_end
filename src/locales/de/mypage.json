@@ -36,7 +36,13 @@
     },
     "resetBlocks": {
         "title": "Blöcke neu einrichten",
-        "subtitle": "Noch einmal mit KI-Vorschlägen beginnen"
+        "subtitle": "Noch einmal mit KI-Vorschlägen beginnen",
+        "confirm": {
+            "title": "Blöcke neu einrichten?",
+            "message": "Deine aktuellen Blöcke und Verteilungen werden gelöscht. Transaktionen und verknüpfte Konten bleiben erhalten.",
+            "confirm": "Neu einrichten"
+        },
+        "error": "Blöcke konnten nicht zurückgesetzt werden. Bitte versuche es später erneut"
     },
     "agentRules": {
         "title": "Regeln, die der Agent kennt",

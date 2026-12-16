@@ -36,7 +36,13 @@
     },
     "resetBlocks": {
         "title": "Rebuild blocks",
-        "subtitle": "Start again from AI suggestions"
+        "subtitle": "Start again from AI suggestions",
+        "confirm": {
+            "title": "Set up blocks again?",
+            "message": "Your current blocks and allocation history will be deleted. Transactions and linked accounts stay as they are.",
+            "confirm": "Start over"
+        },
+        "error": "Couldn't reset your blocks. Please try again later"
     },
     "agentRules": {
         "title": "Rules the agent remembers",

@@ -36,7 +36,13 @@
     },
     "resetBlocks": {
         "title": "Tạo lại khối",
-        "subtitle": "Nhận lại gợi ý AI từ đầu"
+        "subtitle": "Nhận lại gợi ý AI từ đầu",
+        "confirm": {
+            "title": "Thiết lập lại khối?",
+            "message": "Các khối hiện tại và lịch sử phân bổ sẽ bị xóa. Giao dịch và tài khoản liên kết vẫn giữ nguyên.",
+            "confirm": "Làm lại"
+        },
+        "error": "Không thể đặt lại khối. Vui lòng thử lại sau"
     },
     "agentRules": {
         "title": "Quy tắc trợ lý đã ghi nhớ",

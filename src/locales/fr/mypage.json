@@ -36,7 +36,13 @@
     },
     "resetBlocks": {
         "title": "Refaire les blocs",
-        "subtitle": "Recommencer à partir des suggestions de l'IA"
+        "subtitle": "Recommencer à partir des suggestions de l'IA",
+        "confirm": {
+            "title": "Reconfigurer les blocs ?",
+            "message": "Tes blocs actuels et l'historique de répartition seront supprimés. Les transactions et comptes liés sont conservés.",
+            "confirm": "Recommencer"
+        },
+        "error": "Impossible de réinitialiser les blocs. Réessaie plus tard"
     },
     "agentRules": {
         "title": "Règles retenues par l'agent",

@@ -36,7 +36,13 @@
     },
     "resetBlocks": {
         "title": "重新配置区块",
-        "subtitle": "从AI建议重新开始"
+        "subtitle": "从AI建议重新开始",
+        "confirm": {
+            "title": "要重新设置区块吗？",
+            "message": "当前的区块和分配记录将被删除。交易记录和关联账户保持不变。",
+            "confirm": "重新设置"
+        },
+        "error": "无法重置区块，请稍后重试"
     },
     "agentRules": {
         "title": "代理记住的规则",

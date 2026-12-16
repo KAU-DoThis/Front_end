@@ -297,6 +297,18 @@ export const previewBlockSetup = async (body: BlockSetupRequest): Promise<BlockS
     return toBlockSetupPreview(response);
 };
 
+/**
+ * 블록 구성 초기화 (마이 '블록 구성 다시 하기'). 블록·나눌 돈·이동 기록을 지우고 블록 확정 전으로 되돌린다.
+ * 연동 계좌·거래·튜토리얼은 그대로라 앱은 온보딩 블록 구성(04)부터 다시 한다.
+ */
+export const resetBlocks = async (): Promise<void> => {
+    if (USE_BLOCK_SETUP_MOCK) {
+        await delay<null>(() => null, 800);
+        return;
+    }
+    await request<unknown>({ method: 'POST', url: '/blocks/reset' });
+};
+
 /** 블록 구성을 확정해 블록을 만든다. 남는 돈은 서버가 나눌 돈으로 만든다. */
 export const createSetupBlocks = async (body: BlockSetupRequest): Promise<null> => {
     if (USE_BLOCK_SETUP_MOCK) {

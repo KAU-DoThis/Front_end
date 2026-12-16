@@ -36,7 +36,13 @@
     },
     "resetBlocks": {
         "title": "Rehacer bloques",
-        "subtitle": "Vuelve a empezar desde las sugerencias de IA"
+        "subtitle": "Vuelve a empezar desde las sugerencias de IA",
+        "confirm": {
+            "title": "¿Configurar los bloques de nuevo?",
+            "message": "Se borrarán tus bloques actuales y el historial de reparto. Las transacciones y cuentas vinculadas se mantienen.",
+            "confirm": "Empezar de nuevo"
+        },
+        "error": "No se pudieron restablecer los bloques. Inténtalo más tarde"
     },
     "agentRules": {
         "title": "Reglas que recuerda el agente",
