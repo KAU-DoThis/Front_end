@@ -29,6 +29,7 @@ import { useUndoProposalMutation } from '@/features/suggestion/api/useUndoPropos
 import { ActivityLogPanel } from '@/features/suggestion/components/ActivityLogPanel';
 import { AgentHomePanel } from '@/features/suggestion/components/AgentHomePanel';
 import { AgentRoomHeader } from '@/features/suggestion/components/AgentRoomHeader';
+import type { CoachProgress } from '@/features/suggestion/api/coachApi';
 import { CoachThinkingPanel } from '@/features/suggestion/components/CoachThinkingPanel';
 import { ContextQuestionPanel } from '@/features/suggestion/components/ContextQuestionPanel';
 import { ProposalPanel } from '@/features/suggestion/components/ProposalPanel';
@@ -101,7 +102,7 @@ export function AgentScreen() {
  */
 type Panel =
     | { kind: 'home' }
-    | { kind: 'thinking'; text: string }
+    | { kind: 'thinking'; text: string; progress: CoachProgress | null }
     | { kind: 'confirm'; text: string; card: TransferProposalCard }
     | { kind: 'result'; proposalId: number }
     | { kind: 'history' };
@@ -206,6 +207,8 @@ function AgentRoomContent({ room }: { room: AgentRoom }) {
     const accept = useAcceptProposalMutation();
     const undo = useUndoProposalMutation();
     const abortRef = useRef<AbortController | null>(null);
+    // 방을 나가면 진행 상태 조회를 멈춘다.
+    useEffect(() => () => abortRef.current?.abort(), []);
 
     const resultMove =
         panel.kind === 'result'
@@ -292,11 +295,18 @@ function AgentRoomContent({ room }: { room: AgentRoom }) {
         abortRef.current = controller;
         setHasSent(true);
         setChoices(null);
-        setPanel({ kind: 'thinking', text });
+        setPanel({ kind: 'thinking', text, progress: null });
         // 말풍선 없이 초불이 고민 동작(thinking)으로만 기다리는 중임을 보여준다.
         setBubble(null);
         sendMessage.mutate(
-            { body: { sessionId: coachRoom.sessionId, text }, signal: controller.signal },
+            {
+                body: { sessionId: coachRoom.sessionId, text },
+                signal: controller.signal,
+                onProgress: (progress) => {
+                    if (controller.signal.aborted) return;
+                    setPanel({ kind: 'thinking', text, progress });
+                },
+            },
             {
                 onSuccess: (response) => {
                     if (controller.signal.aborted) return;
@@ -433,7 +443,13 @@ function AgentRoomContent({ room }: { room: AgentRoom }) {
         }
         switch (panel.kind) {
             case 'thinking':
-                return <CoachThinkingPanel text={panel.text} onCancel={handleCancel} />;
+                return (
+                    <CoachThinkingPanel
+                        text={panel.text}
+                        progress={panel.progress}
+                        onCancel={handleCancel}
+                    />
+                );
             case 'confirm':
                 return (
                     <ProposalPanel

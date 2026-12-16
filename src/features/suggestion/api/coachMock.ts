@@ -1,5 +1,7 @@
 import type {
+    CoachJobResponse,
     CoachMessageResponse,
+    CoachPlanStep,
     CoachRoomResponse,
     ProposalActionResponse,
     TransferProposalCard,
@@ -112,3 +114,53 @@ export const coachUndoMock = (proposalId: number): ProposalActionResponse => ({
         actions: ['OPEN_HOME'],
     },
 });
+
+const thinkingMock = (
+    message: string | null,
+    planTitle: string | null,
+    steps: CoachPlanStep[],
+): CoachJobResponse => ({
+    jobId: 'mock-job',
+    messageSeq: 1,
+    status: 'THINKING',
+    message,
+    plan: planTitle ? { title: planTitle, steps } : null,
+    reply: null,
+});
+
+const doneMock = (reply: CoachMessageResponse): CoachJobResponse => ({
+    jobId: 'mock-job',
+    messageSeq: 1,
+    status: 'DONE',
+    message: null,
+    plan: null,
+    reply,
+});
+
+const MOVE_PLAN_TITLE = '여행 자금 이동 준비';
+const MOVE_STEP_TITLES = ['현재 블록 확인', '옮길 금액 계산', '이동 제안 만들기'];
+const moveSteps = (running: number): CoachPlanStep[] =>
+    MOVE_STEP_TITLES.map((title, index) => ({
+        title,
+        status: index < running ? 'COMPLETED' : index === running ? 'RUNNING' : 'PENDING',
+    }));
+
+/**
+ * 1초마다 하나씩 돌려줄 진행 상태 조회 응답. 마지막이 DONE이다.
+ * "옮겨"는 플랜 단계가 넘어가고, "나눠"는 안내 문구만, 나머지는 플랜 없이 바로 답한다.
+ */
+export const coachJobFramesMock = (text: string): CoachJobResponse[] => {
+    if (text.includes('옮겨')) {
+        const message = '블록을 확인하고 이동 제안을 준비할게요.';
+        return [
+            thinkingMock(message, MOVE_PLAN_TITLE, moveSteps(0)),
+            thinkingMock(message, MOVE_PLAN_TITLE, moveSteps(1)),
+            thinkingMock(message, MOVE_PLAN_TITLE, moveSteps(2)),
+            doneMock(COACH_MESSAGE_MOCK),
+        ];
+    }
+    if (text.includes('나눠')) {
+        return [thinkingMock('나눌 돈과 블록을 살펴보고 있어요.', null, []), doneMock(coachChoicesMock)];
+    }
+    return [doneMock(coachTextMock)];
+};
