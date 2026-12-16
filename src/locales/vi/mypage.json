@@ -7,6 +7,18 @@
         "loading": "Đang tải hồ sơ",
         "error": "Không tải được hồ sơ"
     },
+    "nicknameSheet": {
+        "title": "Đổi tên",
+        "inputLabel": "Tên",
+        "clear": "Xóa",
+        "hint": "2–10 chữ cái hoặc số",
+        "invalidChars": "Chỉ được dùng chữ cái và số",
+        "tooShort": "Nhập ít nhất 2 ký tự",
+        "save": "Lưu",
+        "saving": "Đang lưu",
+        "saveFailed": "Không thể đổi tên. Vui lòng thử lại",
+        "saved": "Đã đổi tên"
+    },
     "section": {
         "money": "Quản lý tiền",
         "notification": "Thông báo",

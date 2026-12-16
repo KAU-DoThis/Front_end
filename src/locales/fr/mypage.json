@@ -7,6 +7,18 @@
         "loading": "Chargement du profil",
         "error": "Impossible de charger le profil"
     },
+    "nicknameSheet": {
+        "title": "Modifier le nom",
+        "inputLabel": "Nom",
+        "clear": "Effacer",
+        "hint": "2 à 10 lettres ou chiffres",
+        "invalidChars": "Seuls les lettres et les chiffres sont autorisés",
+        "tooShort": "Saisis au moins 2 caractères",
+        "save": "Enregistrer",
+        "saving": "Enregistrement",
+        "saveFailed": "Impossible de modifier le nom. Réessaie",
+        "saved": "Nom modifié"
+    },
     "section": {
         "money": "Argent",
         "notification": "Notifications",

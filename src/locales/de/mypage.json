@@ -7,6 +7,18 @@
         "loading": "Profil wird geladen",
         "error": "Profil konnte nicht geladen werden"
     },
+    "nicknameSheet": {
+        "title": "Namen ändern",
+        "inputLabel": "Name",
+        "clear": "Löschen",
+        "hint": "2–10 Buchstaben oder Zahlen",
+        "invalidChars": "Nur Buchstaben und Zahlen sind erlaubt",
+        "tooShort": "Gib mindestens 2 Zeichen ein",
+        "save": "Speichern",
+        "saving": "Wird gespeichert",
+        "saveFailed": "Name konnte nicht geändert werden. Bitte versuche es erneut",
+        "saved": "Name geändert"
+    },
     "section": {
         "money": "Geld",
         "notification": "Benachrichtigungen",

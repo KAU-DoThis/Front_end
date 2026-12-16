@@ -7,6 +7,18 @@
         "loading": "Loading profile",
         "error": "Couldn't load profile"
     },
+    "nicknameSheet": {
+        "title": "Change name",
+        "inputLabel": "Name",
+        "clear": "Clear",
+        "hint": "2–10 letters or numbers",
+        "invalidChars": "Only letters and numbers are allowed",
+        "tooShort": "Enter at least 2 characters",
+        "save": "Save",
+        "saving": "Saving",
+        "saveFailed": "Couldn't change your name. Please try again",
+        "saved": "Name changed"
+    },
     "section": {
         "money": "Money",
         "notification": "Notifications",
