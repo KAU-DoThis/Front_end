@@ -8,7 +8,14 @@ import {
 } from '@gorhom/bottom-sheet';
 import { cssInterop } from 'nativewind';
 import { useCallback, useEffect, useRef, type ReactNode } from 'react';
-import { BackHandler, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
+import {
+    BackHandler,
+    Platform,
+    Pressable,
+    StyleSheet,
+    useWindowDimensions,
+    View,
+} from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { cn } from '@/lib/cn';
@@ -160,7 +167,11 @@ export function BottomSheet({
     const hasHeader = !!title || hasCloseButton;
     const Container = scrollable ? BottomSheetScrollView : BottomSheetView;
     const containerProps = scrollable
-        ? { contentContainerStyle: { paddingBottom: insets.bottom + 16 } }
+        ? {
+              contentContainerStyle: { paddingBottom: insets.bottom + 16 },
+              // Android는 'interactive'가 없어 내용이 늘어 스크롤되기만 해도 키보드가 닫힌다.
+              keyboardDismissMode: Platform.OS === 'android' ? ('none' as const) : undefined,
+          }
         : { style: { paddingBottom: insets.bottom + 16 } };
 
     return (
@@ -173,11 +184,13 @@ export function BottomSheet({
             enablePanDownToClose={isDismissible}
             keyboardBehavior="interactive"
             keyboardBlurBehavior="restore"
-            android_keyboardInputMode="adjustResize"
+            // Android는 edge-to-edge라 키보드가 떠도 창이 줄지 않는다. 시트가 직접 키보드만큼 올라가게 한다.
+            android_keyboardInputMode="adjustPan"
             handleStyle={styles.handle}
             handleIndicatorStyle={styles.handleIndicator}
             backgroundStyle={styles.background}
             maxDynamicContentSize={windowHeight - insets.top}
+            topInset={insets.top}
         >
             <Container {...containerProps} keyboardShouldPersistTaps="handled">
                 <View className="px-5">
