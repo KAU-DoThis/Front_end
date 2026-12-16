@@ -22,17 +22,21 @@ export function CoachThinkingPanel({ text, progress, onCancel }: CoachThinkingPa
         <View className="gap-4">
             <CoachUserMessage text={text} />
             <View className="gap-3 rounded-16 bg-surface-neutral p-4">
-                <View className="flex-row items-center gap-3">
-                    <ActivityIndicator color={colors.primary[700]} />
-                    <AppText className="flex-1 font-semibold text-15">
-                        {progress?.message ?? plan?.title ?? '초불이가 생각하고 있어요'}
-                    </AppText>
-                </View>
-                {plan && plan.steps.length > 0 && (
-                    <View className="gap-2">
+                {plan && plan.steps.length > 0 ? (
+                    <>
+                        <AppText className="font-semibold text-15">
+                            {progress?.message ?? plan.title}
+                        </AppText>
                         {plan.steps.map((step, index) => (
                             <PlanStepRow key={`${index}-${step.title}`} step={step} />
                         ))}
+                    </>
+                ) : (
+                    <View className="flex-row items-center gap-3">
+                        <ActivityIndicator color={colors.primary[700]} />
+                        <AppText className="flex-1 font-semibold text-15">
+                            {progress?.message ?? plan?.title ?? '초불이가 생각하고 있어요'}
+                        </AppText>
                     </View>
                 )}
             </View>
@@ -48,36 +52,32 @@ export function CoachThinkingPanel({ text, progress, onCancel }: CoachThinkingPa
     );
 }
 
-// TODO: 단계 표시 시안이 없어 가정한 모양. 지금 단계는 동그라미, 끝난 단계는 체크, 실패·중단은 X, 남은 단계는 흐리게.
+// 시안 2-0: 끝난 단계는 흰 네모 안 체크, 하고 있는 단계는 스피너.
+// TODO: 대기·실패·중단은 시안에 없어 가정한 모양. 대기는 흐린 글씨, 실패·중단은 X.
 function PlanStepRow({ step }: { step: CoachPlanStep }) {
-    const isRunning = step.status === 'RUNNING';
     return (
         <View
-            className="flex-row items-center gap-2"
+            className="flex-row items-center gap-2.5"
             accessibilityLabel={`${step.title}, ${STEP_STATUS_LABEL[step.status]}`}
         >
-            <View className="h-5 w-5 items-center justify-center">
+            <View className="h-5.5 w-5.5 items-center justify-center">
                 {step.status === 'COMPLETED' ? (
-                    <Icon name="check" size={14} color={colors.primary[700]} />
+                    <View className="h-5.5 w-5.5 items-center justify-center rounded-8 bg-white">
+                        <Icon name="check" size={12} color={colors.primary[700]} />
+                    </View>
+                ) : step.status === 'RUNNING' ? (
+                    <ActivityIndicator size="small" color={colors.primary[700]} />
                 ) : step.status === 'FAILED' || step.status === 'INTERRUPTED' ? (
-                    <Icon name="close" size={14} color={colors.ink.sub} />
-                ) : (
-                    <View
-                        className={
-                            isRunning
-                                ? 'h-3.5 w-3.5 rounded-full border-2 border-primary-700'
-                                : 'h-2 w-2 rounded-full bg-line'
-                        }
-                    />
-                )}
+                    <Icon name="close" size={12} color={colors.ink.sub} />
+                ) : null}
             </View>
             <AppText
                 className={
-                    isRunning
-                        ? 'flex-1 font-semibold text-14'
+                    step.status === 'COMPLETED'
+                        ? 'text-14 flex-1'
                         : step.status === 'PENDING'
-                          ? 'flex-1 text-14 text-ink-disabled'
-                          : 'flex-1 text-14 text-ink-sub'
+                          ? 'text-14 flex-1 text-ink-disabled'
+                          : 'text-14 flex-1 text-ink-sub'
                 }
             >
                 {step.title}
