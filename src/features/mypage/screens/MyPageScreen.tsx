@@ -5,7 +5,6 @@ import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Pressable, ScrollView, View } from 'react-native';
 
 import { useAuthStore } from '@/features/auth/stores/authStore';
-import { useResetBlocksMutation } from '@/features/block/api/useResetBlocksMutation';
 import { useAgentRulesQuery } from '@/features/mypage/api/useAgentRulesQuery';
 import { useLinkedAccountsQuery } from '@/features/mypage/api/useLinkedAccountsQuery';
 import { useSyncLinkedAccountsMutation } from '@/features/mypage/api/useSyncLinkedAccountsMutation';
@@ -34,26 +33,6 @@ export function MyPageScreen() {
     const { t: tCommon } = useTranslation('common');
     const logout = useAuthStore((state) => state.logout);
     const showComingSoon = useComingSoonAlert();
-    const resetBlocks = useResetBlocksMutation();
-
-    const handleResetBlocks = () => {
-        if (resetBlocks.isPending) return;
-        showDialog({
-            title: t('resetBlocks.confirm.title'),
-            message: t('resetBlocks.confirm.message'),
-            buttons: [
-                { text: tCommon('action.cancel'), role: 'cancel' },
-                {
-                    text: t('resetBlocks.confirm.confirm'),
-                    // 성공하면 루트 레이아웃이 온보딩 블록 구성으로 보낸다.
-                    onPress: () =>
-                        resetBlocks.mutate(undefined, {
-                            onError: () => showDialog({ title: t('resetBlocks.error') }),
-                        }),
-                },
-            ],
-        });
-    };
 
     const handleLogout = () => {
         showDialog({
@@ -81,7 +60,7 @@ export function MyPageScreen() {
                     <SettingsRow
                         title={t('resetBlocks.title')}
                         subtitle={t('resetBlocks.subtitle')}
-                        onPress={handleResetBlocks}
+                        onPress={() => router.push('/block-setup')}
                     />
                     <AgentRulesRow />
                 </SettingsSection>

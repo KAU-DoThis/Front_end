@@ -5,6 +5,7 @@ import { BackHandler, Pressable, ScrollView, View } from 'react-native';
 import { useBlockSetupPreviewQuery } from '@/features/block/api/useBlockSetupPreviewQuery';
 import { useBlockSetupProposalQuery } from '@/features/block/api/useBlockSetupProposalQuery';
 import { useCreateSetupBlocksMutation } from '@/features/block/api/useCreateSetupBlocksMutation';
+import { useRedoBlockSetupMutation } from '@/features/block/api/useRedoBlockSetupMutation';
 import { SetupBlockCard } from '@/features/block/components/SetupBlockCard';
 import { getSetupBlockErrors } from '@/features/block/components/SetupBlockFields';
 import { SetupSummaryCard } from '@/features/block/components/SetupSummaryCard';
@@ -12,6 +13,7 @@ import { useBlockSetupDraft } from '@/features/block/hooks/useBlockSetupDraft';
 import { cn } from '@/lib/cn';
 import { formatAmount } from '@/lib/format';
 import { OnboardingHeader } from '@/shared/components/layout/OnboardingHeader';
+import { ScreenHeader } from '@/shared/components/layout/ScreenHeader';
 import { Screen } from '@/shared/components/layout/Screen';
 import { AppText } from '@/shared/components/ui/AppText';
 import { Button } from '@/shared/components/ui/Button';
@@ -42,6 +44,11 @@ interface BlockSetupScreenProps {
     onComplete: () => void;
     /** 닫기를 확인하면 부른다. */
     onExit: () => void;
+    /**
+     * 마이 '블록 구성 다시 하기'로 열었을 때. 온보딩 진행 표시 대신 뒤로 가기를 두고,
+     * [시작하기]를 확인하면 지금 블록을 초기화한 뒤 새로 만든다. 그 전에 나가면 아무것도 바뀌지 않는다.
+     */
+    isRedo?: boolean;
 }
 
 /** 04 블록 구성 (온보딩 3/3): AI가 나눈 블록을 고치고 확정한다. 확정 전에는 아무것도 저장하지 않는다. */
@@ -50,6 +57,7 @@ export function BlockSetupScreen({
     connectedInstitutionNames,
     onComplete,
     onExit,
+    isRedo = false,
 }: BlockSetupScreenProps) {
     const missingNames = missingInstitutionNames.join('·');
     const proposalQuery = useBlockSetupProposalQuery();
@@ -59,7 +67,14 @@ export function BlockSetupScreen({
     const preview = previewQuery.data?.preview;
     // 잔액보다 더 나누면 서버가 거절하므로 미리 막는다. (지금 고친 내용으로 계산된 값일 때만)
     const isOverAllocated = previewQuery.isCurrent && (preview?.remainingAmount ?? 0) < 0;
-    const { mutate: createBlocks, isPending, isError, isSuccess } = useCreateSetupBlocksMutation();
+    const createMutation = useCreateSetupBlocksMutation();
+    const redoMutation = useRedoBlockSetupMutation();
+    const {
+        mutate: createBlocks,
+        isPending,
+        isError,
+        isSuccess,
+    } = isRedo ? redoMutation : createMutation;
 
     // null이면 처음 상태: 첫 블록만 펼친다.
     const [expandedKeys, setExpandedKeys] = useState<Set<string> | null>(null);
@@ -83,21 +98,33 @@ export function BlockSetupScreen({
     // Android 뒤로 가기는 계좌 연결로 돌아가지 않고 X와 같은 확인을 띄운다. 블록을 만드는 중에는 막기만 한다.
     useEffect(() => {
         const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
-            if (!isPending) handleClose();
+            if (isPending) return true;
+            // 다시 하기는 시작하기 전엔 바뀐 게 없어 그냥 닫는다.
+            if (isRedo) return false;
+            handleClose();
             return true;
         });
         return () => subscription.remove();
-    }, [isPending, handleClose]);
+    }, [isPending, isRedo, handleClose]);
 
     const header = (
         <>
             <Stack.Screen options={{ gestureEnabled: !isPending }} />
-            <OnboardingHeader
-                step={ONBOARDING_STEP.BLOCK_SETUP}
-                totalSteps={ONBOARDING_TOTAL_STEPS}
-                onClose={handleClose}
-                isCloseDisabled={isPending}
-            />
+            {isRedo ? (
+                <ScreenHeader
+                    title="블록 구성 다시 하기"
+                    onBack={() => {
+                        if (!isPending) onExit();
+                    }}
+                />
+            ) : (
+                <OnboardingHeader
+                    step={ONBOARDING_STEP.BLOCK_SETUP}
+                    totalSteps={ONBOARDING_TOTAL_STEPS}
+                    onClose={handleClose}
+                    isCloseDisabled={isPending}
+                />
+            )}
         </>
     );
 
@@ -183,17 +210,32 @@ export function BlockSetupScreen({
         }
         // 화면에 보이는 합계·경고가 지금 고친 내용으로 계산된 뒤에만 만든다.
         if (!previewQuery.isCurrent || isOverAllocated) return;
-        createBlocks(draft.request, {
-            onSuccess: onComplete,
-            // 확정 응답을 못 받고 다시 누른 경우: 이미 만들어졌으니 넘어간다.
-            onError: (error) => {
-                if (
-                    error instanceof ApiError &&
-                    error.code === 'BLOCK_PROPOSAL_ALREADY_CONFIRMED'
-                ) {
-                    onComplete();
-                }
-            },
+        const request = draft.request;
+        const create = () =>
+            createBlocks(request, {
+                onSuccess: onComplete,
+                // 확정 응답을 못 받고 다시 누른 경우: 이미 만들어졌으니 넘어간다.
+                onError: (error) => {
+                    if (
+                        error instanceof ApiError &&
+                        error.code === 'BLOCK_PROPOSAL_ALREADY_CONFIRMED'
+                    ) {
+                        onComplete();
+                    }
+                },
+            });
+        if (!isRedo) {
+            create();
+            return;
+        }
+        showDialog({
+            title: '이 구성으로 다시 만들까요?',
+            message:
+                '지금 블록과 나눈 기록이 지워지고 이 구성으로 새로 만들어요. 거래 내역과 연결 계좌는 그대로예요.',
+            buttons: [
+                { text: '취소', role: 'cancel' },
+                { text: '다시 만들기', onPress: create },
+            ],
         });
     };
 
@@ -208,7 +250,9 @@ export function BlockSetupScreen({
             ? { text: '합계를 다시 계산하면 시작할 수 있어요', isError: true }
             : isOverAllocated
               ? { text: '잔액보다 더 나눈 만큼 줄이면 시작할 수 있어요', isError: true }
-              : { text: '시작하기 전엔 아무것도 저장되지 않아요', isError: false };
+              : isRedo
+                ? { text: '시작하기를 누르면 지금 블록을 지우고 새로 만들어요', isError: false }
+                : { text: '시작하기 전엔 아무것도 저장되지 않아요', isError: false };
 
     return (
         <Screen>
