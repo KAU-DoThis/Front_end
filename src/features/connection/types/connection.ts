@@ -34,6 +34,8 @@ export interface InstitutionCredentials {
     password: string;
     /** YYMMDD */
     birthDate: string;
+    /** 출금계좌를 요구하는 기관(우리은행)만. 비밀번호는 로그인 비밀번호처럼 암호화해 보낸다. */
+    withdrawAccount?: { accountNo: string; password: string };
 }
 
 /** POST /linked-accounts (Back_end LinkedAccountCreateRequest). 앱은 기관 로그인 화면마다 1곳씩 보낸다. */
@@ -46,6 +48,10 @@ export interface LinkInstitutionsRequest {
         /** CODEF 공개키로 RSA PKCS#1 v1.5 암호화한 Base64 */
         encryptedPassword: string;
         birthDate: string;
+        /** 출금계좌번호(숫자만). 출금계좌를 요구하는 기관만 */
+        withdrawAccountNo?: string;
+        /** 공개키로 암호화한 출금계좌 비밀번호. withdrawAccountNo와 함께 */
+        encryptedWithdrawAccountPassword?: string;
     }[];
 }
 

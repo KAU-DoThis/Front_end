@@ -26,15 +26,7 @@ const LINK_TIMEOUT_MS = 120_000;
  * - 롯데카드: 연결할 카드가 없다는 응답 → 준비 중 화면
  * - 비밀번호 'wrong': 아이디·비밀번호 틀림
  */
-const DEV_MOCK_UNSUPPORTED_CODES = new Set([
-    '0020',
-    '0090',
-    '0092',
-    '0089',
-    '0302',
-    '0313',
-    '0305',
-]);
+const DEV_MOCK_UNSUPPORTED_CODES = new Set(['0090', '0092', '0089', '0302', '0313', '0305']);
 const DEV_MOCK_NO_ACCOUNT_CODES = new Set(['0311']);
 export const DEV_MOCK_WRONG_PASSWORD = 'wrong';
 
@@ -119,6 +111,7 @@ export const linkInstitution = async ({
         return mockLinkInstitution(institution.institutionCode, credentials);
     }
     const { publicKey } = await getPublicKey();
+    const { withdrawAccount } = credentials;
     try {
         const { linkedAccounts, failed } = await request<LinkInstitutionsResponse>({
             method: 'POST',
@@ -131,6 +124,13 @@ export const linkInstitution = async ({
                         loginId: credentials.loginId,
                         encryptedPassword: encryptPassword(credentials.password, publicKey),
                         birthDate: credentials.birthDate,
+                        ...(withdrawAccount && {
+                            withdrawAccountNo: withdrawAccount.accountNo,
+                            encryptedWithdrawAccountPassword: encryptPassword(
+                                withdrawAccount.password,
+                                publicKey,
+                            ),
+                        }),
                     },
                 ],
             },
