@@ -40,7 +40,7 @@ function mockDates() {
 
 const { lastMonth, endOfMonth, firstOfNextMonth } = mockDates();
 
-const OVERVIEW_BASE: Omit<SavingOverview, 'suggestionCount' | 'suggestionTotal'> = {
+const OVERVIEW_BASE: SavingOverview = {
     // 홈 목업의 절약분 대기 자금(waitingFundId 1)과 같은 값
     confirmed: {
         waitingFundId: 1,
@@ -189,7 +189,6 @@ function confirmedSaving(): SavingOverview['confirmed'] {
 }
 
 export function getSavingOverviewMock(): SavingOverview {
-    const pending = pendingSuggestions();
     const baseGoals = MOCK_NO_ACTIVE_GOALS ? null : OVERVIEW_BASE.activeGoals;
     const goals = [...(baseGoals?.goals ?? []), ...addedGoals];
     const activeGoals =
@@ -205,8 +204,6 @@ export function getSavingOverviewMock(): SavingOverview {
         ...OVERVIEW_BASE,
         confirmed: confirmedSaving(),
         activeGoals,
-        suggestionCount: pending.length,
-        suggestionTotal: pending.reduce((sum, { expectedSaving }) => sum + expectedSaving, 0),
     };
 }
 

@@ -69,8 +69,11 @@ export const getSavingSuggestions = async (): Promise<SavingSuggestionList> => {
               method: 'GET',
               url: '/savings/suggestions',
           });
+    const suggestions = response.suggestions.filter(({ status }) => status === 'PENDING');
     return {
-        suggestions: response.suggestions.filter(({ status }) => status === 'PENDING'),
+        suggestions,
+        // 서버가 합계를 주지 않아 화면에 보이는 대기 후보만 더한다
+        suggestionTotal: suggestions.reduce((sum, { expectedSaving }) => sum + expectedSaving, 0),
         excluded: [
             ...response.suggestions
                 .filter(({ status }) => status === 'DISMISSED')
@@ -80,21 +83,18 @@ export const getSavingSuggestions = async (): Promise<SavingSuggestionList> => {
     };
 };
 
-const fetchSavingSuggestions = () =>
-    queryClient.fetchQuery({ queryKey: savingKeys.suggestions(), queryFn: getSavingSuggestions });
-
 /**
  * 절약 화면 요약. 서버에 GET /savings/overview가 없어 묶어서 만든다.
- * 진행 중인 목표: GET /saving-goals · 확정 절약분: GET /waiting-funds의 SAVING · 후보 개수·합계: 후보 목록
+ * 진행 중인 목표: GET /saving-goals · 확정 절약분: GET /waiting-funds의 SAVING
+ * 후보 개수·합계는 화면에서 후보 목록으로 센다. (요약에 따로 두면 목록과 어긋날 수 있다)
  */
 export const getSavingOverview = async (): Promise<SavingOverview> => {
     if (USE_MOCK) {
         return mockResponse(getSavingOverviewMock);
     }
-    const [{ savingGoals }, { waitingFunds }, { suggestions }] = await Promise.all([
+    const [{ savingGoals }, { waitingFunds }] = await Promise.all([
         request<SavingGoalListResponse>({ method: 'GET', url: '/saving-goals' }),
         getWaitingFunds(),
-        fetchSavingSuggestions(),
     ]);
     return {
         confirmed: toConfirmedSaving(
@@ -103,8 +103,6 @@ export const getSavingOverview = async (): Promise<SavingOverview> => {
             i18n.t('common:saving.confirmedText'),
         ),
         activeGoals: toActiveSavingGoals(savingGoals, todayInKorea()),
-        suggestionCount: suggestions.length,
-        suggestionTotal: suggestions.reduce((sum, { expectedSaving }) => sum + expectedSaving, 0),
     };
 };
 
