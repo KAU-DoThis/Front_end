@@ -4,6 +4,8 @@ import { useAuthStore } from '@/features/auth/stores/authStore';
 import { useConnectionFlowStore } from '@/features/connection/stores/connectionFlowStore';
 import { ConnectAccountScreen } from '@/features/connection/screens/ConnectAccountScreen';
 import { goToTutorialAfterConnect } from '@/features/connection/lib/goToTutorialAfterConnect';
+import { showConsentRequiredDialog } from '@/features/connection/lib/showConsentRequiredDialog';
+import { toListParam } from '@/lib/listParam';
 
 /** 온보딩 1단계(계좌·카드 연동). 기관마다 로그인(connect-login)하고, 연동이 끝나면 튜토리얼로 넘어간다. */
 export default function ConnectRoute() {
@@ -13,6 +15,13 @@ export default function ConnectRoute() {
         <ConnectAccountScreen
             onStartLogin={() => router.push('/onboarding/connect-login')}
             onContinue={() => goToTutorialAfterConnect(useConnectionFlowStore.getState(), 'push')}
+            onDemoConnected={(names) =>
+                router.push({
+                    pathname: '/onboarding/tutorial',
+                    params: { connected: toListParam(names), failed: '' },
+                })
+            }
+            onConsentRequired={() => showConsentRequiredDialog(logout)}
             onExit={logout}
         />
     );
