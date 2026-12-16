@@ -7,6 +7,18 @@
         "loading": "正在加载个人资料",
         "error": "无法加载个人资料"
     },
+    "nicknameSheet": {
+        "title": "修改名称",
+        "inputLabel": "名称",
+        "clear": "清除",
+        "hint": "2–10 个韩文、英文或数字",
+        "invalidChars": "只能使用韩文、英文和数字",
+        "tooShort": "请至少输入 2 个字符",
+        "save": "保存",
+        "saving": "正在保存",
+        "saveFailed": "无法修改名称，请重试",
+        "saved": "名称已修改"
+    },
     "section": {
         "money": "资金管理",
         "notification": "通知",

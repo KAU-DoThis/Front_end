@@ -7,6 +7,18 @@
         "loading": "프로필을 불러오는 중",
         "error": "프로필을 불러오지 못했어요"
     },
+    "nicknameSheet": {
+        "title": "이름 바꾸기",
+        "inputLabel": "이름",
+        "clear": "지우기",
+        "hint": "한글·영문·숫자 2~10자",
+        "invalidChars": "한글·영문·숫자만 쓸 수 있어요",
+        "tooShort": "2자 이상 입력해 주세요",
+        "save": "저장",
+        "saving": "저장 중",
+        "saveFailed": "이름을 바꾸지 못했어요. 다시 시도해 주세요",
+        "saved": "이름을 바꿨어요"
+    },
     "section": {
         "money": "돈 관리",
         "notification": "알림",

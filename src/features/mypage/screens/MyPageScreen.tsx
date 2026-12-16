@@ -1,6 +1,7 @@
 import Constants from 'expo-constants';
 import { router } from 'expo-router';
-import { useState } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Pressable, ScrollView, View } from 'react-native';
 
@@ -8,9 +9,11 @@ import { useAuthStore } from '@/features/auth/stores/authStore';
 import { useAgentRulesQuery } from '@/features/mypage/api/useAgentRulesQuery';
 import { useLinkedAccountsQuery } from '@/features/mypage/api/useLinkedAccountsQuery';
 import { useSyncLinkedAccountsMutation } from '@/features/mypage/api/useSyncLinkedAccountsMutation';
+import { mypageKeys } from '@/features/mypage/api/mypageKeys';
 import { useMyProfileQuery } from '@/features/mypage/api/useMyProfileQuery';
 import { AgentRulesSheet } from '@/features/mypage/components/AgentRulesSheet';
 import { LinkedAccountsSheet } from '@/features/mypage/components/LinkedAccountsSheet';
+import { NicknameSheet } from '@/features/mypage/components/NicknameSheet';
 import { SettingsRow } from '@/features/mypage/components/SettingsRow';
 import { SettingsSection } from '@/features/mypage/components/SettingsSection';
 import { useFormatSyncedAt } from '@/features/mypage/hooks/useFormatSyncedAt';
@@ -20,8 +23,10 @@ import { AppText } from '@/shared/components/ui/AppText';
 import { Icon } from '@/shared/components/ui/Icon';
 import { colors } from '@/styles/tokens';
 import { showDialog } from '@/shared/components/ui/Dialog';
+import type { MyProfile } from '@/features/mypage/types/mypage';
 
 const APP_VERSION = Constants.expoConfig?.version ?? '-';
+const TOAST_MS = 3_000;
 
 /**
  * 마이 · 설정 (시안 15). 홈 상단의 마이 아이콘으로 들어온다.
@@ -33,6 +38,14 @@ export function MyPageScreen() {
     const { t: tCommon } = useTranslation('common');
     const logout = useAuthStore((state) => state.logout);
     const showComingSoon = useComingSoonAlert();
+    // 같은 문구가 연달아 떠도 표시 시간을 다시 세려고 매번 새 객체로 둔다.
+    const [toast, setToast] = useState<{ text: string } | null>(null);
+
+    useEffect(() => {
+        if (!toast) return;
+        const timer = setTimeout(() => setToast(null), TOAST_MS);
+        return () => clearTimeout(timer);
+    }, [toast]);
 
     const handleLogout = () => {
         showDialog({
@@ -53,7 +66,7 @@ export function MyPageScreen() {
         <Screen>
             <ScreenHeader title={t('header.title')} />
             <ScrollView contentContainerClassName="pb-10">
-                <ProfileRow />
+                <ProfileRow onNicknameSaved={() => setToast({ text: t('nicknameSheet.saved') })} />
 
                 <SettingsSection title={t('section.money')}>
                     <LinkedAccountsRow />
@@ -99,6 +112,15 @@ export function MyPageScreen() {
                     </Pressable>
                 </View>
             </ScrollView>
+            {toast && (
+                <View
+                    pointerEvents="none"
+                    className="absolute bottom-8 left-5 right-5 rounded-12 bg-primary-900 px-4 py-3"
+                    accessibilityLiveRegion="polite"
+                >
+                    <AppText className="text-13 text-white">{toast.text}</AppText>
+                </View>
+            )}
         </Screen>
     );
 }
@@ -109,11 +131,28 @@ function useComingSoonAlert() {
     return () => showDialog({ title: t('comingSoon') });
 }
 
-/** 아바타 + 이름 + 이메일. 들어갈 화면이 없어 누를 수 없고 화살표도 두지 않는다. */
-function ProfileRow() {
+/** 아바타 + 이름 + 이메일. 누르면 이름 바꾸기 시트가 열린다. (프로필을 불러온 뒤) */
+function ProfileRow({ onNicknameSaved }: { onNicknameSaved: () => void }) {
     const { t } = useTranslation('mypage');
     const { t: tCommon } = useTranslation('common');
+    const queryClient = useQueryClient();
     const { data: profile, isError, isFetching, refetch } = useMyProfileQuery();
+    const [isSheetOpen, setIsSheetOpen] = useState(false);
+    const [formKey, setFormKey] = useState(0);
+
+    const openSheet = () => {
+        setFormKey((key) => key + 1);
+        setIsSheetOpen(true);
+    };
+    const handleSaved = (nickname: string) => {
+        // 진행 중이던 프로필 조회가 늦게 끝나 예전 이름으로 덮지 않게 먼저 취소한다.
+        void queryClient.cancelQueries({ queryKey: mypageKeys.profile() });
+        queryClient.setQueryData<MyProfile>(mypageKeys.profile(), (old) =>
+            old ? { ...old, nickname } : old,
+        );
+        setIsSheetOpen(false);
+        onNicknameSaved();
+    };
 
     const name = (() => {
         if (profile) {
@@ -146,19 +185,42 @@ function ProfileRow() {
     })();
 
     return (
-        <View className="mt-4 flex-row items-center gap-3 px-5">
-            <View className="h-[52px] w-[52px] items-center justify-center rounded-full bg-surface-neutral">
-                <Icon name="user" size={24} strokeWidth={1.8} color={colors.ink.sub} />
-            </View>
-            <View className="flex-1 gap-0.5">
-                {name}
-                {profile?.email && (
-                    <AppText numberOfLines={1} className="text-13 text-ink-sub">
-                        {profile.email}
-                    </AppText>
-                )}
-            </View>
-        </View>
+        <>
+            <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={
+                    profile
+                        ? [profile.nickname ?? t('profile.fallbackName'), profile.email]
+                              .filter(Boolean)
+                              .join(', ')
+                        : undefined
+                }
+                accessibilityHint={t('nicknameSheet.title')}
+                disabled={!profile}
+                onPress={openSheet}
+                className="mt-4 flex-row items-center gap-3 px-5 active:opacity-60"
+            >
+                <View className="h-[52px] w-[52px] items-center justify-center rounded-full bg-surface-neutral">
+                    <Icon name="user" size={24} strokeWidth={1.8} color={colors.ink.sub} />
+                </View>
+                <View className="flex-1 gap-0.5">
+                    {name}
+                    {profile?.email && (
+                        <AppText numberOfLines={1} className="text-13 text-ink-sub">
+                            {profile.email}
+                        </AppText>
+                    )}
+                </View>
+                {profile && <Icon name="chevron-right" size={18} color={colors.ink.sub} />}
+            </Pressable>
+            <NicknameSheet
+                isOpen={isSheetOpen}
+                onClose={() => setIsSheetOpen(false)}
+                currentName={profile?.nickname ?? ''}
+                formKey={formKey}
+                onSaved={handleSaved}
+            />
+        </>
     );
 }
 
