@@ -25,11 +25,11 @@ export type TransactionStatusFilter = 'ALL' | 'NEEDS_REVIEW' | 'PENDING';
 /**
  * 확인이 필요한 이유
  * - CATEGORY_QUESTION: 무엇을 샀는지 묻는다. 에이전트 질문 시트(09-1)로 답한다.
- * - UNMATCHED_MANUAL: 직접 넣은 거래가 카드 내역에 없다. 유지·삭제로 답한다.
+ * - UNMATCHED_MANUAL: 서버가 유지·삭제 선택지를 줬다. 준 것만 보인다 (카드 거래는 유지만).
  */
 export type TransactionReview =
     | { type: 'CATEGORY_QUESTION'; questionId: number }
-    | { type: 'UNMATCHED_MANUAL'; message: string };
+    | { type: 'UNMATCHED_MANUAL'; message: string; canDelete: boolean };
 
 /** 거래가 걸린 블록 (점 색 · 이름) */
 export interface TransactionBlock {
