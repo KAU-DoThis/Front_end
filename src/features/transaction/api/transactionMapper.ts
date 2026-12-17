@@ -111,7 +111,11 @@ function toTransactionItem(
         contextTag: transaction.contextTagLabel,
         status: STATUS[transaction.status],
         review: canReview
-            ? { type: 'UNMATCHED_MANUAL', message: item.notice ?? '' }
+            ? {
+                  type: 'UNMATCHED_MANUAL',
+                  message: item.notice ?? '',
+                  canDelete: item.reviewActions?.includes('DELETE') ?? false,
+              }
             : questionId !== undefined
               ? { type: 'CATEGORY_QUESTION', questionId }
               : null,

@@ -173,7 +173,9 @@ export function TransactionRow({
             )}
             {unmatched && (
                 <>
-                    <AppText className="text-12 text-ink-sub">{unmatched.message}</AppText>
+                    {unmatched.message !== '' && (
+                        <AppText className="text-12 text-ink-sub">{unmatched.message}</AppText>
+                    )}
                     <View className="mt-2 flex-row gap-2">
                         <ReviewButton
                             title="유지"
@@ -181,7 +183,9 @@ export function TransactionRow({
                             onPress={onKeep}
                             disabled={isReviewing}
                         />
-                        <ReviewButton title="삭제" onPress={onDelete} disabled={isReviewing} />
+                        {unmatched.canDelete && (
+                            <ReviewButton title="삭제" onPress={onDelete} disabled={isReviewing} />
+                        )}
                     </View>
                 </>
             )}

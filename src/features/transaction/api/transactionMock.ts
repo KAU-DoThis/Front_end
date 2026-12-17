@@ -160,6 +160,7 @@ const createTransactions = (): MockTransaction[] => [
         review: {
             type: 'UNMATCHED_MANUAL',
             message: '직접 넣은 거래가 이틀째 카드 내역에 없어요. 실제로 결제한 게 맞나요?',
+            canDelete: true,
         },
         linkedAccountId: null,
     },
