@@ -115,6 +115,7 @@ const PANEL_SUBTITLE: Partial<Record<Panel['kind'], string>> = {
 
 /** 답한 결과 문장을 보여주고 다음 질문으로 넘어가기까지 */
 const QUESTION_RESULT_HOLD_MS = 2500;
+const MAX_QUESTIONS_PER_VISIT = 3;
 
 /** 서버 에러를 초불이 말로 바꾼다. */
 function toErrorMessage(error: unknown) {
@@ -172,9 +173,11 @@ function AgentRoomContent({ room }: { room: AgentRoom }) {
     const { result: questionResult, reset: resetQuestion } = questionFlow;
     // 답하는 동안 · 결과를 보여주는 동안은 다시 받은 목록과 관계없이 답한 질문을 그린다.
     const [answeringQuestion, setAnsweringQuestion] = useState<ContextQuestion | null>(null);
-    const openQuestions = pendingQuestions.filter(
-        ({ questionId }) => !questionFlow.answeredIds.includes(questionId),
-    );
+    // 한 번 들어올 때 최대 3개만 묻는다. 서버가 최근 거래 순으로 줘서 앞에서 자른다.
+    // shortcut: 순서는 명세에 없고 지금 응답을 보고 정했다. 질문에 거래 시각이 생기면 날짜로 거른다.
+    const openQuestions = pendingQuestions
+        .filter(({ questionId }) => !questionFlow.answeredIds.includes(questionId))
+        .slice(0, Math.max(0, MAX_QUESTIONS_PER_VISIT - questionFlow.answeredIds.length));
     const question =
         questionFlow.isAnswering || questionResult ? answeringQuestion : (openQuestions[0] ?? null);
     // 시트가 내려가는 동안에도 내용을 그리도록 닫아도 비우지 않는다.
