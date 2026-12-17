@@ -39,7 +39,7 @@
         "needReceived": "Chọn tiền nhận được để xác nhận",
         "release": "Hủy chia hóa đơn",
         "releaseTitle": "Hủy chia hóa đơn này?",
-        "releaseMessage": "Toàn bộ khoản trả lại được tính là chi tiêu.",
+        "releaseMessage": "Toàn bộ số tiền đã trả sẽ được tính lại là chi tiêu.",
         "picker": {
             "paymentsTitle": "Chọn khoản trả",
             "receivedTitle": "Chọn tiền nhận được",
