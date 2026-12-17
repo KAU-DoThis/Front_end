@@ -28,7 +28,11 @@
         },
         "check": {
             "title": "Antes de confirmar",
-            "summary": "De {{paid}} pagados, solo tu parte de {{share}} cuenta como gasto. Los bloques y el dinero por repartir no cambian.",
+            "share": "Solo tu parte de {{amount}} cuenta como gasto",
+            "shareDetail": "Pagado {{paid}} − recibido {{received}}",
+            "shareDetailEdited": "Tu parte elegida de {{paid}} pagados",
+            "kept": "Los bloques y el dinero por repartir no cambian",
+            "keptDetail": "Dividir el pago solo cambia el gasto en tu historial",
             "outstanding": "Faltan por recibir {{amount}}",
             "outstandingDetail": "Añade el ingreso cuando lo recibas"
         },

@@ -28,7 +28,11 @@
         },
         "check": {
             "title": "Kiểm tra trước khi xác nhận",
-            "summary": "Trong {{paid}} đã trả, chỉ phần của bạn {{share}} được tính là chi tiêu. Khối và tiền cần chia giữ nguyên.",
+            "share": "Chỉ phần của bạn {{amount}} được tính là chi tiêu",
+            "shareDetail": "Đã trả {{paid}} − đã nhận {{received}}",
+            "shareDetailEdited": "Phần bạn tự đặt trong {{paid}} đã trả",
+            "kept": "Khối và tiền cần chia giữ nguyên",
+            "keptDetail": "Chia tiền chỉ thay đổi chi tiêu trong lịch sử",
             "outstanding": "Còn phải nhận {{amount}}",
             "outstandingDetail": "Khi nhận được, hãy chọn thêm khoản tiền vào đó"
         },

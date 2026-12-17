@@ -28,7 +28,11 @@
         },
         "check": {
             "title": "Before you confirm",
-            "summary": "Of {{paid}} paid, only your share of {{share}} counts as spent. Your blocks and money to split stay the same.",
+            "share": "Only your share of {{amount}} counts as spent",
+            "shareDetail": "Paid {{paid}} − received {{received}}",
+            "shareDetailEdited": "Your own share out of {{paid}} paid",
+            "kept": "Your blocks and money to split stay the same",
+            "keptDetail": "Split payments only change spending in your history",
             "outstanding": "{{amount}} still to receive",
             "outstandingDetail": "Add the deposit when you get it"
         },
