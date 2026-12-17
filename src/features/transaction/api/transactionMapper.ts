@@ -122,7 +122,9 @@ function toTransactionItem(
         block:
             transaction.block &&
             toTransactionBlock(transaction.block.blockId, transaction.block.name, lookup),
-        isExcluded: transaction.excluded || transaction.isCanceled,
+        // 서버는 입금도 소비 제외로 준다. 흐리게 보일 건 나간 돈 중 뺀 것과 취소된 거래뿐이다.
+        isExcluded:
+            (transaction.direction === 'OUT' && transaction.excluded) || transaction.isCanceled,
         accountName: transaction.linkedAccount?.institutionName ?? null,
         dutchPayId: transaction.dutchPay?.dutchPayId ?? null,
         dutchPayMyShare: transaction.dutchPay?.myShare ?? null,
