@@ -110,7 +110,7 @@ export const saveDutchPay = async ({
     return null;
 };
 
-/** 더치페이 해제 (DELETE /dutch-pays/{id}). 블록에 돌려놓은 돈과 나눌 돈에 넣은 돈을 다시 뺀다. */
+/** 더치페이 해제 (DELETE /dutch-pays/{id}). 결제 금액 전체가 다시 쓴 돈이 된다. */
 export const deleteDutchPay = async (dutchPayId: number): Promise<null> => {
     if (USE_MOCK) {
         return mockResponse(() => unlinkMockDutchPay(dutchPayId));

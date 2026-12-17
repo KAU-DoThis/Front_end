@@ -23,10 +23,6 @@ export interface DutchPayPreview {
     autoMyShare: number;
     /** 지금 내 몫 (고쳤으면 고친 값, 아니면 autoMyShare) */
     myShare: number;
-    /** 결제가 반영된 블록(생활비 등)에 돌려놓는 돈 = 결제 합 - 내 몫 (받은 돈까지만) */
-    returned: number;
-    /** 받은 돈 중 돌려놓고 남아 나눌 돈(추가 입금)으로 가는 돈 */
-    buffer: number;
     /** 아직 받을 돈 (결제 합 - 내 몫 - 받은 돈) */
     outstanding: number;
 }

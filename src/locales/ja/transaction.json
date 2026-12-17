@@ -28,15 +28,9 @@
         },
         "check": {
             "title": "確定前の確認",
-            "summary": "支払った{{paid}}のうち自分の分{{share}}を除いた{{returned}}は{{block}}ブロックに戻ります。",
-            "summaryBuffer": "多く入った{{buffer}}は分けるお金に入れておきます。",
-            "returned": "{{block}}ブロックに{{amount}}戻ります",
-            "returnedDetail": "支払い {{paid}} − 自分の分 {{share}}",
-            "buffer": "分けるお金に{{amount}}入ります",
-            "bufferDetail": "受け取った{{received}}から精算分{{returned}}を引いた額 · 追加入金",
+            "summary": "支払った{{paid}}のうち、自分の分{{share}}だけが使ったお金になります。ブロックと分けるお金はそのままです。",
             "outstanding": "まだ受け取るお金 {{amount}}",
-            "outstandingDetail": "受け取ったらその入金を追加してください",
-            "defaultBlock": "生活費"
+            "outstandingDetail": "受け取ったらその入金を追加してください"
         },
         "confirm": "割り勘を確定",
         "save": "変更を保存",
@@ -45,7 +39,7 @@
         "needReceived": "受け取ったお金を選ぶと確定できます",
         "release": "割り勘を解除",
         "releaseTitle": "割り勘を解除しますか？",
-        "releaseMessage": "ブロックに戻したお金と分けるお金に入れたお金が戻され、支払い全額が使ったお金になります。",
+        "releaseMessage": "支払い全額が再び使ったお金になります。",
         "picker": {
             "paymentsTitle": "支払いを選ぶ",
             "receivedTitle": "受け取ったお金を選ぶ",

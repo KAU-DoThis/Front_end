@@ -28,15 +28,9 @@
         },
         "check": {
             "title": "Kiểm tra trước khi xác nhận",
-            "summary": "Trong {{paid}} đã trả, phần của bạn là {{share}}, nên {{returned}} trở về khối {{block}}.",
-            "summaryBuffer": "Phần dư {{buffer}} được đưa vào tiền cần chia.",
-            "returned": "{{amount}} trở về {{block}}",
-            "returnedDetail": "Đã trả {{paid}} − phần của tôi {{share}}",
-            "buffer": "{{amount}} vào tiền cần chia",
-            "bufferDetail": "Nhận {{received}} trừ phần thanh toán {{returned}} · tiền vào thêm",
+            "summary": "Trong {{paid}} đã trả, chỉ phần của bạn {{share}} được tính là chi tiêu. Khối và tiền cần chia giữ nguyên.",
             "outstanding": "Còn phải nhận {{amount}}",
-            "outstandingDetail": "Khi nhận được, hãy chọn thêm khoản tiền vào đó",
-            "defaultBlock": "Sinh hoạt phí"
+            "outstandingDetail": "Khi nhận được, hãy chọn thêm khoản tiền vào đó"
         },
         "confirm": "Xác nhận chia hóa đơn",
         "save": "Lưu thay đổi",
@@ -45,7 +39,7 @@
         "needReceived": "Chọn tiền nhận được để xác nhận",
         "release": "Hủy chia hóa đơn",
         "releaseTitle": "Hủy chia hóa đơn này?",
-        "releaseMessage": "Tiền đã trả về khối và tiền đã đưa vào tiền cần chia sẽ bị trừ lại, và toàn bộ khoản trả lại tính là chi tiêu.",
+        "releaseMessage": "Toàn bộ số tiền đã trả sẽ được tính lại là chi tiêu.",
         "picker": {
             "paymentsTitle": "Chọn khoản trả",
             "receivedTitle": "Chọn tiền nhận được",
