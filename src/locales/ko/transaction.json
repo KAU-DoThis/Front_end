@@ -28,7 +28,11 @@
         },
         "check": {
             "title": "확정 전 확인",
-            "summary": "결제한 {{paid}} 중 내 몫 {{share}}만 쓴 돈으로 잡혀요. 블록과 나눌 돈은 그대로예요.",
+            "share": "쓴 돈은 내 몫 {{amount}}으로 잡혀요",
+            "shareDetail": "결제 {{paid}} − 받은 돈 {{received}}",
+            "shareDetailEdited": "결제 {{paid}} 중 직접 정한 내 몫",
+            "kept": "블록과 나눌 돈은 그대로예요",
+            "keptDetail": "더치페이는 내역의 쓴 돈만 바꿔요",
             "outstanding": "아직 받을 돈 {{amount}}",
             "outstandingDetail": "받으면 그 입금을 더 골라 주세요"
         },

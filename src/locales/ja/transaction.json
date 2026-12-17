@@ -28,7 +28,11 @@
         },
         "check": {
             "title": "確定前の確認",
-            "summary": "支払った{{paid}}のうち、自分の分{{share}}だけが使ったお金になります。ブロックと分けるお金はそのままです。",
+            "share": "使ったお金は自分の分{{amount}}になります",
+            "shareDetail": "支払い {{paid}} − 受け取り {{received}}",
+            "shareDetailEdited": "支払い {{paid}} のうち自分で決めた分",
+            "kept": "ブロックと分けるお金はそのままです",
+            "keptDetail": "割り勘は履歴の使ったお金だけを変えます",
             "outstanding": "まだ受け取るお金 {{amount}}",
             "outstandingDetail": "受け取ったらその入金を追加してください"
         },

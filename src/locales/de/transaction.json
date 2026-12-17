@@ -28,7 +28,11 @@
         },
         "check": {
             "title": "Vor dem Bestätigen",
-            "summary": "Von {{paid}} bezahlt zählt nur dein Anteil von {{share}} als Ausgabe. Blöcke und Geld zum Verteilen bleiben gleich.",
+            "share": "Nur dein Anteil von {{amount}} zählt als Ausgabe",
+            "shareDetail": "Bezahlt {{paid}} − erhalten {{received}}",
+            "shareDetailEdited": "Selbst festgelegter Anteil von {{paid}} bezahlt",
+            "kept": "Blöcke und Geld zum Verteilen bleiben gleich",
+            "keptDetail": "Geteilte Zahlungen ändern nur die Ausgaben im Verlauf",
             "outstanding": "Noch {{amount}} offen",
             "outstandingDetail": "Füge den Eingang hinzu, wenn er da ist"
         },

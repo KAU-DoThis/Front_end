@@ -28,7 +28,11 @@
         },
         "check": {
             "title": "Avant de confirmer",
-            "summary": "Sur {{paid}} payés, seule votre part de {{share}} compte comme dépense. Les blocs et l'argent à répartir ne changent pas.",
+            "share": "Seule votre part de {{amount}} compte comme dépense",
+            "shareDetail": "Payé {{paid}} − reçu {{received}}",
+            "shareDetailEdited": "Votre part choisie sur {{paid}} payés",
+            "kept": "Les blocs et l'argent à répartir ne changent pas",
+            "keptDetail": "Le partage ne modifie que les dépenses de l'historique",
             "outstanding": "Encore {{amount}} à recevoir",
             "outstandingDetail": "Ajoutez le versement quand vous le recevez"
         },

@@ -211,7 +211,26 @@ export function DutchPaySheet({ target, isOpen, onClose }: DutchPaySheetProps) {
         );
     }
 
+    const plain = (amount: number) => formatWon(amount, { showUnit: false });
     const checkItems: ImpactItem[] = [
+        {
+            type: 'share',
+            severity: 'good',
+            title: t('dutchPay.check.share', { amount: won(preview.myShare) }),
+            detail:
+                editedShare !== null
+                    ? t('dutchPay.check.shareDetailEdited', { paid: plain(preview.paidTotal) })
+                    : t('dutchPay.check.shareDetail', {
+                          paid: plain(preview.paidTotal),
+                          received: plain(preview.receivedTotal),
+                      }),
+        },
+        {
+            type: 'kept',
+            severity: 'good',
+            title: t('dutchPay.check.kept'),
+            detail: t('dutchPay.check.keptDetail'),
+        },
         ...(preview.outstanding > 0
             ? [
                   {
@@ -225,10 +244,6 @@ export function DutchPaySheet({ target, isOpen, onClose }: DutchPaySheetProps) {
               ]
             : []),
     ];
-    const summary = t('dutchPay.check.summary', {
-        paid: won(preview.paidTotal),
-        share: won(preview.myShare),
-    });
 
     const isEdited = editedShare !== null;
     const shareHint =
@@ -381,11 +396,7 @@ export function DutchPaySheet({ target, isOpen, onClose }: DutchPaySheetProps) {
 
                     {/* 내 몫이 결제 금액보다 크면 계산이 맞지 않으므로 확인 박스를 숨긴다. */}
                     {received.length > 0 && !isShareOver && (
-                        <ImpactList
-                            title={t('dutchPay.check.title')}
-                            subtitle={summary}
-                            items={checkItems}
-                        />
+                        <ImpactList title={t('dutchPay.check.title')} items={checkItems} />
                     )}
                 </View>
             )}

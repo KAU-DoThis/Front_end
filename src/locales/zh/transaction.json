@@ -28,7 +28,11 @@
         },
         "check": {
             "title": "确认前检查",
-            "summary": "付款 {{paid}} 中只有我的份额 {{share}} 算作支出。区块和待分配的钱保持不变。",
+            "share": "支出只算我的份额 {{amount}}",
+            "shareDetail": "付款 {{paid}} − 收到 {{received}}",
+            "shareDetailEdited": "付款 {{paid}} 中自己设定的份额",
+            "kept": "区块和待分配的钱保持不变",
+            "keptDetail": "AA 付款只改变明细里的支出",
             "outstanding": "还要收的钱 {{amount}}",
             "outstandingDetail": "收到后请再选择那笔入账"
         },
