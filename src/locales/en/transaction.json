@@ -28,15 +28,9 @@
         },
         "check": {
             "title": "Before you confirm",
-            "summary": "Out of {{paid}} paid, your share is {{share}}, so {{returned}} goes back to the {{block}} block.",
-            "summaryBuffer": "The extra {{buffer}} goes to money to split.",
-            "returned": "{{amount}} back to {{block}}",
-            "returnedDetail": "Paid {{paid}} − my share {{share}}",
-            "buffer": "{{amount}} to money to split",
-            "bufferDetail": "{{received}} received minus {{returned}} settled · extra deposit",
+            "summary": "Of {{paid}} paid, only your share of {{share}} counts as spent. Your blocks and money to split stay the same.",
             "outstanding": "{{amount}} still to receive",
-            "outstandingDetail": "Add the deposit when you get it",
-            "defaultBlock": "Living expenses"
+            "outstandingDetail": "Add the deposit when you get it"
         },
         "confirm": "Confirm split bill",
         "save": "Save changes",
@@ -45,7 +39,7 @@
         "needReceived": "Pick the money you got back to confirm",
         "release": "Undo split bill",
         "releaseTitle": "Undo this split bill?",
-        "releaseMessage": "Money returned to blocks and added to money to split is taken back, and the full payment counts as spent again.",
+        "releaseMessage": "The full payment counts as spent again.",
         "picker": {
             "paymentsTitle": "Pick payments",
             "receivedTitle": "Pick money received",

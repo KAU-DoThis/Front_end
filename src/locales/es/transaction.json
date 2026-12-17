@@ -28,15 +28,9 @@
         },
         "check": {
             "title": "Antes de confirmar",
-            "summary": "De {{paid}} pagados, tu parte es {{share}}, así que {{returned}} vuelven al bloque {{block}}.",
-            "summaryBuffer": "Los {{buffer}} de más van al dinero por repartir.",
-            "returned": "{{amount}} vuelven a {{block}}",
-            "returnedDetail": "Pagado {{paid}} − mi parte {{share}}",
-            "buffer": "{{amount}} al dinero por repartir",
-            "bufferDetail": "{{received}} recibidos menos {{returned}} saldados · ingreso extra",
+            "summary": "De {{paid}} pagados, solo tu parte de {{share}} cuenta como gasto. Los bloques y el dinero por repartir no cambian.",
             "outstanding": "Faltan por recibir {{amount}}",
-            "outstandingDetail": "Añade el ingreso cuando lo recibas",
-            "defaultBlock": "Gastos diarios"
+            "outstandingDetail": "Añade el ingreso cuando lo recibas"
         },
         "confirm": "Confirmar",
         "save": "Guardar cambios",
@@ -45,7 +39,7 @@
         "needReceived": "Elige el dinero recibido para confirmar",
         "release": "Deshacer división",
         "releaseTitle": "¿Deshacer esta cuenta dividida?",
-        "releaseMessage": "Se retira el dinero devuelto a los bloques y el añadido al dinero por repartir, y el pago completo vuelve a contar como gasto.",
+        "releaseMessage": "El pago completo vuelve a contar como gasto.",
         "picker": {
             "paymentsTitle": "Elegir pagos",
             "receivedTitle": "Elegir dinero recibido",

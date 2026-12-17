@@ -49,7 +49,7 @@ interface DutchPaySheetProps {
 /**
  * 03-4 더치페이 시트 (03-2 자금 이동 시트 재구성)
  * - 대표 결제(여러 건)와 정산으로 받은 입금(여러 건)을 고르면 내 몫 = 결제 합 - 받은 돈을 채운다. 내 몫은 언제든 고칠 수 있다.
- * - 결제 합 - 내 몫은 그 결제가 반영된 블록(생활비 등)에 돌려놓고, 남는 받은 돈은 나눌 돈(추가 입금)으로 간다.
+ * - 내 몫만 쓴 돈으로 잡히고 블록 잔액·나눌 돈은 바뀌지 않는다.
  * - 받은 돈이 하나도 없으면 확정할 수 없다. 거래 금액은 그대로 두고 칩만 붙는다.
  */
 export function DutchPaySheet({ target, isOpen, onClose }: DutchPaySheetProps) {
@@ -101,9 +101,6 @@ export function DutchPaySheet({ target, isOpen, onClose }: DutchPaySheetProps) {
     const preview = toDutchPayPreview(payments, received, editedShare);
     const won = (amount: number) =>
         t('dutchPay.amount', { amount: formatWon(amount, { showUnit: false }) });
-    // 돌려놓는 블록 이름 (결제마다 다르면 첫 결제의 블록)
-    const blockName =
-        payments.find((item) => item.block)?.block?.name ?? t('dutchPay.check.defaultBlock');
 
     const handleChangeShare = (text: string) => {
         const digits = text.replace(/\D/g, '').slice(0, MAX_AMOUNT_DIGITS);
@@ -215,35 +212,6 @@ export function DutchPaySheet({ target, isOpen, onClose }: DutchPaySheetProps) {
     }
 
     const checkItems: ImpactItem[] = [
-        ...(preview.returned > 0
-            ? [
-                  {
-                      type: 'returned',
-                      severity: 'good' as const,
-                      title: t('dutchPay.check.returned', {
-                          block: blockName,
-                          amount: won(preview.returned),
-                      }),
-                      detail: t('dutchPay.check.returnedDetail', {
-                          paid: formatWon(preview.paidTotal, { showUnit: false }),
-                          share: formatWon(preview.myShare, { showUnit: false }),
-                      }),
-                  } satisfies ImpactItem,
-              ]
-            : []),
-        ...(preview.buffer > 0
-            ? [
-                  {
-                      type: 'buffer',
-                      severity: 'good' as const,
-                      title: t('dutchPay.check.buffer', { amount: won(preview.buffer) }),
-                      detail: t('dutchPay.check.bufferDetail', {
-                          received: formatWon(preview.receivedTotal, { showUnit: false }),
-                          returned: formatWon(preview.returned, { showUnit: false }),
-                      }),
-                  },
-              ]
-            : []),
         ...(preview.outstanding > 0
             ? [
                   {
@@ -257,17 +225,10 @@ export function DutchPaySheet({ target, isOpen, onClose }: DutchPaySheetProps) {
               ]
             : []),
     ];
-    const summary = [
-        t('dutchPay.check.summary', {
-            paid: won(preview.paidTotal),
-            share: won(preview.myShare),
-            returned: won(preview.returned),
-            block: blockName,
-        }),
-        preview.buffer > 0 && t('dutchPay.check.summaryBuffer', { buffer: won(preview.buffer) }),
-    ]
-        .filter(Boolean)
-        .join(' ');
+    const summary = t('dutchPay.check.summary', {
+        paid: won(preview.paidTotal),
+        share: won(preview.myShare),
+    });
 
     const isEdited = editedShare !== null;
     const shareHint =

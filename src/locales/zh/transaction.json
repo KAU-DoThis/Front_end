@@ -28,15 +28,9 @@
         },
         "check": {
             "title": "确认前检查",
-            "summary": "付款 {{paid}} 中扣除我的份额 {{share}}，{{returned}} 退回{{block}}区块。",
-            "summaryBuffer": "多收到的 {{buffer}} 放入待分配的钱。",
-            "returned": "{{amount}} 退回{{block}}区块",
-            "returnedDetail": "付款 {{paid}} − 我的份额 {{share}}",
-            "buffer": "{{amount}} 放入待分配的钱",
-            "bufferDetail": "收到的 {{received}} 减去结算部分 {{returned}} · 额外入账",
+            "summary": "付款 {{paid}} 中只有我的份额 {{share}} 算作支出。区块和待分配的钱保持不变。",
             "outstanding": "还要收的钱 {{amount}}",
-            "outstandingDetail": "收到后请再选择那笔入账",
-            "defaultBlock": "生活费"
+            "outstandingDetail": "收到后请再选择那笔入账"
         },
         "confirm": "确认 AA 制",
         "save": "保存修改",
@@ -45,7 +39,7 @@
         "needReceived": "选择收到的钱后才能确认",
         "release": "取消 AA 制",
         "releaseTitle": "要取消 AA 制吗？",
-        "releaseMessage": "退回区块的钱和放入待分配的钱会被扣回，整笔付款重新算作支出。",
+        "releaseMessage": "整笔付款重新算作支出。",
         "picker": {
             "paymentsTitle": "选择付款",
             "receivedTitle": "选择收到的钱",

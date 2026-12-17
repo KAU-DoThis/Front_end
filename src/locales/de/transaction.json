@@ -28,15 +28,9 @@
         },
         "check": {
             "title": "Vor dem Bestätigen",
-            "summary": "Von {{paid}} bezahlt ist dein Anteil {{share}}, also gehen {{returned}} zurück in den Block {{block}}.",
-            "summaryBuffer": "Die zusätzlichen {{buffer}} kommen zum Geld zum Verteilen.",
-            "returned": "{{amount}} zurück an {{block}}",
-            "returnedDetail": "Bezahlt {{paid}} − mein Anteil {{share}}",
-            "buffer": "{{amount}} zum Geld zum Verteilen",
-            "bufferDetail": "{{received}} erhalten minus {{returned}} verrechnet · zusätzlicher Eingang",
+            "summary": "Von {{paid}} bezahlt zählt nur dein Anteil von {{share}} als Ausgabe. Blöcke und Geld zum Verteilen bleiben gleich.",
             "outstanding": "Noch {{amount}} offen",
-            "outstandingDetail": "Füge den Eingang hinzu, wenn er da ist",
-            "defaultBlock": "Lebenshaltung"
+            "outstandingDetail": "Füge den Eingang hinzu, wenn er da ist"
         },
         "confirm": "Teilen bestätigen",
         "save": "Änderungen speichern",
@@ -45,7 +39,7 @@
         "needReceived": "Wähle das erhaltene Geld zum Bestätigen",
         "release": "Teilen aufheben",
         "releaseTitle": "Geteilte Rechnung aufheben?",
-        "releaseMessage": "Das an Blöcke zurückgegebene und zum Verteilen hinzugefügte Geld wird wieder abgezogen, und die ganze Zahlung zählt wieder als Ausgabe.",
+        "releaseMessage": "Die ganze Zahlung zählt wieder als Ausgabe.",
         "picker": {
             "paymentsTitle": "Zahlungen wählen",
             "receivedTitle": "Erhaltenes Geld wählen",
